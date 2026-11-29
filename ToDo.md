@@ -48,6 +48,12 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
 
 
 
+- [ ] `HT-024` — Fix `agent-commit.sh`: ri-allineamento finale in fatal pathspec su rename in allow-list `#policy #infra` · P2 · Commit tooling
+  - Origine: voce `T2-19` del ToDo di `hal_system2` (delegata al canonico il 2026-11-30). Il ri-allineamento finale `env -u GIT_INDEX_FILE git add -A -- "${PATHS[@]}"` in `agents/a-agentzero/scripts/agent-commit.sh` (~riga 149; analogo rischio nello staging di guardia ~riga 114) va in fatal pathspec (exit 128) quando l'allow-list contiene il path SORGENTE di un rename — dopo il commit non esiste più né in worktree né nel nuovo HEAD — così salta il `--push` e l'index condiviso resta stantio (status `MM` = rischio revert-fantasma al commit ingenuo altrui). Evidenza: commit hal_system2 `b0442d1` (2026-11-20), riparato con re-add manuale dei soli path superstiti e push verificato via ls-remote.
+  - Perché utile: la rinomina in allow-list è il caso normale delle chiusure `/slice` (archiviazioni tipo T2-17); oggi lo script produce «commit OK + exit 128 + push saltato» con index sporco per tutte le sessioni successive.
+  - Fix proposto: nell'ultimo `git add` includere solo i path esistenti al momento del ri-allineamento (filter `[ -e ]` sui PATHS, o passare dalle directory); non saltare il push su fallimento non fatale del ri-allineamento.
+  - Acceptance: slice con test rosso→verde in repo temporaneo: `git mv a.txt b.txt` con allow-list su `a.txt`/`b.txt` → script esce 0, push verificato (ls-remote), index allineato al nuovo HEAD (`git diff --cached --quiet`); regressioni: guardie allow-list PRE/POST e commit senza rename invariati.
+
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
