@@ -38,6 +38,8 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
   - Perché utile: InnerCircle (consumer) ha riorganizzato `product/session-learnings.md` con schema `SL-MMDD-NN` + campi `stato`/`sev` e sezioni § Fatti volatili/§ Superati, e ne ha derivato `product/session-preflight.md` (checklist da scorrere PRIMA della sessione). I pitfall tool recidivi (2 sessioni consecutive, 29-30/11) emergono perché le regole arrivano a fine sessione, nel changelog: `/learn ?`/`/cycle` potrebbero caricare a inizio sessione le voci `stato:aperta` + le recidive dal registro del consumer attivo, trasformando il registro da log a posteriori a filtro System 1. Il pattern è validato su 1 progetto solo: promozione ex regola (≥2 progetti) o decisione owner.
   - Acceptance: canone `a-agentzero/learn` documenta la modalità (invocazione dedicata o default di `?`) con path del registro configurabile per consumer; demo: preflight generato dal registro InnerCircle reproduce le voci di `product/session-preflight.md`. Ref: `InnerCircle/product/session-learnings.md` §Schema + `session-learnings-scamper.md` §Esito (2026-11-30).
 
+- [ ] `HT-026` — Promemoria residui `#human`/`#policy` — valutare chiusura al 2026-12-07 `#human` · P2 · #infra
+  - Scadenza: 2026-12-07. Una-tantum: `scripts/residui-reminder.py` via cron (marker `HAL-F1D7A2`, auto-elimina dopo l'invio); email a carlo@tara.it con le voci `#human`/`#policy` ancora aperte in ToDo; transport SMTP `LOCAL_SMTP_*` del `.env` (già testato 2026-11-30).
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
