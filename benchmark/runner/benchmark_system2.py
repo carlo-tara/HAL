@@ -6,6 +6,7 @@ riscrittura).
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import time
 from typing import Any
@@ -45,6 +46,13 @@ def system2_workflow_call(
     mode = guide.get("execution_mode", "single_pass")
     if mode == "source_chunks" and "source" not in prompt:
         mode = "plan_then_solve"
+    if guide.get("complexity") == "atomic" and mode != "single_pass":
+        # Gate del gating (strategia 7, A/B 20261109b): sugli task atomici
+        # gli stage multi-pass non hanno migliorato il punteggio (01: 1.0→1.0
+        # a +27% token; 03: 0.75→0.67) — si scende a single_pass. Il
+        # multi-pass resta per complexity medium/high (piano esplicito,
+        # fonte lunga a chunk).
+        mode = "single_pass"
     family = guide.get("task_family", "general")
     trace: list[dict] = []
 
@@ -154,7 +162,12 @@ def system2_workflow_call(
             artifact=artifact,
             choices=choices,
         )
-        fallback_used = decision["confidence"] < config.laya_min_confidence
+        margin = decision.get("margin")
+        fallback_used = (
+            margin < config.laya_fast_margin
+            if isinstance(margin, (int, float))
+            else decision["confidence"] < config.laya_min_confidence
+        )
         chosen = decision["decision"]
         if fallback_used:
             chosen = next(
@@ -206,9 +219,40 @@ def system2_workflow_call(
             "</strategia_system1_laya>"
         )
         segment_system_message = f"{strategy_block}\n\n{instructions}"
+        zero_tokens = {"input": 0, "output": 0, "reasoning": 0, "total": 0}
+        # Parser-first (strategia 8): con contratto di output JSON, un chunk
+        # che È già un documento JSON passa senza chiamata modello; opt-out
+        # BENCHMARK_JSON_FIRST=0 per i bracci A/B.
+        json_first = (
+            parsing._wants_json_merge(instructions, guide.get("output_format", ""))
+            and os.environ.get("BENCHMARK_JSON_FIRST", "1").strip() != "0"
+        )
         artifacts: list[str] = []
         truncated_part: dict | None = None
         for index, chunk in enumerate(chunks, start=1):
+            if json_first:
+                deterministic = parsing.deterministic_json_segment(chunk)
+                if deterministic is not None:
+                    artifacts.append(deterministic)
+                    trace.append(
+                        {
+                            "system": "system2_local",
+                            "stage": f"segmento_{index}",
+                            "status": "ok",
+                            "tokens": dict(zero_tokens),
+                        }
+                    )
+                    record_metric(
+                        system="system2",
+                        stage=f"segmento_{index}",
+                        status="ok",
+                        input_chars=len(chunk),
+                        output_chars=len(deterministic),
+                        tokens_in=0,
+                        tokens_out=0,
+                        tokens_total=0,
+                    )
+                    continue
             # Preserve every in-scope source segment: a generic relevance classifier
             # must not silently drop content needed for extraction or translation.
             part_prompt = user_prompt(
@@ -241,7 +285,6 @@ def system2_workflow_call(
         if truncated_part is not None:
             final = truncated_part
         elif local_text is not None:
-            zero_tokens = {"input": 0, "output": 0, "reasoning": 0, "total": 0}
             trace.append(
                 {
                     "system": "system2_local",

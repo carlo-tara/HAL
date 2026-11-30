@@ -23,7 +23,7 @@ from .benchmark_parsing import (
     prompt_message,
     safe_path_component,
 )
-from .benchmark_quality import evaluate_quality
+from .benchmark_quality import evaluate_correctness, evaluate_quality
 from .benchmark_report import (
     apply_llm_model_override,
     common_benchmark_dir,
@@ -97,9 +97,7 @@ def run_benchmark(
                     task_family=guide.get("task_family", "general"),
                     execution_mode=guide.get("execution_mode", "single_pass"),
                     system="system1",
-                    stage="preflight_laya"
-                    if guide.get("laya_called")
-                    else "preflight_local_gate",
+                    stage="preflight_laya" if guide.get("laya_called") else "preflight_local_gate",
                     status="ok",
                     latency_ms=guide.get("preflight_latency_ms", 0),
                     input_chars=len(prompt_by_id.get(prompt_id, {}).get("prompt", "")),
@@ -135,6 +133,7 @@ def run_benchmark(
                 "test_id": prompt["id"],
                 "started_at": utc_now(),
                 "quality": None,
+                "correctness": None,
                 "tokens": {
                     "input": None,
                     "output": None,
@@ -146,9 +145,7 @@ def run_benchmark(
             translation = local_translation(prompt, config, client)
             # Latenza misurata attorno alla sola chiamata di traduzione: il
             # clock non va consumato quando il prompt passa al provider.
-            translation_ms = (
-                round((clock() - start) * 1000) if translation is not None else 0
-            )
+            translation_ms = round((clock() - start) * 1000) if translation is not None else 0
             log(
                 f"  → test {test_index}/{len(prompts)} {prompt['id']}: "
                 + (
@@ -183,9 +180,7 @@ def run_benchmark(
                                 tokens_total=0,
                             )
                         except (OSError, sqlite3.Error, ValueError, TypeError) as exc:
-                            log(
-                                f"    Metriche SQLite non registrate: {type(exc).__name__}"
-                            )
+                            log(f"    Metriche SQLite non registrate: {type(exc).__name__}")
                 else:
                     # HT-009 via (a): il guide System 1 e' sola telemetria. La
                     # generazione passa sempre da benchmark_call (wire identico
@@ -217,9 +212,8 @@ def run_benchmark(
             result["seconds"] = round(clock() - start, 6)
             if "response" in result:
                 result["quality"] = evaluate_quality(prompt, result["response"])
-            result["result_file"] = os.path.relpath(
-                common_base / filename, output.parent
-            )
+                result["correctness"] = evaluate_correctness(prompt, result["response"])
+            result["result_file"] = os.path.relpath(common_base / filename, output.parent)
             system1_result = (system1_guides or {}).get(prompt["id"])
             if system1_result is not None:
                 result["system1"] = system1_result
@@ -229,9 +223,7 @@ def run_benchmark(
             if result["status"] == "ok":
                 html = extract_html_document(result["response"])
                 if html:
-                    (common_base / filename).with_suffix(".htm").write_text(
-                        html, encoding="utf-8"
-                    )
+                    (common_base / filename).with_suffix(".htm").write_text(html, encoding="utf-8")
             write_json(output, report)
             log(
                 f"    {describe_result(result)} | {result['seconds']:.1f}s "
@@ -249,9 +241,7 @@ def run_benchmark(
     return report
 
 
-def filter_models(
-    models: list[dict], provider: str | None, names: list[str] | None
-) -> list[dict]:
+def filter_models(models: list[dict], provider: str | None, names: list[str] | None) -> list[dict]:
     selected = [
         model
         for model in models

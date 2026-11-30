@@ -1,5 +1,16 @@
 # Changelog — laya (System 1 Service)
 
+## [2.1.0] - 2026-11-30
+
+### Changed
+
+- Tabella di delega rinfrescata sulla telemetria 2026-11-30 (~56k chiamate `laya_calls` + `system2_metrics` + hal_system2 `router_calls`): `noul` 99,9% (1528/1530) con reuse 93,7% a 2 ms; decision-family 37% (k=4 → 36%, top-2 coverage choice 49% / routing 25%); benchmark preflight 32/32 fallback con soglia `confidence`. Nuovo costo S1/S2 misurato nel header. [sync:safe]
+- `LAYA_FAMILY_ESCALATION_OVERRIDES` è ora early-exit in `mcp_laya` (rv10, repo `hal_system1`): sulle famiglie forzate l'inferenza non viene proprio emessa (`passes=0`, nessun `request_hash` → calibrazione della famiglia in pausa finché l'override è attivo). Impostato `mcp_routing` in `~/.config/zed/settings.json` → `systemone.env` (riavvio Zed); `mcp_choice` NON in override: shortlist 49% ancora utile come filtro. 3 nuovi test in `FamilyOverrideToolTests`. [sync:safe]
+
+### Added
+
+- Protocollo triage: `noul` sempre prima di System 2 sulla richiesta grezza (se chiude lì, niente chiamata S2; log `s1_call` nel token budget). Protocollo shortlist→prompt S2: a k≥cap l'escalation porta a S2 la `shortlist` top-2 come insieme ridotto da valutare, non come verdetto. Branch dei runner benchmark canone `hal_system2` ora a margine (`LAYA_FAST_MARGIN`, default 0,5 = `laya_gate.FAST_MARGIN`; senza probabilities resta la regola `LAYA_MIN_CONFIDENCE`) — 7 test `test_benchmark_margin_gate.py`, suite hs2 867 passate. [sync:safe]
+
 ## [2.0.2] - 2026-11-28
 
 ### Added

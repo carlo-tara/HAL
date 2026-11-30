@@ -130,8 +130,12 @@ def main(argv: list[str] | None = None) -> int:
             or config.laya_timeout <= 0
             or not math.isfinite(config.laya_min_confidence)
             or not 0 <= config.laya_min_confidence <= 1
+            or not math.isfinite(config.laya_fast_margin)
+            or not 0 <= config.laya_fast_margin <= 1
         ):
-            raise ValueError("Configurazione timeout/confidenza Laya non valida")
+            raise ValueError(
+                "Configurazione timeout/confidenza/margine Laya non valida"
+            )
         if args.refresh_models:
             if args.models.resolve() in {
                 args.env_file.resolve(),
@@ -143,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
                     config, client=client, providers=args.providers
                 )
             write_json(args.models, catalog)
+            # Output CLI del runner benchmark (stdout/stderr contrattuale).
+            # ast-grep-ignore: no-print-in-app
             print(
                 f"Catalogo aggiornato: {len(catalog['models'])} modelli in {args.models}"
             )
@@ -195,29 +201,41 @@ def main(argv: list[str] | None = None) -> int:
                 metrics_db=args.metrics_db,
                 cooldown=args.cooldown,
             )
+        # Output CLI del runner benchmark (stdout/stderr contrattuale).
+        # ast-grep-ignore: no-print-in-app
         print(
             f"Risultati: {args.output}; successi: {report['summary']['successful']}; errori: {report['summary']['failed']}"
         )
         return 1 if report["summary"]["failed"] else 0
     except httpx.HTTPStatusError as exc:
+        # Output CLI del runner benchmark (stdout/stderr contrattuale).
+        # ast-grep-ignore: no-print-in-app
         print(
             f"Errore HTTP {exc.response.status_code} durante discovery o System 1 Laya",
             file=sys.stderr,
         )
     except httpx.RequestError:
+        # Output CLI del runner benchmark (stdout/stderr contrattuale).
+        # ast-grep-ignore: no-print-in-app
         print(
             "Errore di rete/timeout durante discovery o inferenza System 1 Laya",
             file=sys.stderr,
         )
     except FileNotFoundError as exc:
+        # Output CLI del runner benchmark (stdout/stderr contrattuale).
+        # ast-grep-ignore: no-print-in-app
         print(f"File non trovato: {exc.filename}", file=sys.stderr)
         return 2
     except (OSError, ValueError, KeyError, TypeError):
+        # Output CLI del runner benchmark (stdout/stderr contrattuale).
+        # ast-grep-ignore: no-print-in-app
         print(
             "Configurazione/input non validi o file non accessibile: verificare JSON, percorsi, chiave Google e timeout",
             file=sys.stderr,
         )
     except KeyboardInterrupt:
+        # Output CLI del runner benchmark (stdout/stderr contrattuale).
+        # ast-grep-ignore: no-print-in-app
         print(
             "Interrotto: i risultati già completati restano nel checkpoint JSON",
             file=sys.stderr,

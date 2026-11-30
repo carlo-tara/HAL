@@ -295,7 +295,27 @@ def system1_decision(
         confidence = 0.0
     if not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0:
         confidence = 0.0
-    return {"phase": phase, "decision": choice, "confidence": confidence}
+    # Il segnale di branch è il margine top1-top2, non la confidence entropica
+    # (laya_gate 2026-10-11→30): estratto dalle probabilities se /predict le ecoeggia.
+    margin = None
+    probabilities = answer.get("probabilities")
+    if isinstance(probabilities, dict):
+        ranked = sorted(
+            (
+                float(value)
+                for key, value in probabilities.items()
+                if key in choices and isinstance(value, (int, float))
+            ),
+            reverse=True,
+        )
+        if ranked:
+            margin = round(ranked[0] - (ranked[1] if len(ranked) > 1 else 0.0), 4)
+    return {
+        "phase": phase,
+        "decision": choice,
+        "confidence": confidence,
+        "margin": margin,
+    }
 
 def system1_prompt(prompt: dict, guide: dict) -> str:
     strategy = (

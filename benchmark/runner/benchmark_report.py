@@ -18,6 +18,7 @@ def common_benchmark_dir(output: Path, date_str: str) -> Path:
     base.mkdir(parents=True, exist_ok=True)
     return base
 
+
 def summary(results: list[dict]) -> dict:
     counts = [result["tokens"]["total"] for result in results]
     return {
@@ -25,20 +26,17 @@ def summary(results: list[dict]) -> dict:
         "successful": sum(r["status"] == "ok" for r in results),
         "failed": sum(r["status"] != "ok" for r in results),
         "seconds": round(sum(r["seconds"] for r in results), 6),
-        "total_tokens": sum(counts)
-        if counts and all(n is not None for n in counts)
-        else None,
+        "total_tokens": sum(counts) if counts and all(n is not None for n in counts) else None,
         "known_total_tokens": sum(n for n in counts if n is not None),
         "usage_missing": sum(n is None for n in counts),
     }
+
 
 def apply_llm_model_override(models: list[dict], config: Settings) -> list[dict]:
     if not config.llm_provider:
         return models
     if not openai_compatible_google(config):
-        raise ValueError(
-            "LLM_PROVIDER deve essere openai_compa oppure openai_compatible"
-        )
+        raise ValueError("LLM_PROVIDER deve essere openai_compa oppure openai_compatible")
     if not config.llm_model:
         return models
     # Replace existing Google entries only: never add one, so provider filters stay exact.
@@ -51,8 +49,12 @@ def apply_llm_model_override(models: list[dict], config: Settings) -> list[dict]
     others.insert(first_google, {"provider": "google", "model": config.llm_model})
     return others
 
+
 def log(message: str = "") -> None:
+    # Progresso CLI del benchmark su stderr: output umano, non telemetria.
+    # ast-grep-ignore: no-print-in-app
     print(message, file=sys.stderr, flush=True)
+
 
 def describe_result(result: dict) -> str:
     if result["status"] == "error":
@@ -75,7 +77,11 @@ def describe_result(result: dict) -> str:
     icon = "✓" if result["status"] == "ok" else "⚠"
     quality = result.get("quality")
     score = f" | qualità {quality['passed']}/{quality['total']}" if quality else ""
+    correctness = result.get("correctness")
+    if correctness:
+        score += f" | correttezza {correctness['passed']}/{correctness['total']}"
     return f"{icon} {result['status']} | token {counts}{score}"
+
 
 def log_final_summary(report: dict) -> None:
     per_model: dict[tuple[str, str], list[dict]] = {}
@@ -93,6 +99,12 @@ def log_final_summary(report: dict) -> None:
             if scored
             else ""
         )
+        verified = [r["correctness"] for r in results if r.get("correctness")]
+        if verified:
+            quality += (
+                f" | correttezza {sum(c['passed'] for c in verified)}"
+                f"/{sum(c['total'] for c in verified)}"
+            )
         log(
             f"  {provider}/{model}: {ok}/{len(results)} ok | token {known} | {seconds:.1f}s{quality}"
         )

@@ -22,6 +22,7 @@ from .benchmark_calls import (
 from .benchmark_cli import main
 from .benchmark_parsing import (
     _NO_JSON,
+    GOLD_TYPES,  # noqa: F401 — riesposizione di tipo
     QUALITY_TYPES,
     _HtmlText,
     _json_merge_items,
@@ -34,13 +35,16 @@ from .benchmark_parsing import (
     parse_json_document,
     prompt_message,
     safe_path_component,
+    validate_gold,
     validate_quality,
 )
 from .benchmark_quality import (
     TASK_FAMILY_ALLOWED_MODES,
     _mode_allowed_for_family,
     analyze_prompt,
+    evaluate_correctness,
     evaluate_quality,
+    gold_check_passes,
     quality_check_passes,
 )
 from .benchmark_report import (
@@ -107,10 +111,12 @@ __all__ = [
     "describe_result",
     "discover_models",
     "epub_text",
+    "evaluate_correctness",
     "evaluate_quality",
     "extract_html_document",
     "filter_models",
     "filter_prompts",
+    "gold_check_passes",
     "headers_for",
     "json_document",
     "load_inputs",
@@ -134,6 +140,7 @@ __all__ = [
     "token_count",
     "translation_result",
     "utc_now",
+    "validate_gold",
     "validate_quality",
     "write_json",
 ]

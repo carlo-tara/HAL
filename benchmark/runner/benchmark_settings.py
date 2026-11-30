@@ -96,6 +96,10 @@ class Settings:
     laya_api_key: str = "sk-local"
     laya_timeout: float = 120
     laya_min_confidence: float = 0.7
+    # Branch gate a margine (top1-top2) per decide(): la confidence del server è
+    # 1-entropia normalizzata (laya_gate, telemetria 2026-10-11→30) e sulle
+    # decisioni di workflow produceva 32/32 fallback. Default = laya_gate.FAST_MARGIN.
+    laya_fast_margin: float = 0.5
     laya_model: str = "multilingual"
     laya_excerpt_max_chars: int = 1200
     # Tetto di token in uscita per segmento; None usa il default (resolve_output_cap).
@@ -165,6 +169,7 @@ class Settings:
             laya_api_key=env.get("LAYA_API_KEY", "sk-local"),
             laya_timeout=float(env.get("LAYA_TIMEOUT", "120")),
             laya_min_confidence=float(env.get("LAYA_MIN_CONFIDENCE", "0.7")),
+            laya_fast_margin=float(env.get("LAYA_FAST_MARGIN", "0.5")),
             laya_model=env.get("LAYA_MODEL", "multilingual"),
             laya_excerpt_max_chars=int(
                 env.get(

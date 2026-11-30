@@ -44,6 +44,29 @@ def fmt_duration(seconds: float) -> str:
     return f"{hours} h {minutes} min"
 
 
+def is_local_path(data: dict) -> bool:
+    """True se il pair è servito da una path locale (token 0 by design, T2-16).
+
+    Rilevamento dai soli dati esistenti — nessun file storico modificato:
+    `finish_reason` `translation_*` o stage `traduzione_*` nel workflow, con
+    token totali a zero. Emersi dall'A/B HT-003 (2026-11-10): 4/20 pair per
+    braccio erano zero-token by design (traduzione locale) e diluivano le medie.
+    """
+    if data.get("local_path") is True:
+        return True
+    tokens = data.get("tokens")
+    total = tokens.get("total") if isinstance(tokens, dict) else tokens
+    if total != 0:
+        return False
+    if str(data.get("finish_reason") or "").startswith("translation_"):
+        return True
+    return any(
+        str(stage.get("stage") or "").startswith("traduzione_")
+        for stage in data.get("workflow") or []
+        if isinstance(stage, dict)
+    )
+
+
 def load_runs(folder: Path) -> list[dict]:
     runs = []
     for path in sorted(folder.glob("*.json")):
@@ -56,6 +79,8 @@ def load_runs(folder: Path) -> list[dict]:
             "score": None,
             "checks": [],
         }
+        # T2-12: i run storici non hanno `correctness`; assente = None, non 0.
+        correctness = data.get("correctness")
         runs.append(
             {
                 "file": path.name,
@@ -65,9 +90,20 @@ def load_runs(folder: Path) -> list[dict]:
                 "passed": quality["passed"],
                 "total": quality["total"],
                 "score": quality["score"],
-                "failed_checks": [c["label"] for c in quality["checks"] if not c["passed"]],
+                "failed_checks": [
+                    c["label"] for c in quality["checks"] if not c["passed"]
+                ],
+                "correctness_passed": correctness["passed"] if correctness else None,
+                "correctness_total": correctness["total"] if correctness else None,
+                "correctness_score": correctness["score"] if correctness else None,
+                "failed_gold": (
+                    [c["label"] for c in correctness["checks"] if not c["passed"]]
+                    if correctness
+                    else []
+                ),
                 "seconds": data["seconds"],
                 "tokens": data["tokens"]["total"],
+                "local_path": is_local_path(data),
                 "started_at": data.get("started_at"),
             }
         )
@@ -82,6 +118,9 @@ def summarize_models(runs: list[dict]) -> list[dict]:
     models = []
     for model, items in by_model.items():
         scores = [r["score"] for r in items if r["score"] is not None]
+        corr_scores = [
+            r["correctness_score"] for r in items if r["correctness_score"] is not None
+        ]
         models.append(
             {
                 "model": model,
@@ -89,6 +128,11 @@ def summarize_models(runs: list[dict]) -> list[dict]:
                 "score_mean": statistics.fmean(scores) if scores else None,
                 "passed": sum(r["passed"] for r in items),
                 "total": sum(r["total"] for r in items),
+                "correctness_mean": statistics.fmean(corr_scores)
+                if corr_scores
+                else None,
+                "correctness_passed": sum(r["correctness_passed"] or 0 for r in items),
+                "correctness_total": sum(r["correctness_total"] or 0 for r in items),
                 "seconds_median": statistics.median([r["seconds"] for r in items]),
                 "not_ok": sum(r["status"] != "ok" for r in items),
             }
@@ -105,7 +149,9 @@ def mean_score(runs: list[dict]) -> float | None:
     return statistics.fmean(scores) if scores else None
 
 
-def build_comparison(runs: list[dict], baseline_name: str, baseline_runs: list[dict]) -> dict:
+def build_comparison(
+    runs: list[dict], baseline_name: str, baseline_runs: list[dict]
+) -> dict:
     previous = {run_key(r): r for r in baseline_runs}
     current_keys = {run_key(r) for r in runs}
     pairs = []
@@ -121,6 +167,7 @@ def build_comparison(runs: list[dict], baseline_name: str, baseline_runs: list[d
                 "file": run["file"],
                 "model": run["model"],
                 "test_id": run["test_id"],
+                "local_path": bool(run.get("local_path")),
                 "prev_passed": prev["passed"],
                 "prev_total": prev["total"],
                 "curr_passed": run["passed"],
@@ -165,7 +212,9 @@ def build_comparison(runs: list[dict], baseline_name: str, baseline_runs: list[d
         "models": models,
         "pairs": pairs,
         "unmatched_current": sum(run_key(r) not in previous_keys for r in runs),
-        "unmatched_previous": sum(run_key(r) not in current_keys for r in baseline_runs),
+        "unmatched_previous": sum(
+            run_key(r) not in current_keys for r in baseline_runs
+        ),
     }
 
 
@@ -181,6 +230,9 @@ def build_payload(
 
     started = sorted(r["started_at"] for r in runs if r["started_at"])
     tokens = [r["tokens"] for r in runs if r["tokens"] is not None]
+    llm_only = [
+        r["tokens"] for r in runs if r["tokens"] is not None and not r["local_path"]
+    ]
     summary = {
         "runs": len(runs),
         "models": len({r["model"] for r in runs}),
@@ -190,6 +242,9 @@ def build_payload(
         "truncated": sum(r["status"] == "truncated" for r in runs),
         "seconds": sum(r["seconds"] for r in runs),
         "tokens": sum(tokens),
+        "local_pairs": sum(bool(r["local_path"]) for r in runs),
+        "token_mean_all": round(statistics.fmean(tokens)) if tokens else None,
+        "token_mean_llm_only": round(statistics.fmean(llm_only)) if llm_only else None,
         "first_started": started[0] if started else None,
         "last_started": started[-1] if started else None,
     }
@@ -213,6 +268,14 @@ def render_summary(summary: dict) -> str:
         ("Token totali", fmt_int(summary["tokens"])),
         ("Tempo totale", fmt_duration(summary["seconds"])),
     ]
+    if summary.get("local_pairs"):
+        cards.append(
+            (
+                f"Token media LLM ({fmt_int(summary['local_pairs'])} pair token=0 "
+                "path locale esclusi)",
+                fmt_int(summary["token_mean_llm_only"]),
+            )
+        )
     items = "".join(
         f'<div class="card"><b>{esc(value)}</b><span>{esc(label)}</span></div>'
         for label, value in cards
@@ -235,11 +298,19 @@ def render_table(runs: list[dict]) -> str:
         failed = run["failed_checks"]
         if failed:
             items = "".join(f"<li>{esc(label)}</li>" for label in failed)
-            failed_cell = (
-                f"<details><summary>{len(failed)} non superati</summary><ul>{items}</ul></details>"
-            )
+            failed_cell = f"<details><summary>{len(failed)} non superati</summary><ul>{items}</ul></details>"
         else:
             failed_cell = "—"
+        if run["correctness_total"]:
+            gold_failed = run["failed_gold"]
+            corr_cell = f"{run['correctness_passed']}/{run['correctness_total']}"
+            if gold_failed:
+                items = "".join(f"<li>{esc(label)}</li>" for label in gold_failed)
+                corr_cell = (
+                    f"<details><summary>{corr_cell}</summary><ul>{items}</ul></details>"
+                )
+        else:
+            corr_cell = "—"
         rows.append(
             "<tr>"
             f'<td><a href="{esc(run["file"])}">{esc(run["file"])}</a></td>'
@@ -247,8 +318,15 @@ def render_table(runs: list[dict]) -> str:
             f"<td>{esc(run['test_id'])}</td>"
             f"<td>{esc(run['status'])}</td>"
             f"<td>{run['passed']}/{run['total']}</td>"
+            f"<td>{corr_cell}</td>"
             f"<td>{fmt_seconds(run['seconds'])}</td>"
-            f"<td>{fmt_int(run['tokens'])}</td>"
+            f"<td>{fmt_int(run['tokens'])}"
+            + (
+                ' <span class="note">token=0 (path locale)</span>'
+                if run.get("local_path")
+                else ""
+            )
+            + "</td>"
             f"<td>{failed_cell}</td>"
             "</tr>"
         )
@@ -258,12 +336,15 @@ def render_table(runs: list[dict]) -> str:
         "Test",
         "Stato",
         "Check superati",
+        "Correttezza",
         "Secondi",
         "Token",
         "Check non superati",
     ]
     head = "".join(f'<th scope="col">{h}</th>' for h in headers)
-    return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
+    return (
+        f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
+    )
 
 
 def fmt_pp(delta: float | None) -> str:
@@ -280,14 +361,18 @@ def fmt_pct(value: float | None) -> str:
 
 
 def render_changes_table(pairs: list[dict]) -> str:
-    changed = [p for p in pairs if p["delta"] != 0 or p["prev_status"] != p["curr_status"]]
+    changed = [
+        p for p in pairs if p["delta"] != 0 or p["prev_status"] != p["curr_status"]
+    ]
     if not changed:
         return f'<p class="note">Nessuna variazione di punteggio o stato tra le {fmt_int(len(pairs))} run abbinate.</p>'
     rows = [
         "<tr>"
         f"<td>{esc(p['file'])}</td>"
         f"<td>{esc(p['model'])}</td>"
-        f"<td>{esc(p['test_id'])}</td>"
+        f"<td>{esc(p['test_id'])}"
+        + (' <span class="note">(path locale)</span>' if p.get("local_path") else "")
+        + "</td>"
         f"<td>{p['prev_passed']}/{p['prev_total']} → {p['curr_passed']}/{p['curr_total']}</td>"
         f"<td>{esc(fmt_pp(p['delta']))}</td>"
         f"<td>{esc(p['prev_status'])} → {esc(p['curr_status'])}</td>"
@@ -306,7 +391,10 @@ def render_changes_table(pairs: list[dict]) -> str:
     ]
     head = "".join(f'<th scope="col">{h}</th>' for h in headers)
     note = f'<p class="note">{fmt_int(len(pairs) - len(changed))} run invariate non elencate.</p>'
-    return note + f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
+    return (
+        note
+        + f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
+    )
 
 
 def render_comparison(comparison: dict | None) -> str:
@@ -360,9 +448,7 @@ def render_comparison(comparison: dict | None) -> str:
         f'<div id="{chart_id}"></div></figure></section>'
         for title, chart_id, caption in charts
     )
-    changes = (
-        f"<section><h2>Run che cambiano</h2>{render_changes_table(comparison['pairs'])}</section>"
-    )
+    changes = f"<section><h2>Run che cambiano</h2>{render_changes_table(comparison['pairs'])}</section>"
     return header + sections + changes
 
 
@@ -413,7 +499,9 @@ def main(argv: list[str]) -> int:
     baseline = None
     if args.confronto is not None:
         if not args.confronto.is_dir():
-            print(f"Cartella di confronto non trovata: {args.confronto}", file=sys.stderr)
+            print(
+                f"Cartella di confronto non trovata: {args.confronto}", file=sys.stderr
+            )
             return 1
         baseline_runs = load_runs(args.confronto)
         if not baseline_runs:

@@ -14,6 +14,7 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
 
 ## P2
 
+
 - [ ] `HT-005` — Gold set etichettato per l'eval raw di Laya (~200 casi/famiglia task) `#human` · P2 · System 1 (Laya)
   - STATO 2026-11-18: infrastruttura e strumento consegnati (HT-008 schema+scoring; workbook con 800 id/famiglia e workflow nel foglio Istruzioni, export `benchmark/scripts/gold_set_xlsx_to_jsonl.py`). Draft versionato in `benchmark/gold_set/gold_set.jsonl`: 123 casi validati (choice 31, routing 32, score 30, noul 30) con label **confermate da umano il 2026-11-18** (`f1cdb94`). Residuo umano: (a) confermare/rettificare le 123 label — **FATTO 2026-11-18** (conferma in sessione Zed; note del workbook aggiornate a «confermata»), (b) redigere i casi mancanti fino a ~200/famiglia, re-esportando dopo ogni sessione di etichettatura. La parte automatizzata dell'acceptance è estratta in `HT-010` (sull'orma dell'estratto `HT-008`).
   - Perché utile: l'accuracy ~96,5% del gate è misurata su **traffico di produzione** (8k chiamate, telemetria margini), non su casi con risposta nota: è calibrazione della soglia, non eval del modello. Un gold set rende l'eval di Laya una regressione riproducibile (benchmark, non impressione) ed è la baseline che il reject di `/impersonate karpathy` chiede («feature AI senza baseline»).
@@ -40,6 +41,7 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
 
 - [ ] `HT-026` — Promemoria residui `#human`/`#policy` — valutare chiusura al 2026-12-07 `#human` · P2 · #infra
   - Scadenza: 2026-12-07. Una-tantum: `scripts/residui-reminder.py` via cron (marker `HAL-F1D7A2`, auto-elimina dopo l'invio); email a carlo@tara.it con le voci `#human`/`#policy` ancora aperte in ToDo; transport SMTP `LOCAL_SMTP_*` del `.env` (già testato 2026-11-30).
+
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_

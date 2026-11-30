@@ -342,6 +342,9 @@ def translation_result(result: TranslationResult) -> dict:
     return {
         "status": "ok" if result.text.strip() else "empty_response",
         "tokens": dict(zero),
+        # T2-16: marker esplicito — gli zero sono by design (path locale), non usage
+        # mancante; il report li esclude dalle medie di costo.
+        "local_path": True,
         "finish_reason": f"translation_{result.backend}",
         "response": result.text,
         "workflow": [
