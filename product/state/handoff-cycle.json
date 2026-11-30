@@ -1,13 +1,15 @@
 {
   "kind": "cycle",
   "cmd": "/cycle",
-  "ts": "2026-11-22T16:14:02Z",
-  "flags": {"y": false},
-  "acceptance": "HT-022: forwarder outcome gateway-side per contratto M1.5 hal_mcp_docs - scansione inbox/laya-outcomes/*.ndjson (mai .tmp/.imported), replay POST /outcome con dedup request_hash esplicito>proxy, archivio .imported/ solo a replay completo, righe malformate/senza hash saltate con contatori (mai raise), codici gateway_root_unset/missing e inbox_absent/not_writable senza scrivere; inbox creato nel canonico; fixture 10 test + suite + gate verdi.",
-  "files": "scripts/outcome_forwarder.py,tests/test_outcome_forwarder.py,inbox/laya-outcomes/.gitkeep,inbox/laya-outcomes/.imported/.gitkeep,ToDo.md,CHANGELOG.md,product/state/agent-progress.md,agents/a-agentzero/learn/references/tool-pitfalls.md,product/state/handoff-cycle.json",
-  "node_id": "ht022-forwarder-outcome",
-  "next": "reale: primo import di un file esportato da hal_mcp_docs (POST /outcome verso laya.local) da verificare #human con servizio acceso; opzionale: job schedulato (manutentore). Riposo: tool-pitfalls §replay/stale aggiornata con ricorrenza 2026-11-22.",
-  "summary": "Ciclo HT-022: forwarder outcome (import inbox ndjson → POST /outcome, dedup esplicito>proxy, .imported/ retry-safe, codici senza scrivere) + inbox nel canonico; 10 test RED→GREEN, suite 443, pre-commit 0.",
-  "brief": "",
+  "ts": "2026-11-30T00:16:49Z",
+  "flags": {
+    "y": false
+  },
+  "acceptance": "HT-024: agent-commit.sh — ri-allineamento finale tollerante ai rename in allow-list: `git mv a.txt b.txt` con allow-list su a.txt/b.txt → script esce 0, push verificato (ls-remote), index allineato al nuovo HEAD (git diff --cached --quiet); analogo rischio staging di guardia L114 coperto; regressioni: guardie allow-list PRE/POST e commit senza rename invariati.",
+  "files": "agents/a-agentzero/scripts/agent-commit.sh,product/contracts/check-harness-commit-index.sh,tests/test_agent_commit.py,agents/a-agentzero/commands/commit.md,agents/a-agentzero/commands/CHANGELOG.md,.zed/prompts/commit.md,agents/a-agentzero/references/toth-index.json,CHANGELOG.md,ToDo.md,product/state/agent-progress.md,product/state/handoff-cycle.json",
+  "node_id": "ht024-agent-commit-rename",
+  "next": "Land slice/ht-024 (coda seriale flock su origin/master; sessione parallela attiva sui bump L1 → rebase assistito da rerere). Post-land: /sync ! rigenera la skill globale commit (sede unica ~/.agents/skills). Follow-up naturale: dogfood del ri-allineamento sulla prossima chiusura /slice con archiviazione (rename reale).",
+  "summary": "Ciclo HT-024: git_add_tolerant per-path (staging + ri-allineamento finale; sorgenti di git mv/rm → warning+skip, push mai saltato, errori reali fatali) + contratto 3b + suite tests/test_agent_commit.py 14 casi RGR (RED 8×128 osservato, GREEN 14/14; test-unit 457 OK, pre-commit 0). commit.md 1.4.1 + mirror + commands/CHANGELOG, toth-index riallineato (drift ereditato).",
+  "brief": "Delega T2-19 da hal_system2 (commit b0442d1): fatal pathspec 128 sul path sorgente del rename uccide lo script dopo il commit (set -e), saltando push e ri-allineamento. Fix al root cause con target-check work-tree∨index per-path — non il filtro [ -e] del ToDo, che lasciasse entry stale sull'index condiviso nel caso plain mv.",
   "token_budget": 200
 }

@@ -82,3 +82,11 @@ subito (`/sync !`), mai sugli specchi.
 ### Changed
 
 - Rimosso dal Processo il riferimento al mirror `.agents/skills/sync/` (sede unica: skill globale + deep bundle invariato); nota «wrapper generato (prompt/skill globale)». Bump originato dalla dismissione dei wrapper locali dei comandi L0.
+
+## commit
+
+### [1.4.1] - 2026-11-30
+
+### Fixed
+
+- §Isolamento index punto 2 — ri-allineamento finale per-path tollerante ai rename: il path SORGENTE di `git mv`/`git rm` in allow-list, assente da work-tree e index condiviso dopo il commit, portava `git add -A -- <P>` a fatal pathspec 128; con `set -e` lo script moriva DOPO il commit, saltando `--push` e lasciando l'index stantio = rischio revert-fantasma per le sessioni successive (evidenza hal_system2 `b0442d1`, 2026-11-20). Nuovo `git_add_tolerant`: add dei soli path con bersaglio (work-tree ∨ index; regge le directory), warning+skip per i sorgenti già coerenti, errori reali ancora fatali; applicato anche allo staging di guardia (index privato). Canone: contratto `product/contracts/check-harness-commit-index.sh` esteso con caso 3b (rinomina + `git rm` + push verificato su origine bare) e suite `tests/test_agent_commit.py` (14 casi RGR: 8 RED osservati prima del fix). [sync:safe]

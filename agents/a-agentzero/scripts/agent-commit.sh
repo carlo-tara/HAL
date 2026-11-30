@@ -51,6 +51,33 @@ usage() {
   sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
 }
 
+# HT-024 (evidenza hal_system2 b0442d1, 2026-11-20): add -A per-path tollerante
+# ai pathspec SENZA bersaglio. Dopo un `git mv`/`git rm` il path SORGENTE non
+# esiste più né nel work-tree né nell'index di riferimento; l'add batch usciva
+# fatal 128 e, con set -e, lo script moriva dopo il commit: push saltato e
+# index condiviso stantio = rischio revert-fantasma. I path senza bersaglio sono
+# già coerenti con l'index di arrivo: warning e skip. Errori reali restano
+# fatali. --shared toglie GIT_INDEX_FILE (opera sull'index CONDIVISO).
+git_add_tolerant() {
+  local shared=0 p
+  if [[ "${1:-}" == "--shared" ]]; then shared=1; shift; fi
+  for p in "$@"; do
+    if [[ $shared -eq 1 ]]; then
+      if [[ -e "$p" ]] || env -u GIT_INDEX_FILE git ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
+        env -u GIT_INDEX_FILE git add -A -- "$p"
+      else
+        echo "agent-commit: '$p' senza bersaglio (rinomina/rimozione già registrata): ri-allineamento invariato, saltato" >&2
+      fi
+    else
+      if [[ -e "$p" ]] || git ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
+        git add -A -- "$p"
+      else
+        echo "agent-commit: '$p' senza bersaglio (rinomina/rimozione già registrata): staging invariato, saltato" >&2
+      fi
+    fi
+  done
+}
+
 MSG=""
 PUSH=0
 PATHS=()
@@ -110,8 +137,7 @@ export GIT_INDEX_FILE="$IDX"
 git read-tree HEAD
 
 cd "$ROOT"
-# shellcheck disable=SC2086
-git add -A -- "${PATHS[@]}"
+git_add_tolerant "${PATHS[@]}"
 
 # Guardia PRE: sullo staged non deve esserci nulla fuori allow-list.
 printf '%s\n' "${PATHS[@]}" | sort -u > "$TMP/allow"
@@ -145,8 +171,10 @@ echo "agent-commit: OK $(git rev-parse --short HEAD) — ${nfiles} file, index c
 # committerebbe l'index vecchio = revert fantasma del mio lavoro (scoperta al dogfood
 # 2026-11-16). Rimetto in parità i SOLI path committati (work-tree == nuovo HEAD);
 # mai `git reset` su repo condiviso: cancellerebbe le entry stageate dagli altri.
-# shellcheck disable=SC2086
-env -u GIT_INDEX_FILE git add -A -- "${PATHS[@]}"
+# HT-024: per-path e tollerante ai path sorgente di rinomina/rimozione (già
+# coerenti post-commit); un fallimento residuo NON salta il push (warning).
+git_add_tolerant --shared "${PATHS[@]}" \
+  || echo "agent-commit: WARN ri-allineamento index condiviso incompleto (commit e push non compromessi): ricontrollare con git status" >&2
 
 if [[ "$PUSH" -eq 1 ]]; then
   local_sha="$(git rev-parse HEAD)"

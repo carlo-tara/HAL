@@ -78,6 +78,48 @@ if [[ -x "$SH" && $fail -eq 0 ]]; then
     echo "$staged" | grep -qx "foreign.txt" \
       || { echo "FAIL: index condiviso manomesso (foreign non più stageato)" >&2; exit 1; }
   ) || fail=1
+
+  # 3b) Rinomina in allow-list (HT-024, evidenza hal_system2 b0442d1 2026-11-20):
+  #     il path SORGENTE di un `git mv`/`git rm` dopo il commit non esiste più né
+  #     nel work-tree né nel nuovo HEAD; l'add di ri-allineamento finale faceva
+  #     fatal pathspec 128, saltando push e ri-allineamento degli altri path.
+  #     Sandbox separato: l'index del caso 3 ha già foreign.txt stageato.
+  T2="$(mktemp -d)"; trap 'rm -rf "$T" "$T2"' EXIT
+  (
+    cd "$T2"
+    git init -q -b master
+    git config user.email test@contract.local
+    git config user.name contract
+    echo a > a.txt
+    git add a.txt
+    git commit -qm base
+    git init -q --bare -b master origin.git
+    git remote add origin "$T2/origin.git"
+    git push -q origin master
+    git mv a.txt b.txt
+    printf 'fix: rinomina in allow-list\n' > msg3.txt
+    bash "$SH" -m msg3.txt --push -- a.txt b.txt >/dev/null \
+      || { echo "FAIL: HT-024 — ri-allineamento fatal su path sorgente di rinomina" >&2; exit 1; }
+    [[ "$(git rev-parse HEAD)" == "$(git ls-remote origin refs/heads/master | cut -f1)" ]] \
+      || { echo "FAIL: HT-024 — push non atterrato dopo rinomina" >&2; exit 1; }
+    git diff --cached --quiet \
+      || { echo "FAIL: HT-024 — index condiviso non allineato al nuovo HEAD" >&2; exit 1; }
+    git cat-file -e HEAD:b.txt 2>/dev/null \
+      || { echo "FAIL: HT-024 — b.txt (destinazione) mancante dal commit" >&2; exit 1; }
+    if git cat-file -e HEAD:a.txt 2>/dev/null; then
+      echo "FAIL: HT-024 — a.txt (sorgente rinomina) ancora in HEAD" >&2; exit 1
+    fi
+    # git rm (rimozione secca): sorgente già coerente post-commit, identica gara
+    echo c > c.txt
+    git add c.txt
+    git commit -qm c
+    git rm -q c.txt
+    printf 'fix: rimozione in allow-list\n' > msg4.txt
+    bash "$SH" -m msg4.txt -- c.txt >/dev/null \
+      || { echo "FAIL: HT-024 — ri-allineamento fatal su path rimosso con git rm" >&2; exit 1; }
+    git diff --cached --quiet \
+      || { echo "FAIL: HT-024 — index non allineato dopo git rm in allow-list" >&2; exit 1; }
+  ) || fail=1
 fi
 
 if [[ $fail -ne 0 ]]; then
