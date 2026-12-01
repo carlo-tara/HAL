@@ -9,6 +9,8 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Changed
 
+- Skill laya 2.2.1: ruoli gate/override risolti — autorità solo nel codice (`decision_family`), env `LAYA_FAMILY_ESCALATION_OVERRIDES` confermato solo su `mcp_routing` come politica di costo (misura 2026-12-01); T-B4C91 chiusa in `hal_system1`.
+
 - Gate decision_family (speculare a `hal_system1` skill 2.2.0): `laya_service._verification_pass` e preflight contract accettano solo la banda direct (`margin ≥ FAST_MARGIN`, k<CAP; astensione immediata sotto FAST senza seconda chiamata) — la prudenza 46–56% post ensemble non è autorità (telemetria 1.987 verdetti). Mirror `laya_gate.py` risincronizzato; `ESCALATE_MARGIN` non più importato nel binding. [sync:safe]
 
 ### Added

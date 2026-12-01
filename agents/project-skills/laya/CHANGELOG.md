@@ -1,5 +1,11 @@
 # Changelog — laya (System 1 Service)
 
+## [2.2.1] - 2026-12-01
+
+### Changed
+
+- Ridondanza gate/override risolta esplicitando i ruoli: autorità del verdetto solo nel gate canonico (`decision_family`, 2.2.0), `LAYA_FAMILY_ESCALATION_OVERRIDES` come politica di costo per confine — confermato solo `mcp_routing` in env (misure 2026-12-01: accuracy 37% piatta, top-2 25% → ranking inutile, saltare l'inferenza è il risparmio; calibrazione della famiglia in pausa per disegno). `mcp_choice` mai in override: voti attivi, decide il gate. Chiusa T-B4C91 su misura in `hal_system1`. [sync:safe]
+
 ## [2.2.0] - 2026-12-01
 
 ### Changed
