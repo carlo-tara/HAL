@@ -1,0 +1,204 @@
+{
+  "started_at": "2026-11-30T18:20:10.189367+00:00",
+  "finished_at": "2026-11-30T18:29:17.452655+00:00",
+  "status": "completed",
+  "expected_results": 2,
+  "timing": "end_to_end_including_model_load",
+  "results": [
+    {
+      "provider": "ollama",
+      "model": "phi3:mini",
+      "test_id": "estrazione_json_semplificato",
+      "started_at": "2026-11-30T18:20:10.193988+00:00",
+      "quality": {
+        "passed": 2,
+        "total": 2,
+        "score": 1.0,
+        "checks": [
+          {
+            "label": "risposta in formato JSON",
+            "passed": true
+          },
+          {
+            "label": "lunghezza minima riassunto",
+            "passed": true
+          }
+        ]
+      },
+      "correctness": null,
+      "tokens": {
+        "input": 4096,
+        "output": 202,
+        "reasoning": null,
+        "cached": null,
+        "cache_creation": null,
+        "total": 4298
+      },
+      "status": "ok",
+      "finish_reason": "stop",
+      "response": "[\n {\"capitolo\": \"Il dibattito sulla statistica intuitiva\", \"riassunto\": \"Amos e io abbiamo discusso sulle nostre scarse intuizioni nella matematica della statistica, scoprendoli affascinanti.\"},\n {\"capitolo\": \"Esperimenti con i sofisticati ricercatori\", \"riassunto\": \"Convintomi che altre persone avessero le stesse sciocche idee sulle future professioni di bambini siamo stati eseguiti decine di esperimenti.\"},\n {\"capitolo\": \"Stereotipi e previsioni profondamente sbagliate\", \"riassunto\": \"La personalità descritta condivise un forte legame con lo stereotipo del bibliotecario, mostrando come la somiglianza influenzi le nostre scelte statistiche.\"}\n]",
+      "seconds": 269.185309,
+      "result_file": "01_estrazione_json_semplificato_phi3_mini.json",
+      "system1": {
+        "task_family": "source",
+        "execution_mode": "source_chunks",
+        "source_chars": 15000,
+        "has_source": true,
+        "explicit_plan": false,
+        "laya_recommended": true,
+        "task_contract": {
+          "family": "source",
+          "required_strategy": "grounded_extract",
+          "execution_mode": "source_chunks",
+          "preserve_source_order": true,
+          "respect_output_format": true
+        },
+        "family_confidence": 0.3495,
+        "strategy": "grounded_extract",
+        "strategy_confidence": 0.5356,
+        "execution_confidence": 0.1285,
+        "confidence": 0.1285,
+        "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+        "laya_called": true,
+        "decision_source": "local_task_gate",
+        "proposed_task_family": "coding",
+        "proposed_strategy": "faithful_translate",
+        "proposed_execution_mode": "source_chunks",
+        "preflight_latency_ms": 11,
+        "complexity": "high",
+        "source": "docs/Pensieri_lenti_e_veloci.epub",
+        "output_format": "json"
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:3b",
+      "test_id": "estrazione_json_semplificato",
+      "started_at": "2026-11-30T18:25:39.384352+00:00",
+      "quality": {
+        "passed": 2,
+        "total": 2,
+        "score": 1.0,
+        "checks": [
+          {
+            "label": "risposta in formato JSON",
+            "passed": true
+          },
+          {
+            "label": "lunghezza minima riassunto",
+            "passed": true
+          }
+        ]
+      },
+      "correctness": null,
+      "tokens": {
+        "input": 4096,
+        "output": 331,
+        "reasoning": null,
+        "cached": null,
+        "cache_creation": null,
+        "total": 4427
+      },
+      "status": "ok",
+      "finish_reason": "stop",
+      "response": "[\n  {\"capitolo\": \"L'argomento delle intuizioni statistiche\", \"riassunto\": \"Discutono dell'intuizione statistica e scoprono che molti ricercatori sono troppo disposti a credere in risultati basati su prove insufficienti.\"},\n  {\"capitolo\": \"La collaborazione con Amos Tversky\", \"riassunto\": \"Descrivono come iniziarono una collaborazione prolungata con l'amico e collega Amos Tversky, che si sarebbe rivelata fondamentale per la loro ricerca.\"},\n  {\"capitolo\": \"La tecnica del dialogo\", \"riassunto\": \"Esplorano un'innovativa tecnica di ricerca in cui inventano domande ed esaminano le risposte intuitive per identificare i errori comuni nella previsione statistica.\"},\n  {\"capitolo\": \"L'applicazione della somiglianza\", \"riassunto\": \"Descrivono come utilizzarono la somiglianza delle caratteristiche di un individuo con uno stereotipo culturale per predire le future professioni dei bambini, applicando la teoria a vari esperimenti.\"},\n  {\"capitolo\": \"La statistica intuitiva\", \"riassunto\": \"Esplorano il ruolo della statistica intuitiva e come le nostre intuizioni statistiche si basano sulla somiglianza delle caratteristiche con uno stereotipo culturale.\"}\n]",
+      "seconds": 218.066814,
+      "result_file": "01_estrazione_json_semplificato_llama3.2_3b.json",
+      "system1": {
+        "task_family": "source",
+        "execution_mode": "source_chunks",
+        "source_chars": 15000,
+        "has_source": true,
+        "explicit_plan": false,
+        "laya_recommended": true,
+        "task_contract": {
+          "family": "source",
+          "required_strategy": "grounded_extract",
+          "execution_mode": "source_chunks",
+          "preserve_source_order": true,
+          "respect_output_format": true
+        },
+        "family_confidence": 0.3495,
+        "strategy": "grounded_extract",
+        "strategy_confidence": 0.5356,
+        "execution_confidence": 0.1285,
+        "confidence": 0.1285,
+        "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+        "laya_called": true,
+        "decision_source": "local_task_gate",
+        "proposed_task_family": "coding",
+        "proposed_strategy": "faithful_translate",
+        "proposed_execution_mode": "source_chunks",
+        "preflight_latency_ms": 11,
+        "complexity": "high",
+        "source": "docs/Pensieri_lenti_e_veloci.epub",
+        "output_format": "json"
+      }
+    }
+  ],
+  "result_directories": [
+    {
+      "provider": "ollama",
+      "model": "phi3:mini",
+      "directory": "."
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:3b",
+      "directory": "."
+    }
+  ],
+  "summary": {
+    "completed": 2,
+    "successful": 2,
+    "failed": 0,
+    "seconds": 487.252123,
+    "total_tokens": 8725,
+    "known_total_tokens": 8725,
+    "usage_missing": 0
+  },
+  "system1": {
+    "estrazione_json_semplificato": {
+      "task_family": "source",
+      "execution_mode": "source_chunks",
+      "source_chars": 15000,
+      "has_source": true,
+      "explicit_plan": false,
+      "laya_recommended": true,
+      "task_contract": {
+        "family": "source",
+        "required_strategy": "grounded_extract",
+        "execution_mode": "source_chunks",
+        "preserve_source_order": true,
+        "respect_output_format": true
+      },
+      "family_confidence": 0.3495,
+      "strategy": "grounded_extract",
+      "strategy_confidence": 0.5356,
+      "execution_confidence": 0.1285,
+      "confidence": 0.1285,
+      "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+      "laya_called": true,
+      "decision_source": "local_task_gate",
+      "proposed_task_family": "coding",
+      "proposed_strategy": "faithful_translate",
+      "proposed_execution_mode": "source_chunks",
+      "preflight_latency_ms": 11,
+      "complexity": "high",
+      "source": "docs/Pensieri_lenti_e_veloci.epub",
+      "output_format": "json"
+    }
+  },
+  "system2_metrics": {
+    "run_id": "caafb0473f0b417e9f12b824cf4be212",
+    "db_path": "/var/www/hal_system2/events/benchmarks/system2_metrics.sqlite3",
+    "summary": {
+      "events": 1,
+      "system1_events": 1,
+      "system2_events": 0,
+      "latency_ms": 11,
+      "tokens_total": 0,
+      "errors": 0
+    }
+  }
+}

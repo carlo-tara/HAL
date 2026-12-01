@@ -1,0 +1,204 @@
+{
+  "started_at": "2026-11-30T18:30:20.175661+00:00",
+  "finished_at": "2026-11-30T18:39:05.997466+00:00",
+  "status": "completed",
+  "expected_results": 2,
+  "timing": "end_to_end_including_model_load",
+  "results": [
+    {
+      "provider": "ollama",
+      "model": "phi3:mini",
+      "test_id": "estrazione_json_semplificato",
+      "started_at": "2026-11-30T18:30:20.180508+00:00",
+      "quality": {
+        "passed": 2,
+        "total": 2,
+        "score": 1.0,
+        "checks": [
+          {
+            "label": "risposta in formato JSON",
+            "passed": true
+          },
+          {
+            "label": "lunghezza minima riassunto",
+            "passed": true
+          }
+        ]
+      },
+      "correctness": null,
+      "tokens": {
+        "input": 4096,
+        "output": 294,
+        "reasoning": null,
+        "cached": null,
+        "cache_creation": null,
+        "total": 4390
+      },
+      "status": "ok",
+      "finish_reason": "stop",
+      "response": "```json\n[\n  {\"capitolo\": \"Introduzione alle intuizioni statistiche dei nostri colleghi\", \"riassunto\": \"Scioccemente, la maggior parte degli esperti del settore ignorava i bias nelle loro intuizioni sui piccoli campioni.\"},\n  {\"capitolo\": \"La scoperta e l'esperimento con gli stereotipi dei bambini\", \"riassunto\": \"Lavorando insieme a Amos, abbiamo rapidamente identificato le nostre sciocchezze intuizionistiche riguardo alle future professioni basate su somiglianze percepite.\"},\n  {\"capitolo\": \"Teoria e verificazione sulle previsioni\", \"riassunto\": \"Concludendo che i numeri davvero influenzano le nostre scelte, abbiamo esaminato questo concetto attraverso decine di experimenti.\"},\n  {\"capitolo\": \"Proposta dell'esperimento con Steve e professioni stereotipate\", \"riassunto\": \"Assumendo che la descrizione di Steve rifletta uno stereotipo del bibliotecario, il nostro esperimento ha illuminato come ignoriamo spesso dati statistici a favore delle intuizioni basate sulla somiglianza.\"}\n]\n```",
+      "seconds": 277.433552,
+      "result_file": "01_estrazione_json_semplificato_phi3_mini.json",
+      "system1": {
+        "task_family": "source",
+        "execution_mode": "source_chunks",
+        "source_chars": 15000,
+        "has_source": true,
+        "explicit_plan": false,
+        "laya_recommended": true,
+        "task_contract": {
+          "family": "source",
+          "required_strategy": "grounded_extract",
+          "execution_mode": "source_chunks",
+          "preserve_source_order": true,
+          "respect_output_format": true
+        },
+        "family_confidence": 0.3495,
+        "strategy": "grounded_extract",
+        "strategy_confidence": 0.5356,
+        "execution_confidence": 0.1285,
+        "confidence": 0.1285,
+        "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+        "laya_called": true,
+        "decision_source": "local_task_gate",
+        "proposed_task_family": "coding",
+        "proposed_strategy": "faithful_translate",
+        "proposed_execution_mode": "source_chunks",
+        "preflight_latency_ms": 2217,
+        "complexity": "high",
+        "source": "docs/Pensieri_lenti_e_veloci.epub",
+        "output_format": "json"
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:3b",
+      "test_id": "estrazione_json_semplificato",
+      "started_at": "2026-11-30T18:35:57.618246+00:00",
+      "quality": {
+        "passed": 2,
+        "total": 2,
+        "score": 1.0,
+        "checks": [
+          {
+            "label": "risposta in formato JSON",
+            "passed": true
+          },
+          {
+            "label": "lunghezza minima riassunto",
+            "passed": true
+          }
+        ]
+      },
+      "correctness": null,
+      "tokens": {
+        "input": 4096,
+        "output": 89,
+        "reasoning": null,
+        "cached": null,
+        "cache_creation": null,
+        "total": 4185
+      },
+      "status": "ok",
+      "finish_reason": "stop",
+      "response": "[\n  {\"capitolo\": \"La collaborazione\", \"riassunto\": \"L'autore e Amos iniziarono a lavorare insieme sulla ricerca sul processo decisionale.\"},\n  {\"capitolo\": \"Il ruolo della somiglianza\", \"riassunto\": \"I due scienziati iniziaramo una teoria sul ruolo della somiglianza nelle previsioni.\"}\n]",
+      "seconds": 188.376931,
+      "result_file": "01_estrazione_json_semplificato_llama3.2_3b.json",
+      "system1": {
+        "task_family": "source",
+        "execution_mode": "source_chunks",
+        "source_chars": 15000,
+        "has_source": true,
+        "explicit_plan": false,
+        "laya_recommended": true,
+        "task_contract": {
+          "family": "source",
+          "required_strategy": "grounded_extract",
+          "execution_mode": "source_chunks",
+          "preserve_source_order": true,
+          "respect_output_format": true
+        },
+        "family_confidence": 0.3495,
+        "strategy": "grounded_extract",
+        "strategy_confidence": 0.5356,
+        "execution_confidence": 0.1285,
+        "confidence": 0.1285,
+        "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+        "laya_called": true,
+        "decision_source": "local_task_gate",
+        "proposed_task_family": "coding",
+        "proposed_strategy": "faithful_translate",
+        "proposed_execution_mode": "source_chunks",
+        "preflight_latency_ms": 2217,
+        "complexity": "high",
+        "source": "docs/Pensieri_lenti_e_veloci.epub",
+        "output_format": "json"
+      }
+    }
+  ],
+  "result_directories": [
+    {
+      "provider": "ollama",
+      "model": "phi3:mini",
+      "directory": "."
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:3b",
+      "directory": "."
+    }
+  ],
+  "summary": {
+    "completed": 2,
+    "successful": 2,
+    "failed": 0,
+    "seconds": 465.810483,
+    "total_tokens": 8575,
+    "known_total_tokens": 8575,
+    "usage_missing": 0
+  },
+  "system1": {
+    "estrazione_json_semplificato": {
+      "task_family": "source",
+      "execution_mode": "source_chunks",
+      "source_chars": 15000,
+      "has_source": true,
+      "explicit_plan": false,
+      "laya_recommended": true,
+      "task_contract": {
+        "family": "source",
+        "required_strategy": "grounded_extract",
+        "execution_mode": "source_chunks",
+        "preserve_source_order": true,
+        "respect_output_format": true
+      },
+      "family_confidence": 0.3495,
+      "strategy": "grounded_extract",
+      "strategy_confidence": 0.5356,
+      "execution_confidence": 0.1285,
+      "confidence": 0.1285,
+      "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+      "laya_called": true,
+      "decision_source": "local_task_gate",
+      "proposed_task_family": "coding",
+      "proposed_strategy": "faithful_translate",
+      "proposed_execution_mode": "source_chunks",
+      "preflight_latency_ms": 2217,
+      "complexity": "high",
+      "source": "docs/Pensieri_lenti_e_veloci.epub",
+      "output_format": "json"
+    }
+  },
+  "system2_metrics": {
+    "run_id": "d49a296c430b4e588bbb100323423a23",
+    "db_path": "/var/www/hal_system2/events/benchmarks/system2_metrics.sqlite3",
+    "summary": {
+      "events": 1,
+      "system1_events": 1,
+      "system2_events": 0,
+      "latency_ms": 2217,
+      "tokens_total": 0,
+      "errors": 0
+    }
+  }
+}

@@ -1,0 +1,7 @@
+[chain9] 2026-11-30T19:20:09+01:00 via
+[chain9] serve up
+[chain9] 2026-11-30T19:20:09+01:00 ARM A start (assembly MODELLO, BENCHMARK_LOCAL_ASSEMBLY=0)
+[chain9] 2026-11-30T19:29:17+01:00 ARM A done rc=0
+[chain9] 2026-11-30T19:30:17+01:00 ARM B start (assembly LOCALE, default)
+[chain9] 2026-11-30T19:39:06+01:00 ARM B done rc=0
+[chain9] 2026-11-30T19:39:06+01:00 DONE

@@ -1,0 +1,32 @@
+{
+  "estrazione_json_semplificato": {
+    "task_family": "source",
+    "execution_mode": "source_chunks",
+    "source_chars": 15000,
+    "has_source": true,
+    "explicit_plan": false,
+    "laya_recommended": true,
+    "task_contract": {
+      "family": "source",
+      "required_strategy": "grounded_extract",
+      "execution_mode": "source_chunks",
+      "preserve_source_order": true,
+      "respect_output_format": true
+    },
+    "family_confidence": 0.3495,
+    "strategy": "grounded_extract",
+    "strategy_confidence": 0.5356,
+    "execution_confidence": 0.1285,
+    "confidence": 0.1285,
+    "guidance": "Classificazione Laya incerta: segui il contratto locale, estrai i requisiti dal prompt e rispetta rigorosamente fonte e formato.",
+    "laya_called": true,
+    "decision_source": "local_task_gate",
+    "proposed_task_family": "coding",
+    "proposed_strategy": "faithful_translate",
+    "proposed_execution_mode": "source_chunks",
+    "preflight_latency_ms": 11,
+    "complexity": "high",
+    "source": "docs/Pensieri_lenti_e_veloci.epub",
+    "output_format": "json"
+  }
+}

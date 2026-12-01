@@ -1,0 +1,8 @@
+modello | test | base in/out/tot | middleware in/out/tot | stage | rapporto | note
+----------------------------------------------------------------------------------
+llama3.2:3b | estrazione_json_semplificato | 4096/331/4427 | 4096/89/4185 | 0 | 0.95x |
+phi3:mini | estrazione_json_semplificato | 4096/202/4298 | 4096/294/4390 | 0 | 1.02x |
+
+Totali per modello (solo coppie con token noti da entrambi i lati):
+- llama3.2:3b: base 4427 -> middleware 4185 (0.95x); coppie escluse (n/d): 0
+- phi3:mini: base 4298 -> middleware 4390 (1.02x); coppie escluse (n/d): 0
