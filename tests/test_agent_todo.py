@@ -4,10 +4,9 @@ import fcntl
 import importlib.util
 import os
 import subprocess
-import time
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location(
+_spec = importlib.util.spec_from_file_location(
     "agent_todo",
     Path(__file__).resolve().parents[1]
     / "agents"
@@ -15,8 +14,9 @@ SPEC = importlib.util.spec_from_file_location(
     / "scripts"
     / "agent-todo.py",
 )
-agent_todo = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(agent_todo)
+assert _spec is not None and _spec.loader is not None
+agent_todo = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(agent_todo)
 
 CHANGELOG = """# Changelog
 
@@ -132,13 +132,12 @@ def test_flush_refuses_on_slice_branch_and_force_overrides(tmp_path):
 def test_flush_serializes_on_agent_commit_lock(tmp_path):
     """Stesso flock cooperativo di agent-commit.sh/land: mai due scritture concorrenti."""
     repo = _repo(tmp_path)
-    holder = open(repo / ".git" / "agent-commit.lock", "a+")
-    fcntl.flock(holder, fcntl.LOCK_EX)
-    try:
-        assert agent_todo.flush(repo, lock_wait_s=0.2) != 0
-    finally:
-        fcntl.flock(holder, fcntl.LOCK_UN)
-        holder.close()
+    with open(repo / ".git" / "agent-commit.lock", "a+") as holder:
+        fcntl.flock(holder, fcntl.LOCK_EX)
+        try:
+            assert agent_todo.flush(repo, lock_wait_s=0.2) != 0
+        finally:
+            fcntl.flock(holder, fcntl.LOCK_UN)
     assert agent_todo.flush(repo, lock_wait_s=2) == 0
 
 

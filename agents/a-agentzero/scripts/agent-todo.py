@@ -166,6 +166,7 @@ def _git_out(root: Path, *args: str) -> str | None:
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         )
         return r.stdout.strip() if r.returncode == 0 else None
     except (OSError, subprocess.TimeoutExpired):
@@ -195,46 +196,45 @@ def flush(
             "master (--force solo se sai cosa fai)."
         )
         return 2
-    lock_fh = None
     if branch is not None:
         cdir = _common_dir(root)
         if cdir is not None:
-            lock_fh = open(cdir / "agent-commit.lock", "a+")
-            deadline = time.monotonic() + max(lock_wait_s, 0.0)
-            while True:
-                try:
-                    fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    break
-                except OSError:
-                    if time.monotonic() >= deadline:
-                        lock_fh.close()
-                        print(
-                            "agent-todo: agent-commit.lock occupato "
-                            "(commit/land di altra sessione in corso) — riprova."
-                        )
-                        return 3
-                    time.sleep(0.1)
-    try:
-        todo_path, log_path = root / "ToDo.md", root / "CHANGELOG.md"
-        if not todo_path.exists():
-            print("Nessun ToDo.md trovato.")
-            return 0
-        new_todo, entries = split_todo(todo_path.read_text(encoding="utf-8"))
-        if not entries:
-            print("Nessun elemento da flushare in CHANGELOG.md.")
-            return 0
-        if log_path.exists():
-            changelog = log_path.read_text(encoding="utf-8")
-        else:
-            changelog = "# Changelog\n\n## [Unreleased]\n\n"
-        merged = merge_unreleased(changelog, entries)
-        log_path.write_text(merged, encoding="utf-8")
-        todo_path.write_text(new_todo.rstrip("\n") + "\n", encoding="utf-8")
-        print(f"Flushate {len(entries)} voci in CHANGELOG.md.")
+            with open(cdir / "agent-commit.lock", "a+") as lock_fh:
+                deadline = time.monotonic() + max(lock_wait_s, 0.0)
+                while True:
+                    try:
+                        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except OSError:
+                        if time.monotonic() >= deadline:
+                            print(
+                                "agent-todo: agent-commit.lock occupato "
+                                "(commit/land di altra sessione in corso) — riprova."
+                            )
+                            return 3
+                        time.sleep(0.1)
+                return _flush_body(root)
+    return _flush_body(root)
+
+
+def _flush_body(root: Path) -> int:
+    todo_path, log_path = root / "ToDo.md", root / "CHANGELOG.md"
+    if not todo_path.exists():
+        print("Nessun ToDo.md trovato.")
         return 0
-    finally:
-        if lock_fh is not None:
-            lock_fh.close()
+    new_todo, entries = split_todo(todo_path.read_text(encoding="utf-8"))
+    if not entries:
+        print("Nessun elemento da flushare in CHANGELOG.md.")
+        return 0
+    if log_path.exists():
+        changelog = log_path.read_text(encoding="utf-8")
+    else:
+        changelog = "# Changelog\n\n## [Unreleased]\n\n"
+    merged = merge_unreleased(changelog, entries)
+    log_path.write_text(merged, encoding="utf-8")
+    todo_path.write_text(new_todo.rstrip("\n") + "\n", encoding="utf-8")
+    print(f"Flushate {len(entries)} voci in CHANGELOG.md.")
+    return 0
 
 
 if __name__ == "__main__":
