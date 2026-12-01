@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.8.9] - 2026-12-01
+
+### Added
+
+- tool-pitfalls §Parametri numerici: **canone T-D314A formalizzato** come vincolo d'ambiente (omettere i parametri numerici a rischio; «missing field `cd`» con campo presente = riemissione identica della chiamata; output multiriga mai prova di contenuto) + evidenza run 8 (hal_gateway 2026-12-01: 1× `timeout_ms` u64 respinto, 2× «missing field `cd`»); §Strumenti: ricorrenza del collasso per-linea anche su `read_file` a finestra. Chiusa così la voce hal_system1 `T-D314A` (vincolo documentato, non fix Zed).
+
 ## [1.8.8] - 2026-11-28
 
 ### Added
