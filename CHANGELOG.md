@@ -7,6 +7,10 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Changed
+
+- Gate decision_family (speculare a `hal_system1` skill 2.2.0): `laya_service._verification_pass` e preflight contract accettano solo la banda direct (`margin ≥ FAST_MARGIN`, k<CAP; astensione immediata sotto FAST senza seconda chiamata) — la prudenza 46–56% post ensemble non è autorità (telemetria 1.987 verdetti). Mirror `laya_gate.py` risincronizzato; `ESCALATE_MARGIN` non più importato nel binding. [sync:safe]
+
 ### Added
 
 - Forwarder outcome gateway-side (HT-022, contratto M1.5 di `hal_mcp_docs`): import di `inbox/laya-outcomes/*.ndjson` e replay dei voti verso Laya (`POST /outcome`) con dedup per `request_hash` (esplicito > proxy), archivio `.imported/` solo a replay completo (retry-safe), contatori per righe saltate (mai raise), codici macchina di precondizione senza scrittura; inbox creato nel canonico. Trasporto riusato da `laya_service` (Bearer/timeout/TLS/pool). 10 test (`scripts/outcome_forwarder.py`). · System 1 (Laya)

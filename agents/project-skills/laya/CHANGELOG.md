@@ -1,5 +1,11 @@
 # Changelog — laya (System 1 Service)
 
+## [2.2.0] - 2026-12-01
+
+### Changed
+
+- Gate decision_family: `decision_recommendation` accetta il flag `decision_family` (binding choice/routing: `mcp_laya`, `laya_service.smart_*`) e sopprime `accept_with_caution` a ogni k sotto `margin ≥ fast` — telemetria 2026-12-01 su 1.987 verdetti: accuracy piatta 36–41% a ogni banda di margine, prudenza 46–56% anche post self-consistency (moneta); `system1_direct` resta solo a `margin ≥ fast` (70%, n=10). Gateway `laya_service._verification_pass`/preflight contract: accetta solo la banda direct, astensione sotto `FAST_MARGIN` (k<CAP) senza seconda chiamata; import `ESCALATE_MARGIN` rimosso. Mirror `laya_gate.py` risincronizzato; 424 test hs1 + 484 gateway verdi. `noul` invariato (99,9%). [sync:safe]
+
 ## [2.1.0] - 2026-11-30
 
 ### Changed

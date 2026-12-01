@@ -17,7 +17,6 @@ from requests.adapters import HTTPAdapter
 
 from laya_gate import (
     DIRECT_CAP_OPTIONS,
-    ESCALATE_MARGIN,
     FAST_MARGIN,
     _answer_probs,
     _top_and_margin,
@@ -352,27 +351,37 @@ class LayaSystemOneService:
         """Seconda passata autoconsistente (ordine invertito) per verdetti non diretti.
 
         Mirror del gate hal_system1: a k≥4 la verifica è obbligatoria anche con
-        margine alto; sotto il CAP un margine sotto ESCALATE_MARGIN si astende
+        margine alto; sotto il CAP un margine sotto FAST_MARGIN si astende
         subito, senza spendere una seconda chiamata. Se la verifica non è
-        possibile (budget o servizio) il verdetto passa solo nella banda prudente
-        sotto il CAP.
+        possibile (budget o servizio) il verdetto non passa: dal 2026-12-01 la
+        banda prudente è soppressa sulle decision-family (46-56% post ensemble,
+        telemetria 1.987 verdetti) e serve margin >= FAST_MARGIN.
         """
         key = "options" if task == "choice" else "routes"
-        if margin < ESCALATE_MARGIN and len(options) < DIRECT_CAP_OPTIONS:
+        # Decision-family (2026-12-01): sotto la banda direct (FAST) non
+        # c'è autorità nemmeno con ensemble — k<CAP con margin < FAST si
+        # astiene subito, senza spendere la seconda chiamata.
+        if margin < FAST_MARGIN and len(options) < DIRECT_CAP_OPTIONS:
             raise _LayaAbstention("low_margin")
         try:
             second = cls._call(
                 {"task": task, "text": text, key: list(reversed(options))}
             )
         except _LayaAbstention:
-            if margin >= ESCALATE_MARGIN and len(options) < DIRECT_CAP_OPTIONS:
+            # Decision-family (telemetria 2026-12-01): senza ensemble
+            # verificato la prudenza non è autorità — passa solo la
+            # banda direct (margin >= FAST_MARGIN, k < CAP).
+            if margin >= FAST_MARGIN and len(options) < DIRECT_CAP_OPTIONS:
                 return top
             raise _LayaAbstention("low_margin") from None
         probs2 = _answer_probs(second, options)
         if probs2 is not None:
             probs = {opt: (probs[opt] + probs2[opt]) / 2 for opt in options}
         top, margin = _top_and_margin(probs)
-        if margin >= ESCALATE_MARGIN:
+        # Banda caution soppressa sulle decision-family (2026-12-01,
+        # 46-56% post ensemble): serve la banda direct per chiudere
+        # senza passare da System 2 / fallback locale.
+        if margin >= FAST_MARGIN:
             return top
         raise _LayaAbstention("low_margin")
 
@@ -480,17 +489,14 @@ class LayaSystemOneService:
                 raise _LayaAbstention(f"invalid_{key}")
             probs = _answer_probs(response, list(contract.candidates))
             if probs is not None:
-                # Preflight ha un solo tentativo: il verdetto passa se diretto o
-                # prudente sotto il CAP; altrove astensione (fallback locale).
+                # Preflight ha un solo tentativo, niente ensemble: la banda
+                # prudente sulle decision-family vale 46-56% (moneta,
+                # telemetria 2026-12-01) — passa solo il verdetto diretto
+                # (margin >= FAST_MARGIN, k < CAP); altrove fallback locale.
                 top, margin = _top_and_margin(probs)
-                direct = verdict_directly_acceptable(
+                if not verdict_directly_acceptable(
                     len(contract.candidates), probs[top], margin, FAST_MARGIN
-                )
-                cautious = (
-                    margin >= ESCALATE_MARGIN
-                    and len(contract.candidates) < DIRECT_CAP_OPTIONS
-                )
-                if not (direct or cautious):
+                ):
                     raise _LayaAbstention("low_margin")
             return result
         if contract.task_type == "score":

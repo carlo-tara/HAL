@@ -18,7 +18,11 @@ Telemetria di riferimento — laya_calls 2026-10-11→30 (8k chiamate):
   37% anche a margin≥0,5/0,6 → k≥cap non è mai direttamente accettabile;
 * a k≥4 i margini alti convivono con masse disperse e over-confidence
   misurata (rifactor a conf 0,99 errati): dal run rv7 il cap esclude `system1_direct`
-  a prescindere da top1 (eccezione top1≥0,8 del 2026-10-31 revocata dai dati).
+  a prescindere da top1 (eccezione top1≥0,8 del 2026-10-31 revocata dai dati);
+* 2026-12-01 (1.987 verdetti): sulle decision-family il margin è piatto
+  36–41% a ogni banda — ``decision_family=True`` sopprime
+  ``accept_with_caution`` anche sotto il cap (46–56% post ensemble);
+  noul (99,9%, 1.601) non usa il flag: lì il margine discrimina.
 """
 
 from __future__ import annotations
@@ -111,7 +115,12 @@ def verdict_directly_acceptable(
 
 
 def decision_recommendation(
-    n_options: int, top1: float, margin: float, fast: float, unclear: float
+    n_options: int,
+    top1: float,
+    margin: float,
+    fast: float,
+    unclear: float,
+    decision_family: bool = False,
 ) -> str:
     """Etichetta Strategy C: direct / caution / escalate dal gate k-aware.
 
@@ -121,9 +130,23 @@ def decision_recommendation(
     sempre contenente la risposta voluta): S1 ordina (``top_shortlist``), la
     selezione finale è sempre System 2. Sotto il cap il comportamento è
     invariato.
+
+    ``decision_family=True`` estende la soppressione anche sotto il
+    cap: la telemetria 2026-12-01 (1.987 verdetti, finestra
+    2026-10-11→12-01) misura sulle famiglie mcp_choice /
+    mcp_routing / smart_option un'accuracy piatta 36–41% a ogni
+    banda di margine, e la zona ``accept_with_caution`` vale
+    46–56% anche dopo il pass di self-consistency — una moneta.
+    Con il flag il ladder collassa: ``system1_direct`` solo a
+    ``margin ≥ fast`` (70%, n=10 — unica banda sopra il caso),
+    tutto il resto ``escalate_system2``. Il noul (1.601 verdetti,
+    99,9%) non usa il flag: lì il margine è discriminante e il
+    ladder storico resta valido.
     """
     if verdict_directly_acceptable(n_options, top1, margin, fast):
         return "system1_direct"
+    if decision_family:
+        return "escalate_system2"
     if shortlist_forced(n_options):
         return "escalate_system2"
     if margin >= unclear:
