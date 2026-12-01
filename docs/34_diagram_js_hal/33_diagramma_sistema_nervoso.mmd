@@ -1,0 +1,83 @@
+flowchart TB
+    USER(["STIMOLO · richiesta utente<br/>Zed / MCP / CLI"])
+
+    subgraph MIDOLLO["RIFLESSO — System 1 · hal_system1 (Laya)"]
+        direction TB
+        N1["<b>Cosa fa</b><br/>• smista ogni richiesta senza ragionare:<br/>triage noul → routing / choice / score<br/><b>Vantaggi</b><br/>• ~2 ms, reuse 93,7%<br/>• risparmia i costi S2 quando il caso è chiuso"]
+        PF["preflight TaskContract<br/>atomico &lt;400ch → skip remoto"]
+        NOUL["noul triage<br/>~2 ms · reuse 93,7%"]
+        GATE{"laya_gate: decide a margine,<br/>mai a confidence"}
+        N1 ~~~ PF
+        PF --> NOUL --> GATE
+    end
+
+    subgraph TRONCO["TRONCO ENCEFALICO — hal_gateway core"]
+        direction TB
+        N2["<b>Cosa fa</b><br/>• identità, cache, protezione, contesto, redazione<br/><b>Vantaggi</b><br/>• contenuti identici mai ripagati<br/>• provider in guasto degrada, non crolla<br/>• secret/PII mai nei log"]
+        SID["session_id deterministico"]
+        CACHE[("Cache L1 Redis<br/>chiave SHA-256 · mielinizzazione")]
+        BRK{"Circuit breaker<br/>probe half-open → fallback"}
+        CTXM["context_manager<br/>compaction · filtro attentivo"]
+        RED["Retention & Redaction<br/>secret/PII → placeholder · BEE"]
+        N2 ~~~ SID
+        SID --> CACHE --> BRK --> CTXM
+    end
+
+    subgraph CORTECCIA["CORTECCIA — System 2 · hal_system2"]
+        direction TB
+        N3["<b>Cosa fa</b><br/>• pianificazione, codice, refactoring,<br/>valutazione con replay/shadow<br/><b>Vantaggi</b><br/>• profondità usata solo dove serve<br/>• gate di rollback prima di ogni cambio<br/>• bozza sotto deadline, correzione dopo"]
+        POL["SystemTwoEngine + RoutingPolicy<br/>LLM_EXTERNAL_MODE=0 → ACTIVE_MODEL_NAME"]
+        SSE["streaming SSE · ToolCallAccumulator"]
+        EVAL["EvaluationEngine<br/>replay · shadow · rollback"]
+        SPEC["Urgency / Speculativo · doc 16+23<br/>bozza subito, correzione se disaccordo"]
+        N3 ~~~ POL
+        POL --> SSE --> EVAL
+    end
+
+    subgraph PERIF["PERIFERIA — agenti & consumer"]
+        direction TB
+        N4["<b>Cosa fa</b><br/>• distribuisce protocollo e competenze<br/>su progetti reali<br/><b>Vantaggi</b><br/>• canone unico, zero duplicazioni<br/>• ogni consumer monta solo ciò che usa"]
+        A0["a-agentzero L0"]
+        L1["9 agenti L1 a-*"]
+        L2["L2 di progetto · consumer hal_*<br/>fence hal-contract · MCP on-demand"]
+        N4 ~~~ A0
+        A0 --- L1 --- L2
+    end
+
+    subgraph IPPO["IPPONOCAMPO — Toth v0"]
+        direction TB
+        N5["<b>Cosa fa</b><br/>• indicizza meccanicamente il canone<br/>• marca il drift, non lo decide<br/><b>Vantaggi</b><br/>• byte-deterministico, zero traffico<br/>• freshness come gate CI<br/>• fonti assenti visibili subito (present:false)"]
+        TIDX["toth_index.py<br/>gemello del canone"]
+        TJSON[("toth-index.json<br/>byte-deterministico · drift: []")]
+        TGATE{{"gate CI check-toth-index"}}
+        N5 ~~~ TIDX
+        TIDX --> TJSON --> TGATE
+    end
+
+    subgraph PROP["PROPRIOCETTORI — telemetria & plasticità"]
+        direction TB
+        N6["<b>Cosa fa</b><br/>• registra ogni chiamata e ogni voto<br/>• ricalibra le soglie sui dati<br/><b>Vantaggi</b><br/>• decisioni auditable (request_hash)<br/>• un'inferenza = un voto<br/>• soglie da curva, non da intuizione"]
+        TB[("events/token-budget.jsonl<br/>S1:S2 ≥ 3:1 · 17 strategie")]
+        DB[("router_calls / tdd_requests<br/>events_query · tail · parquet")]
+        RH["request_hash in ogni risposta"]
+        VOTE["auto_vote commit/routing<br/>verità esterna dal diff HEAD"]
+        CURVE["curva margin→accuracy HT-011<br/>→ nuove soglie"]
+        N6 ~~~ RH
+        RH --> VOTE --> CURVE
+    end
+
+    EXEC(["RISPOSTA"])
+
+    USER --> PF
+    GATE -- "margin ≥ 0,5 · k<4<br/>system1_direct" --> EXEC
+    GATE -- "escalate · k≥4 solo ranking" --> SID
+    BRK --> POL
+    EVAL --> CTXM
+    CTXM --> RED --> EXEC
+    SPEC -. "bozza + correzione" .-> EXEC
+    RED -. "scritture redatte" .-> DB
+    EXEC --> RH
+    CURVE =="ricalibra"==> GATE
+    TGATE -. "registra, non decide" .-> L1
+    L2 -. "rigenera indice" .-> TIDX
+    EXEC --> PERIF

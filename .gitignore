@@ -19,3 +19,6 @@ __pycache__/
 
 # lockfile di LibreOffice/Office attorno agli xlsx (recidiva 1822d3e: assorbiti dal prefisso di directory)
 *~lock*#*
+
+# Scratch locale di build npm/esbuild (slice diagram-js, 2026-12-01): node_modules e sorgenti di bundle
+.scratch/
