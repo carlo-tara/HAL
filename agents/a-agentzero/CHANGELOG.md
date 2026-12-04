@@ -4,7 +4,8 @@
 
 ### Changed
 
-- Descrizione skill utility `sync`: «comandi Cursor L0 ereditabili» → «comandi L0 ereditabili». Il canone non nomina più l'editor: i comandi L0 vivono in `~/.agents/skills/` e `.agents/commands/` (i consumer stanno migrando le sedi L2 legacy verso `.agents/`). Solo testo descrittivo, zero modifiche a script o workflow; bump patch. [sync:safe]
+- Descrizione skill utility `sync`: «comandi Cursor L0 ereditabili» → «comandi L0 ereditabili». Il canone non nomina più l'editor: i comandi L0 vivono in `~/.agents/skills/` e `.agents/commands/` (i consumer stanno migrando le sedi L2 legacy verso `.agents/`). Solo testo descrittivo, zero modifiche a script o workflow; bump patch.
+- Sync selettivo [sync:safe] nella stessa transazione: 8 figli L1 re-pinnati 1.17.2→1.17.3 e `harness-hal` 1.11.7→1.11.8; `references/toth-index.json` rigenerato. [sync:safe]
 
 ## [1.17.2] - 2026-11-22
 

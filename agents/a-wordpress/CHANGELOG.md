@@ -1,5 +1,11 @@
 # Changelog — a-wordpress
 
+## [1.4.12] - 2026-12-04
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.17.2→1.17.3 (delta del padre: solo testo della descrizione skill utility `sync`, body del figlio invariato — regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.4.11] - 2026-11-22
 
 ### Changed

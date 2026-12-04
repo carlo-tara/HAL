@@ -2,6 +2,12 @@
 
 Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync:review]`, `[sync:breaking]`.
 
+## [1.1.4] - 2026-12-04
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.11.7→1.11.8 (delta del padre a-harness: solo re-pin verso L0 1.17.3, body invariato). Bump patch.
+
 ## [1.1.3] - 2026-11-30
 
 ### Changed
