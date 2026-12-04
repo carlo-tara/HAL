@@ -28,6 +28,9 @@ check-sast: ## SAST low-noise (scripts/check_sast.py)
 
 # --- Test tier (unittest discover = insieme CI ready-for-review.yml) ---
 
+mcp-http: ## MCP over HTTP: canone HAL (skills_list/skill_read/hal_status) su POST /mcp (porta locale 8084)
+	python3 mcp_hal_gateway.py
+
 test-unit: ## Suite unitaria (QUIET=1 default: 1 riga GREEN, RED selettivo; log settimanale in logs/)
 	@mkdir -p $(LOG_DIR)
 	@log="$(LOG_DIR)/test-$$(date +%G-W%V).log"; \

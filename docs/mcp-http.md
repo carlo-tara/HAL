@@ -1,0 +1,258 @@
+# HAL MCP over HTTP — installazione e connessione
+
+> Documento-canone. Registro macchina-leggibile: [`docs/mcp-endpoints.json`](mcp-endpoints.json).
+> Stato: 2026-12-04. Ogni MCP HAL parla **Streamable HTTP (modalità JSON)** su
+> `POST /mcp` **e** continua a parlare stdio (gli entry-point originali `mcp_*.py` /
+> `app.server` non sono cambiati: i client locali restano validi).
+
+## 1. Mappa endpoint (porte locali di sviluppo)
+
+| Servizio                 | Endpoint HTTP                                    | Porta    | Auth env                       | Tool esposti                                                                                                                   |
+| ------------------------ | ------------------------------------------------ | -------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| hal_gateway              | `POST /mcp`                                      | **8084** | `MCP_API_KEY`                  | `skills_list`, `skill_read`, `hal_status`                                                                                      |
+| hal_mcp_tools            | `POST /mcp`                                      | **8085** | `MCP_API_KEY`                  | 14 tool (vedi §6 prima di esporre)                                                                                             |
+| hal_system1 (Laya)       | `POST /mcp`                                      | **8092** | `MCP_API_KEY` o `LAYA_API_KEY` | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`     |
+| hal_translate            | `POST /mcp`                                      | **8087** | `MCP_API_KEY`                  | `translate`, `probe`, `system1_intent`, `select_backend`                                                                       |
+| hal_seo                  | `POST /mcp`                                      | **8088** | `MCP_API_KEY`                  | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`, `seozoom_scripts`, `seozoom_import_check`, `grammar_check` |
+| hal_tts                  | `POST /mcp` (stesso processo del service)        | **8093** | `MCP_API_KEY`                  | `tts_synth` (audio via URL `/audio/<sha256>.wav`), `tts_status`                                                                |
+| hal_system2              | `POST /mcp` (router su FastAPI)                  | **8910** | `SYSTEM2_API_KEY` (401 severo) | `system2_chat`, `system2_models`, `system2_health`                                                                             |
+| Laya inferenza (non-MCP) | `/predict`, `/systemone`, `/v1/chat/completions` | **8091** | `LAYA_API_KEY`                 | —                                                                                                                              |
+
+Ogni servizio espone anche `GET /health` (hal_system2: `GET /mcp/health`).
+
+## 2. Avvio locale (sviluppo)
+
+```bash
+make -C /var/www/hal_gateway   mcp-http   # 8084
+make -C /var/www/hal_mcp_tools mcp-http   # 8085
+make -C /var/www/hal_system1   mcp-http   # 8092
+make -C /var/www/hal_translate mcp-http   # 8087
+make -C /var/www/hal_seo       mcp-http   # 8088
+make -C /var/www/hal_tts       mcp-http   # 8093 (server unico: /v1/audio/speech + /mcp)
+# hal_system2: uvicorn app.main:app (il /mcp è già montato)
+```
+
+Default di sicurezza: `MCP_HOST=127.0.0.1`, `MCP_API_KEY=sk-local`. Per esporre:
+`MCP_HOST=0.0.0.0` + token proprio (un WARNING a stderr se resti su `sk-local` fuori loopback).
+
+### Smoke-test (valido per tutti)
+
+```bash
+P=8084; K=sk-test
+curl -s -H "Authorization: Bearer $K" -X POST http://127.0.0.1:$P/mcp \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
+curl -s -H "Authorization: Bearer $K" -X POST http://127.0.0.1:$P/mcp \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+# senza token → 401 atteso
+```
+
+## 3. Installazione lato utente (client MCP)
+
+L'utente sceglie QUALI MCP installare: aggiungo al proprio client solo gli URL che servono.
+Un solo token (`HAL_TOKEN`) vale per tutti i servizi se l'operatore imposta lo stesso
+`MCP_API_KEY`/`SYSTEM2_API_KEY`/`LAYA_API_KEY`; il server lo accetta indifferente.
+
+### Zed (`~/.config/zed/settings.json`)
+
+```jsonc
+{
+  "context_servers": {
+    // System 1 — routing/choice/score/confidenza (il più utile per tutti)
+    "hal-system1": {
+      "url": "https://hal-system1.up.railway.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:HAL_TOKEN}" },
+    },
+    // Conoscenza — documenti → chunk + routing capitolo
+    "hal-mcp-docs": {
+      "url": "https://hal-mcp-docs.up.railway.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:HAL_TOKEN}" },
+    },
+    // Traduzione a costo zero
+    "hal-translate": {
+      "url": "https://hal-translate.up.railway.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:HAL_TOKEN}" },
+    },
+    // TTS — l'audio arriva come URL nel JSON della risposta
+    "hal-tts": {
+      "url": "https://hal-tts.up.railway.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:HAL_TOKEN}" },
+    },
+    // QA SEO on-page
+    "hal-seo": {
+      "url": "https://hal-seo.up.railway.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:HAL_TOKEN}" },
+    },
+    // Canone HAL (catalogo agenti/skill)
+    "hal-gateway": {
+      "url": "https://hal-gateway.up.railway.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:HAL_TOKEN}" },
+    },
+  },
+}
+```
+
+### Claude Code / altri client Streamable HTTP
+
+```bash
+claude mcp add --transport http hal-system1 https://hal-system1.up.railway.app/mcp \
+  --header "Authorization: Bearer $HAL_TOKEN"
+```
+
+Nota: è supportata la modalità JSON request/response (una richiesta = una
+risposta `application/json`). Non è (ancora) implementato lo streaming SSE né la
+session-ID: il server è stateless, gli è consentito dalla spec 2025-03-26.
+
+## 4. Deploy Railway — variabili per servizio
+
+Piano: progetto Railway unico, 1 servizio per repo + 2 servizi privati
+(Redis, LibreTranslate). I Dockerfile esistono già; per gli MCP stdio l'immagine
+cambia solo nel **Start Command**.
+
+### 4.1 Start Command per servizio (Railway)
+
+| Servizio      | Start Command                                                        | Note build                                                                                   |
+| ------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| hal_gateway   | `MCP_HOST=0.0.0.0 python3 mcp_hal_gateway.py`                        | `python:3.12-slim`, niente pip deps                                                          |
+| hal_system1   | `MCP_HOST=0.0.0.0 python3 /app/server.py & python3 /app/mcp_http.py` | vedi §5 (GPU)                                                                                |
+| hal_mcp_tools | `MCP_HOST=0.0.0.0 python3 -m app.http_server`                        | immagine con Chrome (playwright)                                                             |
+| hal_mcp_docs  | `MCP_HOST=0.0.0.0 python3 -m app.http_server`                        | + Volume `/data/chunks`                                                                      |
+| hal_translate | `MCP_HOST=0.0.0.0 python3 mcp_http.py`                               | + servizio privato `libretranslate/libretranslate` (`LT_LOAD_ONLY=en,it,es`, Volume modelli) |
+| hal_tts       | `python3 -m app.server` (già 0.0.0.0)                                | + Voci/Cache Volume; ENTRYpoint scarica la voce piper                                        |
+| hal_seo       | —                                                                    | tenere **privato** (SEOZOOM_COOKIE)                                                          |
+| hal_system2   | `uvicorn app.main:app --host 0.0.0.0 --port $PORT`                   | + Redis privato, Volume `/data/events`                                                       |
+
+`PORT` è iniettata da Railway; gli adattatori leggono `PORT` prima di `MCP_PORT`.
+
+### 4.2 Tabella variabili d'ambiente
+
+**Secrets (mai nel repo, solo Railway variables):**
+
+| env                                                 | Dove                                             | Perché                                  |
+| --------------------------------------------------- | ------------------------------------------------ | --------------------------------------- |
+| `MCP_API_KEY`                                       | gateway, tools, docs, translate, seo, tts        | token Bearer degli MCP                  |
+| `LAYA_API_KEY`                                      | system1 (+ stesso valore su MCP_API_KEY di 8092) | auth inferenza 8091                     |
+| `SYSTEM2_API_KEY`                                   | system2 (+ system1 per escalation)               | auth orchestratore                      |
+| `ORCAROUTER_API_KEY`                                | system2                                          | provider LLM primario                   |
+| `QWEN_API_KEY`, `QWEN_PAYG_API_KEY`                 | system2                                          | provider Qwen (piano token / PAYG)      |
+| `GOOGLE_API_KEY` / `GEMINI_API_KEY`                 | system2, gateway                                 | modello System 2 attivo                 |
+| `LLM_API_KEY`                                       | system2, gateway                                 | chiave generica provider                |
+| `CF_ACCOUNT_ID` + `CF_API_TOKEN`                    | system1 (fallback granite), system2 (Workers AI) | remote S1/TTS                           |
+| `SEOZOOM_COOKIE`                                    | seo                                              | import dati SeoZoom (cookie d'account!) |
+| `LT_API_KEY`                                        | translate                                        | solo con provider LibreTranslate hosted |
+| `VOXCPM_TTS_API_KEY`, `TTS_FALLBACK_API_KEY`        | system2                                          | provider TTS esterni                    |
+| `CLOUDFLARE_ACCOUNT_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | system2                                          | Workers AI provider                     |
+
+**Collegamenti (non-secret, valori Railway privati):**
+
+| env                             | Dove                                 | Valore                                                 |
+| ------------------------------- | ------------------------------------ | ------------------------------------------------------ |
+| `LAYA_URL` / `LAYA_BASE_URL`    | tools, docs, translate, seo, system2 | `http://hal-system1:8091`                              |
+| `HAL_ROOT` / `HAL_GATEWAY_ROOT` | tools, docs                          | `/opt/hal_gateway` (mount o COPY)                      |
+| `HAL_CHUNKS_DIR`                | docs, seo                            | `/data/chunks` (Volume condiviso)                      |
+| `LT_BASE_URL`                   | translate                            | `http://libretranslate:5000`                           |
+| `HAL_LT_URL`                    | seo                                  | `http://hal-translate:8087`                            |
+| `TTS_PUBLIC_URL`                | tts                                  | `https://hal-tts.up.railway.app` (URL audio assolute)  |
+| `REDIS_URL`                     | system2                              | `redis://hal-redis:6379/0`                             |
+| `MCP_HOST` / `MCP_PORT`         | tutti gli adattatori                 | `0.0.0.0` / lascia 808x (Railway sovrascrive con PORT) |
+| `LAYA_DEVICE`                   | system1                              | `cpu` su Railway; `cuda` su host GPU                   |
+| `HAL_S1_ENABLED`                | tools                                | `1` (gating System 1 interno)                          |
+
+## 5. System 1 senza GPU: `LAYA_BACKEND` a 3 modalità (Railway-friendly)
+
+Il servizio hal_system1 si configura con UNA variabile (segreta/di collegamento
+a seconda della modalità), senza toccare codice:
+
+| `LAYA_BACKEND`   | Motore                                                                                                      | Immagine                                                    | Secrets richiesti               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| `laya` (default) | Router torch locale; `LAYA_DEVICE=cuda\|cpu`                                                                | `Dockerfile.cpu` (torch CPU) per Railway; CUDA per host GPU | nessuno                         |
+| `orcarouter`     | LLM economico via `POST {ORCAROUTER_API_URI}/chat/completions`, modello `LAYA_REMOTE_MODEL` (default `Jev`) | `Dockerfile.remote` (niente torch)                          | `ORCAROUTER_API_KEY`            |
+| `cloudflare`     | Cloudflare Workers AI `@cf/ibm-granite/granite-4.0-h-micro` (cf_fallback come primary)                      | `Dockerfile.remote`                                         | `CF_ACCOUNT_ID`, `CF_API_TOKEN` |
+
+Semantica dei backends remoti (`laya_remote.py`, verificata 2026-12-04):
+
+- **strict-match only** (casefold+accenti, la funzione di `cf_fallback`): nessuna
+  label inventata; se il verdetto non collassa su UNA label offerta → `choice:null`
+  → ToolError a monte → escalation System 2 (comportamento onesto, non falso verde);
+- **niente probabilità** → mcp_laya usa il ramo esistente «no probabilities
+  returned: trusted raw System 1 choice» (margin None, recommendation
+  system1_direct); `laya_score`/`laya_confidence`/`laya_context` degradano a
+  expected/score None — trattare il verdetto come indizio, non misura;
+- **calibrazione non inquinata**: `POST /outcome` risponde
+  `{"rows_updated":0,"skipped":true}` (le righe restano telemetria; i voti
+  valgono solo per i checkpoint Laya pinned da `LAYA_REVISION`);
+- `/health` dichiara `device`/`backend` (via il tool `laya_health`).
+
+Terza strada (fuori Railway): tenere Laya su host GPU e puntare `LAYA_URL`
+a un tunnel (cloudflared/frp) — nessuna modifica richiesta.
+
+## 6. Stack centrale docker sulla STESSA macchina (`deploy/mcp-http.compose.yml`)
+
+Topologia a tre livelli (come richiesto):
+
+1. **MCP HTTP** (gateway 8084, tools 8085, docs 8086, translate 8087, seo 8088,
+   tts 8093, system2 8910, laya-mcp 8092) — rete bridge `halnet`, **porte pubblicate
+   solo su 127.0.0.1** (chi espone al pubblico mette un reverse-proxy/tunnel suo).
+2. **Motori privati** (nessuna porta pubblicata): l'host `laya` è un ALIAS di rete:
+   si attiva UN profilo — `s1-cpu` (torch CPU), `s1-orcarouter` (Jev via OrcaRouter)
+   o `s1-cloudflare` (granite) — e tutti i chiamanti (`LAYA_URL=http://laya:8091`)
+   restano identici. Privati anche `redis` e `libretranslate`.
+3. **Client di terzo livello** (Zed/Claude/LLM dell'utente, fuori dai container):
+   entrano sulle porte loopback pubblicate con Bearer `$HAL_MCP_TOKEN`; da lì
+   l'autenticazione e la scelta di QUALI MCP installare sono per-utente (§3).
+
+```bash
+cd /var/www/hal_gateway/deploy
+cp .env.example .env      # compila i secrets
+docker compose -f mcp-http.compose.yml --profile s1-orcarouter up -d --build
+# o --profile s1-cpu / --profile s1-cloudflare
+docker compose -f mcp-http.compose.yml ps   # healthcheck via /health
+```
+
+Cross-call risolti per hostname di servizio (`http://laya:8091`,
+`http://libretranslate:5000`, `http://redis:6379`): niente IP, niente host.
+Il canone HAL è bindato read-only (`/opt/hal_gateway`) a tools/docs; l'immagine
+gateway lo include nel layer (`deploy/Dockerfile.gateway`).
+
+## 7. Policy di esposizione (importante)
+
+- **hal_mcp_tools** contiene tool che eseguono comandi sul server (`test_run`,
+  `sync_deploy`, `todo_flush`, `l2_analyze`) e leggono filesystem (`events_*`,
+  `skills_*` con `HAL_ROOT`). **Non pubblicarli**: avviare il servizio con
+  `MCP_TOOL_ALLOWLIST=scrape,playwright_navigate,skills_list,skill_read,impersonate`
+  (filtra `tools/list`; il dispatch rifiuta i tool fuori allowlist). Il set completo
+  resta per uso privato/admin.
+- **hal_mcp_docs**: `doc_extract(path=...)` legge file **del container**. Montare
+  solo cartelle destinate; volume `/data/chunks` isolato.
+- **hal_seo**: `SEOZOOM_COOKIE` è di un account → servizio privato o deploy per-utente.
+- **hal_tts**: `/v1/audio/speech` e `/audio/*` non hanno auth (capability-URL
+  irraggiungibile senza il testo). Se il dominio è pubblico, anteporre auth anche lì
+  o tenere `TTS_CACHE` volatile.
+- Token diversi per ambiente (dev/prod) e per utente appena possibile: ruotare =
+  cambiare 1 variabile, niente redeploy.
+- **hal_system2**: `verify_bearer` delle route `/v1/*`/`/admin/*` era fail-open
+  (token errato → identità `"dev-token"`, non 401). **Corretto 2026-12-04**: token
+  assente o errato ⇒ 401 con `WWW-Authenticate: Bearer` e confronto a tempo
+  costante; il router `/mcp` condivide la stessa severità. I client che non
+  mandavano header ora DEBONO mandare `Authorization: Bearer $SYSTEM2_API_KEY`
+  (dev: `dev-token`).
+
+## 8. Cosa resta invariato
+
+Niente è stato rimosso: gli entry-point stdio (`mcp_laya.py`,
+`python -m app.server`, `mcp_hal_translate.py`, `scripts/mcp_hal_tts.py`) funzionano
+come prima per Zed locale. L'HTTP è un secondo trasporto che riusa lo STESSO
+dispatch e gli STESSI schemi tool → comportamento identico, zero fork di logica.
+
+## 9. Verifica fatta (2026-12-04)
+
+Smoke-test locale su tutte le porte: `initialize` (protocolVersion eco),
+`tools/list` (conteggi: tools=14, docs=6, translate=4, seo=7, gateway=3, laya=8,
+tts=2, system2=3), `tools/call` reali (docs_list, select_backend, meta_check,
+skills_list, tts_status, system2_models via self-call ASGI), `401` senza Bearer.
+`make mcp-http` verde in tutti i repo. LAYA_BACKEND: cloudflare senza credenziali
+→ predict onesto (`choice:null`, strict-match fallito), health dichiara il
+backend, outcome `skipped`. Compose centrale validata (`config --quiet` OK, build
+
+- up del servizio gateway verde). verify_bearer severo: suite 872 passed + 5 casi
+  in `tests/test_auth_bearer.py` + verifica live uvicorn (senza token → 401;
+  `dev-token` con chiave di produzione custom → 401, era il buco fail-open).

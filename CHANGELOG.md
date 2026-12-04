@@ -7,6 +7,11 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Added
+- `deploy/`: stack centrale MCP-over-HTTP (compose multi-repo, stessa macchina): rete `halnet`, porte pubblicate solo su 127.0.0.1, alias di rete `laya` con profili `s1-cpu`/`s1-orcarouter`/`s1-cloudflare` (LAYA_BACKEND di hal_system1), motori privati (redis, libretranslate), `Dockerfile.gateway` (canone come immagine MCP) + `.env.example`; §5-6 di `docs/mcp-http.md` aggiornati ai 3 backends System 1 e ai tre livelli.
+
+- `mcp_hal_gateway.py`: MCP over HTTP del canone (POST /mcp, 8084; tool `skills_list`/`skill_read`/`hal_status`, sola lettura, sandbox .md) + docs canone `docs/mcp-http.md` e registro `docs/mcp-endpoints.json`; target `make mcp-http`.
+
 ### Changed
 
 - Skill laya 2.2.1: ruoli gate/override risolti — autorità solo nel codice (`decision_family`), env `LAYA_FAMILY_ESCALATION_OVERRIDES` confermato solo su `mcp_routing` come politica di costo (misura 2026-12-01); T-B4C91 chiusa in `hal_system1`.

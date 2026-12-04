@@ -1,0 +1,311 @@
+# HAL MCP over HTTP — stack centrale (tutti i servizi Docker sulla STESSA macchina).
+#
+# Livelli:
+#   1) servizi MCP HTTP (questo stack, bridge halnet)  ← si chiamano tra loro
+#      per hostname di servizio/alias (http://laya:8091, http://libretranslate:5000…)
+#   2) motore non-MCP: laya-cpu|laya-orca|laya-cf (alias comune "laya"), redis,
+#      libretranslate — privati, niente porte pubblicate
+#   3) client (Zed/Claude/LLM dell'utente finale) — TERZO livello: entra dalle
+#      porte pubblicate su 127.0.0.1 (tunnel/reverse-proxy a piacere), Bearer token.
+#
+# Uso:
+#   cp .env.example .env  (compila i secrets)
+#   docker compose -f mcp-http.compose.yml --profile s1-cpu up -d --build      # Laya CPU
+#   docker compose -f mcp-http.compose.yml --profile s1-orcarouter up -d --build # Jev via OrcaRouter
+#   docker compose -f mcp-http.compose.yml --profile s1-cloudflare up -d --build # granite CF
+#
+# Le compose per-repo restano per l'uso stdio/locale; questo file è il deploy HTTP.
+name: hal-mcp-http
+
+networks:
+  halnet:
+    name: halnet
+    driver: bridge
+
+volumes:
+  laya_hf:          # cache HF del profilo s1-cpu
+  laya_db:          # log.sqlite (telemetria + calibrazione)
+  hal_chunks:       # hal_mcp_docs /data/chunks
+  tts_voices:
+  tts_cache:
+  lt_models:
+  lt_data:
+  s2_events:
+  seo_data:
+
+services:
+  # ---------------------------------------------------------- System 1 (alias "laya")
+  laya-cpu:
+    profiles: ["s1-cpu"]
+    build:
+      context: ../../hal_system1
+      dockerfile: Dockerfile.cpu
+    image: hal/laya-cpu
+    environment:
+      LAYA_BACKEND: "laya"
+      LAYA_DEVICE: cpu
+      LAYA_MODEL: ${LAYA_MODEL:-multilingual}
+      LAYA_REVISION: ${LAYA_REVISION:-reviewed}
+      LAYA_HOST: "0.0.0.0"
+      LAYA_PORT: "8091"
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      LAYA_DB_PATH: /data/log.sqlite
+    volumes:
+      - laya_hf:/root/.cache/huggingface
+      - laya_db:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8091/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    restart: unless-stopped
+    networks:
+      halnet:
+        aliases: [laya]
+
+  laya-orcarouter:
+    profiles: ["s1-orcarouter"]
+    build:
+      context: ../../hal_system1
+      dockerfile: Dockerfile.remote
+    image: hal/laya-remote
+    environment:
+      LAYA_BACKEND: orcarouter
+      LAYA_HOST: "0.0.0.0"
+      LAYA_PORT: "8091"
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      LAYA_DB_PATH: /data/log.sqlite
+      ORCAROUTER_API_KEY: ${ORCAROUTER_API_KEY:-}
+      ORCAROUTER_API_URI: ${ORCAROUTER_API_URI:-https://api.orcarouter.ai/v1}
+      LAYA_REMOTE_MODEL: ${LAYA_REMOTE_MODEL:-Jev}
+      LAYA_REMOTE_TIMEOUT: ${LAYA_REMOTE_TIMEOUT:-10}
+    volumes:
+      - laya_db:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8091/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      halnet:
+        aliases: [laya]
+
+  laya-cloudflare:
+    profiles: ["s1-cloudflare"]
+    build:
+      context: ../../hal_system1
+      dockerfile: Dockerfile.remote
+    image: hal/laya-remote
+    environment:
+      LAYA_BACKEND: cloudflare
+      LAYA_HOST: "0.0.0.0"
+      LAYA_PORT: "8091"
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      LAYA_DB_PATH: /data/log.sqlite
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      LAYA_CF_TIMEOUT: ${LAYA_CF_TIMEOUT:-10}
+    volumes:
+      - laya_db:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8091/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      halnet:
+        aliases: [laya]
+
+  # MCP laya_* → parla con laya via alias (invariante rispetto al profilo scelto)
+  laya-mcp:
+    build:
+      context: ../../hal_system1
+      dockerfile: Dockerfile.remote
+    image: hal/laya-remote
+    command: ["python3", "/app/mcp_http.py"]
+    ports:
+      - "127.0.0.1:8092:8092"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8092"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      LAYA_URL: http://laya:8091
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      LAYA_TIMEOUT: ${LAYA_TIMEOUT:-10}
+    restart: unless-stopped
+    networks: [halnet]
+
+  # ---------------------------------------------------------- canone + MCP pubblici
+  gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.gateway
+    image: hal/gateway-mcp
+    ports:
+      - "127.0.0.1:8084:8084"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8084"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      HAL_ROOT: /opt/hal_gateway
+    restart: unless-stopped
+    networks: [halnet]
+
+  tools:
+    build:
+      context: ../../hal_mcp_tools
+    image: hal/mcp-tools
+    command: ["python", "-m", "app.http_server"]
+    ports:
+      - "127.0.0.1:8085:8085"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8085"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      # Il set pubblico NON include test_run/sync_*/todo_flush/l2_analyze/events_*:
+      # eseguono comandi e leggono fs sul server. Amplia solo per admin privato.
+      MCP_TOOL_ALLOWLIST: ${HAL_TOOLS_ALLOWLIST:-scrape,playwright_navigate,skills_list,skill_read,impersonate}
+      HAL_ROOT: /opt/hal_gateway
+      LAYA_URL: http://laya:8091
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      HAL_S1_ENABLED: ${HAL_S1_ENABLED:-1}
+    volumes:
+      - ../../hal_gateway:/opt/hal_gateway:ro
+    restart: unless-stopped
+    networks: [halnet]
+
+  docs:
+    build:
+      context: ../../hal_mcp_docs
+    image: hal/mcp-docs
+    command: ["python", "-m", "app.http_server"]
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8086"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      HAL_CHUNKS_DIR: /data/chunks
+      HAL_GATEWAY_ROOT: /opt/hal_gateway
+      HAL_LAYA: ${HAL_LAYA_ENABLED:-0}
+    volumes:
+      - hal_chunks:/data/chunks
+      - ../../hal_gateway:/opt/hal_gateway:ro
+    restart: unless-stopped
+    networks: [halnet]
+
+  translate:
+    build:
+      context: ../../hal_translate
+    image: hal/mcp-translate
+    command: ["python3", "mcp_http.py"]
+    ports:
+      - "127.0.0.1:8087:8087"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8087"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      LT_BASE_URL: http://libretranslate:5000
+      LT_TIMEOUT_S: ${LT_TIMEOUT_S:-60}
+      LAYA_URL: http://laya:8091
+    restart: unless-stopped
+    networks: [halnet]
+
+  seo:
+    build:
+      context: ../../hal_seo
+    image: hal/mcp-seo
+    command: ["python", "-m", "app.http_server"]
+    ports:
+      - "127.0.0.1:8088:8088"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8088"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      HAL_CHUNKS_DIR: /data/chunks
+      # grammar_check usa LanguageTool, non LibreTranslate: vuoto = skipped.
+      HAL_LT_URL: ${HAL_LT_URL:-}
+      SEOZOOM_COOKIE: ${SEOZOOM_COOKIE:-}
+    volumes:
+      - seo_data:/data
+      - hal_chunks:/data/chunks
+    restart: unless-stopped
+    networks: [halnet]
+
+  tts:
+    build:
+      context: ../../hal_tts
+    image: hal/tts
+    ports:
+      - "127.0.0.1:8093:8093"
+    environment:
+      PORT: "8093"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      TTS_PUBLIC_URL: ${TTS_PUBLIC_URL:-http://127.0.0.1:8093}
+      TTS_CACHE: /data/cache
+      PIPER_MODELS: /voices
+    volumes:
+      - tts_voices:/voices
+      - tts_cache:/data/cache
+    restart: unless-stopped
+    networks: [halnet]
+
+  # ---------------------------------------------------------- System 2 + motori privati
+  system2:
+    build:
+      context: ../../hal_system2
+    image: hal/system2
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8910"]
+    ports:
+      - "127.0.0.1:8910:8910"
+    environment:
+      SYSTEM2_API_KEY: ${HAL_SYSTEM2_API_KEY:-dev-token}
+      ORCAROUTER_API_KEY: ${ORCAROUTER_API_KEY:-}
+      ORCAROUTER_API_URI: ${ORCAROUTER_API_URI:-https://api.orcarouter.ai/v1}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      QWEN_PAYG_API_KEY: ${QWEN_PAYG_API_KEY:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_ACCOUNT_TOKEN: ${CLOUDFLARE_ACCOUNT_TOKEN:-}
+      LAYA_BASE_URL: http://laya:8091
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      LAYA_TIMEOUT: ${LAYA_TIMEOUT:-3}
+      REDIS_URL: redis://redis:6379/0
+      TTS_BASE_URL: http://tts:8093
+      VOXCPM_TTS_API_KEY: ${VOXCPM_TTS_API_KEY:-}
+      TTS_FALLBACK_API_KEY: ${TTS_FALLBACK_API_KEY:-}
+      TDD_DB_PATH: /data/events/harness_tdd.db
+      SYSTEM2_L2_CACHE_ENABLED: ${SYSTEM2_L2_CACHE_ENABLED:-0}
+    volumes:
+      - ../../hal_system2/config:/app/config:ro
+      - s2_events:/data/events
+    restart: unless-stopped
+    networks: [halnet]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+    networks: [halnet]
+
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    environment:
+      LT_LOAD_ONLY: "en,it,es"
+      # GT_API_KEY opzionale per provider hosted (altrimenti motore locale)
+    volumes:
+      - lt_models:/home/appuser/.local/share/argos-translate
+      - lt_data:/home/appuser/.local/share/libretranslate
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:5000/languages', timeout=5).status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    restart: unless-stopped
+    networks: [halnet]
