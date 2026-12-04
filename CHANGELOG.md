@@ -20,6 +20,8 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Added
 
+- `rebuild.sh` (root progetto): rebuild sequenziale `docker compose` di tutti i repo HAL con compose — build + up -d + attesa running/healthy per progetto prima del successivo (nessun doppio caricamento modelli in parallelo); discovery `hal*`, ordine laya-first, filtri `--only`/`--list`/`--all`, `HEALTH_WAIT` configurabile. Testato: run completa ok=6 falliti=0 saltati=1.
+
 - Forwarder outcome gateway-side (HT-022, contratto M1.5 di `hal_mcp_docs`): import di `inbox/laya-outcomes/*.ndjson` e replay dei voti verso Laya (`POST /outcome`) con dedup per `request_hash` (esplicito > proxy), archivio `.imported/` solo a replay completo (retry-safe), contatori per righe saltate (mai raise), codici macchina di precondizione senza scrittura; inbox creato nel canonico. Trasporto riusato da `laya_service` (Bearer/timeout/TLS/pool). 10 test (`scripts/outcome_forwarder.py`). · System 1 (Laya)
 - Anti-hang delle push (canone L0 `git-push-auth.sh` + config `credential.helper=gh`): nessun land/commit attende più un prompt di credenziali https — fallimento rapido, fallback keyring gh su causa auth, degradazione controllata; 3 test dedicati. Evidenza: incidente reale del 2026-11-18 durante `/sync !`.
 - `/sync !` allineamento 8 catene L2 consumer [sync:safe] (conferma umana): 7 figli di a-harness 1.10.4→1.11.2 (policy additive, zero collisione verificata via grep sui figli) + `b2b-explorer` ←a-b2b 2.3.5→2.3.7 (infra); bump patch + `extends-version` + CHANGELOG per figlio; scoperta di doc-bug: `sync-agents.sh --dry-run` senza `--projects` non scansiona le catene L2 consumer → falso negativo da 0 STALE, documentato nel commit.
