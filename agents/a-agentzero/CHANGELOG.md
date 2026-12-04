@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.17.3] - 2026-12-04
+
+### Changed
+
+- Descrizione skill utility `sync`: «comandi Cursor L0 ereditabili» → «comandi L0 ereditabili». Il canone non nomina più l'editor: i comandi L0 vivono in `~/.agents/skills/` e `.agents/commands/` (i consumer stanno migrando le sedi L2 legacy verso `.agents/`). Solo testo descrittivo, zero modifiche a script o workflow; bump patch. [sync:safe]
+
 ## [1.17.2] - 2026-11-22
 
 ### Changed

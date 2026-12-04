@@ -2,7 +2,7 @@
 name: sync
 version: 1.3.0
 description: >-
-  Sincronizza agenti HAL L0/L1 (deploy) e comandi Cursor L0 ereditabili; verifica
+  Sincronizza agenti HAL L0/L1 (deploy) e comandi L0 ereditabili; verifica
   allineamento versioni; analizza L2 per generalizzazione (/sync <). Usa quando
   chiede /sync, /sync ?, /sync !, /sync < o promuovere pattern.
 ---
