@@ -14,6 +14,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Changed
 - `agent-todo.py flush` T-F4A10 (a-agentzero 1.17.4): merge in `[Unreleased]` senza perdite — le righe libere prima della prima `###` restano in testa al body, i blocchi `###` duplicati con lo stesso nome vengono fusi (non sovrascritti dal dict di ricostruzione) e `clean_title` scopa ogni priorità `· P<n>` (era `P[0-2]`, i residui entravano in prose). Fixture di regressione: double-Added + riga libera + P3 (`tests/test_agent_todo.py`). Recidive coperte: hal_system1 2026-11-30 (15 righe perse) e 2026-12-07 (~30, blocco Fixed intero).
+- `agent-todo.py flush` T-F4A10 (a-agentzero 1.17.4): merge in `[Unreleased]` senza perdite — le righe libere prima della prima `###` restano in testa al body, i blocchi `###` duplicati con lo stesso nome vengono fusi (non sovrascritti dal dict di ricostruzione) e `clean_title` scopa ogni priorità `· P<n>` (era `P[0-2]`, i residui entravano in prose). Fixture di regressione: double-Added + riga libera + P3 (`tests/test_agent_todo.py`). Recidive coperte: hal_system1 2026-11-30 (15 righe perse) e 2026-12-07 (~30, blocco Fixed intero).
 
 - Skill laya 2.2.1: ruoli gate/override risolti — autorità solo nel codice (`decision_family`), env `LAYA_FAMILY_ESCALATION_OVERRIDES` confermato solo su `mcp_routing` come politica di costo (misura 2026-12-01); T-B4C91 chiusa in `hal_system1`.
 
