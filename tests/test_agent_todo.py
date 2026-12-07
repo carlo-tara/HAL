@@ -146,3 +146,49 @@ def test_flush_still_works_outside_git(tmp_path):
     code, _, log = run(tmp_path, "## P1\n\n- [x] Fuori repo `#infra` · P1\n")
     assert code == 0
     assert "Fuori repo" in log
+
+
+def test_flush_preserves_free_lines_and_merges_duplicate_sections(tmp_path):
+    """T-F4A10 (recidive 2026-11-30 e 2026-12-07): il merge non deve perdere
+    niente. Righe libere prima della prima `###` e blocchi `###` duplicati con
+    lo stesso nome erano swallowati dal body ricostruito per sezioni."""
+    changelog = (
+        "# Changelog\n\n"
+        "## [Unreleased]\n\n"
+        "- nota libera fuori sottosezione\n\n"
+        "### Added\n\n"
+        "- prima voce added\n\n"
+        "### Fixed\n\n"
+        "- un fix esistente\n\n"
+        "### Added\n\n"
+        "- seconda voce added duplicata\n\n"
+        "## [1.0.0] - 2026-01-01\n\n"
+        "### Added\n\n"
+        "- release.\n"
+    )
+    todo = (
+        "## P3\n\n- [x] Chiusura con priorità tre `#feature` · P3\n"
+        "  - Esito: zero righe perse.\n"
+    )
+    (tmp_path / "ToDo.md").write_text(todo, encoding="utf-8")
+    (tmp_path / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
+    code = agent_todo.flush(tmp_path)
+    assert code == 0
+    log = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    for needle in (
+        "- nota libera fuori sottosezione",
+        "- prima voce added",
+        "- seconda voce added duplicata",
+        "- un fix esistente",
+        "- release.",
+        "- Chiusura con priorità tre — zero righe perse.",
+    ):
+        assert needle in log, needle
+    # [Unreleased]: Added fuso in un solo blocco; +1 in [1.0.0] = 2 totali
+    assert log.count("### Added") == 2
+    assert "· P3" not in log  # clean_title copre ogni priorità
+    # tutte le righe originali dell'Unreleased sopravvivono nell'ordine? al
+    # minimo nessuna è sparita:
+    for ln in changelog.splitlines():
+        if ln.strip() and not ln.startswith(("#", "##")):
+            assert ln in log, ln

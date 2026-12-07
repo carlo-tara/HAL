@@ -47,7 +47,7 @@ def kac_section(tags: list[str]) -> str:
 
 def clean_title(text: str) -> str:
     text = re.sub(r"\s*`#\w+`", "", text)
-    text = re.sub(r"\s*·\s*P[0-2]\b", "", text)
+    text = re.sub(r"\s*·\s*P\d+\b", "", text)
     return text.strip()
 
 
@@ -121,6 +121,11 @@ def merge_unreleased(changelog: str, entries: list[tuple[str, str]]) -> str:
     stile: i repo che usano `## 1.7.0 (data)` (senza parentesi) non devono essere
     swallowati fino a EOF con perdita delle heading di versione (regressione
     2026-10-25). Se la sezione manca, è creata prima della prima release.
+
+    T-F4A10 (recidive 2026-11-30 e 2026-12-07): la ricostruzione è LOSSLESS —
+    le righe libere prima della prima `###` restano in testa al body, i blocchi
+    duplicati con lo stesso nome vengono FUSI (non sovrascritti da dict), e
+    SECTION_ORDER riordina solo le sottosezioni, non il contenuto.
     """
     match = re.search(r"(?m)^## \[Unreleased\][^\n]*\n", changelog)
     if not match:
@@ -141,19 +146,33 @@ def merge_unreleased(changelog: str, entries: list[tuple[str, str]]) -> str:
     end = match.end() + nxt.start() if nxt else len(changelog)
     body = changelog[match.end() : end]
 
+    parts = re.split(r"(?m)^(### .*)$", body)
+    free_head = parts[0]
+    order: list[str] = []
     sections: dict[str, list[str]] = {}
-    for part in re.split(r"(?m)^### ", body)[1:]:
-        name, _, rest = part.partition("\n")
-        sections[name.strip()] = [ln for ln in rest.split("\n") if ln.strip()]
-    existing = {ln for items in sections.values() for ln in items}
+    for i in range(1, len(parts), 2):
+        name = parts[i][4:].strip()
+        content = parts[i + 1] if i + 1 < len(parts) else ""
+        if name not in sections:
+            order.append(name)
+            sections[name] = []
+        sections[name].extend(ln for ln in content.split("\n") if ln.strip())
+
+    existing = {ln.strip() for ln in body.split("\n") if ln.strip()}
     for section, line in entries:
-        if line not in existing:
-            sections.setdefault(section, []).append(line)
-            existing.add(line)
+        if line.strip() in existing:
+            continue
+        if section not in sections:
+            order.append(section)
+            sections[section] = []
+        sections[section].append(line)
+        existing.add(line.strip())
 
     names = [n for n in SECTION_ORDER if n in sections]
-    names += [n for n in sections if n not in SECTION_ORDER]
-    rebuilt = "".join(f"\n### {n}\n\n" + "\n".join(sections[n]) + "\n" for n in names)
+    names += [n for n in order if n not in SECTION_ORDER]
+    rebuilt = free_head if free_head.strip() else ""
+    for n in names:
+        rebuilt += "\n### " + n + "\n\n" + "\n".join(sections[n]) + "\n"
     tail = changelog[end:]
     return changelog[: match.end()] + rebuilt + ("\n" + tail if tail else "")
 
