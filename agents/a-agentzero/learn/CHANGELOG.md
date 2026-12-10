@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.10.0] - 2026-12-10
+
+### Added
+
+- tool-pitfalls: 4 bullet dalla sessione triage stash + /learn — §grep/`find_path`: pattern da variabile con prefisso `-` parseato come opzione (falso negativo silenzioso; canone `--` o set-logic python); §Processi MCP: `test_run` non restituisce stdout (summary vuoto anche su PASS, `log_path` a volte assente → ponte su file scritto dal comando stesso); §Strumenti replay: `git diff`/`git show` vuoto via subprocess ≠ assenza (asserire rc e byte; ref `stash@{N}` quotati) ed estensione §Chiusura di turno — `edit_file` risponde «No edits were made» e invece sovrascrive con snapshot stale: ogni esito di edit si verifica con `git diff --stat HEAD -- <file>` e si ripristina via checkout, mai riapplicare a memoria.
+
 ## [1.9.1] - 2026-12-10
 
 ### Fixed
