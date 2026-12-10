@@ -12,7 +12,12 @@ Regole lockate nel Plan HT-010 (accept 2026-11-18):
 - score: la numerica [0,1] va in banda {alto >=0.66, medio >=0.33, basso} con
   COSTANTI DI MODULO (non soglie gate — il gate misura margini, qui si misura
   una score); margin da probabilities se presenti, altrimenti null;
-- noul: choice = intent stringa; margin null se il servizio non porta probs;
+- noul: payload con `options` = vocabolario oro {routing, choice, score,
+  astensione} (allineamento HT-005 2026-12-09; senza opzioni il servizio
+  risponde {answer, uncertain, refuse} → scoring esatto 0/30 sistematico,
+  difetto dello strumento non del modello); verdetto fuori vocabolario →
+  astensione `invalid_noul_intent`; margin da probabilities sulle 4 chiavi
+  se presenti;
 - astensione (_LayaAbstention): riga {choice: null, margin: null} + contatore
   nel summary per reason;
 - resume idempotente: id gia presenti in pred.jsonl non vengono richiamati
@@ -61,7 +66,7 @@ GOLD = [
         "label": "alto",
         "criteria": "rischio_regressione",
     },
-    {"id": "n1", "family": "noul", "instruction": "Pre-filtro", "label": "intent"},
+    {"id": "n1", "family": "noul", "instruction": "Pre-filtro", "label": "routing"},
 ]
 
 
@@ -197,10 +202,99 @@ class TestPredRighe(unittest.TestCase):
             if l.strip()
         }
         self.assertEqual(rows["s1"]["choice"], None)
-        self.assertEqual(rows["n1"]["choice"], "intent")
+        # noul ora porta options (vocabolario oro): il fake risponde opts[0]
+        self.assertEqual(rows["n1"]["choice"], "routing")
         self.assertEqual(
             summary["abstain_by_reason"], {"bypass:score_not_discriminative": 1}
         )
+
+
+class TestNoulVocabolarioOro(unittest.TestCase):
+    """HT-005 slice 2026-12-09: allineamento del vocabolario noul.
+
+    L'oro etichetta i casi noul con {routing, choice, score, astensione};
+    il payload default (intent libero) rispondeva {answer, uncertain, refuse}
+    → hit sistematicamente 0. Il runner deve vincolare la risposta al
+    vocabolario oro via `options`.
+    """
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.gold = Path(self.tmp.name) / "gold.jsonl"
+        self.pred = Path(self.tmp.name) / "pred.jsonl"
+        _write_jsonl(self.gold, GOLD)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def _run(self, fake_call) -> dict:
+        with mock.patch.object(
+            runner.LayaSystemOneService, "_call", side_effect=fake_call
+        ):
+            return runner.build_predictions(self.gold, self.pred, fresh=True)
+
+    def test_payload_noul_porta_options_del_vocabolario_oro(self) -> None:
+        seen = []
+
+        def fake(payload):
+            seen.append(payload)
+            return {"choice": "routing"}
+
+        self._run(fake)
+        noul_payload = next(p for p in seen if p["task"] == "noul")
+        self.assertEqual(
+            noul_payload["options"], ["routing", "choice", "score", "astensione"]
+        )
+        self.assertEqual(
+            runner.NOUL_LABELS, ("routing", "choice", "score", "astensione")
+        )
+
+    def test_noul_verdetto_valido_con_margin_da_probabilities(self) -> None:
+        def fake(payload):
+            if payload["task"] == "noul":
+                return {
+                    "result": "routing",
+                    "probabilities": {
+                        "routing": 0.5,
+                        "score": 0.2,
+                        "choice": 0.1,
+                        "astensione": 0.2,
+                    },
+                }
+            if payload["task"] == "score":
+                return {"score": 0.5}
+            opts = payload.get("options") or payload.get("routes") or ["a", "b"]
+            return {"choice": opts[0], "probabilities": {opts[0]: 0.6, opts[1]: 0.25}}
+
+        self._run(fake)
+        rows = {
+            json.loads(l)["id"]: json.loads(l)
+            for l in self.pred.read_text().splitlines()
+            if l.strip()
+        }
+        self.assertEqual(rows["n1"]["choice"], "routing")
+        self.assertEqual(rows["n1"]["choice"], "routing")
+        # _answer_probs rinormalizza sulle 4 chiavi (somma già 1.0 →
+        # invariata): margin = top1 - top2 = 0.5 - 0.2
+        self.assertAlmostEqual(rows["n1"]["margin"], 0.3, places=12)
+
+    def test_noul_fuori_vocabolario_astensione_invalid_noul_intent(self) -> None:
+        def fake(payload):
+            if payload["task"] == "noul":
+                return {"result": "uncertain"}
+            if payload["task"] == "score":
+                return {"score": 0.5}
+            opts = payload.get("options") or payload.get("routes") or ["a", "b"]
+            return {"choice": opts[0], "probabilities": {opts[0]: 0.6, opts[1]: 0.25}}
+
+        summary = self._run(fake)
+        rows = {
+            json.loads(l)["id"]: json.loads(l)
+            for l in self.pred.read_text().splitlines()
+            if l.strip()
+        }
+        self.assertEqual(rows["n1"], {"id": "n1", "choice": None, "margin": None})
+        self.assertEqual(summary["abstain_by_reason"].get("invalid_noul_intent"), 1)
 
     def test_oro_invalido_esce_due(self) -> None:
         bad = Path(self.tmp.name) / "bad.jsonl"

@@ -16,6 +16,7 @@ from pathlib import Path
 from laya_gate import ESCALATE_MARGIN, FAST_MARGIN
 from scripts.gold_set_scoring import (
     GOLD_FAMILIES,
+    NOUL_LABELS,
     load_gold,
     load_predictions,
     main,
@@ -58,7 +59,7 @@ def _gold_items() -> list[dict]:
             "label": "alto",
             "criteria": "rischio_regressione",
         },
-        {"id": "n1", "family": "noul", "instruction": "Pre-filtro", "label": "intent"},
+        {"id": "n1", "family": "noul", "instruction": "Pre-filtro", "label": "routing"},
     ]
 
 
@@ -67,7 +68,7 @@ def _predictions() -> dict[str, dict]:
         "c1": {"choice": "a", "margin": 0.6},  # direct, hit
         "c2": {"choice": "b", "margin": 0.2},  # caution, hit
         "r1": {"choice": "y", "margin": 0.05},  # escalate, miss
-        "n1": {"choice": "intent", "margin": 0.7},  # direct, hit
+        "n1": {"choice": "routing", "margin": 0.7},  # direct, hit
         # s1 senza previsione → missing
     }
 
@@ -89,6 +90,20 @@ class TestValidation(unittest.TestCase):
             validate_gold_item({**base, "label": ""})
         with self.assertRaises(ValueError):
             validate_gold_item(base)
+
+    def test_noul_label_fuori_vocabolario_errore(self) -> None:
+        """HT-005 allineamento 2026-12-09: l'oro noul usa solo il vocabolario
+        delle capacità S1; altrimenti il verdetto vincolato del runner non è
+        mai misurabile (0 sistematico, difetto di strumento)."""
+        for label in ("intent", "uncertain", "refuse", "answer"):
+            with self.assertRaises(ValueError):
+                validate_gold_item(
+                    {"id": "x", "family": "noul", "instruction": "i", "label": label}
+                )
+        for label in NOUL_LABELS:
+            validate_gold_item(
+                {"id": "x", "family": "noul", "instruction": "i", "label": label}
+            )
 
     def test_choice_richiede_candidati_e_label_al_loro_interno(self) -> None:
         with self.assertRaises(ValueError):

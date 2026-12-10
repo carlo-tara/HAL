@@ -25,6 +25,11 @@ if _REPO_ROOT not in sys.path:
 from laya_gate import ESCALATE_MARGIN, FAST_MARGIN
 
 GOLD_FAMILIES = ("choice", "routing", "score", "noul")
+# Vocabolario oro per i casi noul: la capacità S1 che il pre-filtro deve
+# riconoscere. Non è lo spazio di risposta libero del servizio ({answer,
+# uncertain, refuse} → hit 0 sistematico): il runner vincola lì la risposta
+# via options e l'export convalida qui (HT-005, allineamento 2026-12-09).
+NOUL_LABELS = ("routing", "choice", "score", "astensione")
 _BANDS = ("direct", "caution", "escalate")
 
 
@@ -47,6 +52,10 @@ def validate_gold_item(item: dict[str, Any]) -> None:
         criteria = item.get("criteria")
         if not isinstance(criteria, str) or not criteria.strip():
             raise ValueError(f"{item.get('id')}: score richiede criteria")
+    if family == "noul" and label not in NOUL_LABELS:
+        raise ValueError(
+            f"{item.get('id')}: label noul fuori vocabolario {list(NOUL_LABELS)}: {label!r}"
+        )
 
 
 def load_gold(path: str | Path) -> list[dict[str, Any]]:

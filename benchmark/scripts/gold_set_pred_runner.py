@@ -21,8 +21,12 @@ Regole (Plan HT-010, accept 2026-11-18):
   misurato voluto, non un buco;
 - resume idempotente: id gia presenti in pred.jsonl non vengono richiamati
   (salvo --fresh), per run multi-sessione su set in crescita;
-- noul: intent stringa, margin null (nessun set di chiavi note su cui
-  restringere le probabilities).
+- noul: payload con `options` = vocabolario oro `NOUL_LABELS`
+  {routing, choice, score, astensione} — allineamento HT-005 2026-12-09:
+  senza opzioni il servizio risponde {answer, uncertain, refuse} e il
+  confronto esatto con l'oro è 0/30 sistematico (difetto di strumento, non
+  del modello); verdetto fuori vocabolario → astensione
+  `invalid_noul_intent`; margin da probabilities sulle 4 chiavi se presenti.
 
 Uso:
     python3 benchmark/scripts/gold_set_pred_runner.py [--fresh] [--limit N]
@@ -46,7 +50,7 @@ if _REPO_ROOT not in sys.path:
 
 from laya_gate import _answer_probs, _top_and_margin
 from laya_service import LayaSystemOneService, _LayaAbstention
-from scripts.gold_set_scoring import load_gold
+from scripts.gold_set_scoring import NOUL_LABELS, load_gold
 
 BAND_ALTO_MIN = 0.66
 BAND_MEDIO_MIN = 0.33
@@ -76,7 +80,8 @@ def _payload(item: dict[str, Any]) -> dict[str, Any]:
         return {"task": "routing", "text": text, "routes": item["candidates"]}
     if family == "score":
         return {"task": "score", "text": text, "criteria": item["criteria"]}
-    return {"task": "noul", "text": text}
+    # noul: vincolato al vocabolario oro — single source in gold_set_scoring
+    return {"task": "noul", "text": text, "options": list(NOUL_LABELS)}
 
 
 def _margin_from(response: dict[str, Any], keys: list[str]) -> float | None:
@@ -130,9 +135,9 @@ def _predict(item: dict[str, Any]) -> tuple[str | None, float | None, str | None
             return None, None, "invalid_score"
         return _score_band(score), _margin_from(response, BAND_KEYS), None
     result = response.get("choice", response.get("result", response.get("prediction")))
-    if not isinstance(result, str):
-        return None, None, "invalid_result"
-    return result, None, None
+    if not isinstance(result, str) or result not in NOUL_LABELS:
+        return None, None, "invalid_noul_intent"
+    return result, _margin_from(response, list(NOUL_LABELS)), None
 
 
 def _load_existing(path: Path) -> dict[str, dict[str, Any]]:

@@ -51,6 +51,11 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Changed
 
+- `gold_set_pred_runner.py` + `gold_set_scoring.py` (nuovo) + `pred.jsonl`: vincolo noul al vocabolario oro
+  `NOUL_LABELS` {routing, choice, score, astensione} — senza `options` il servizio risponde intents fuori
+  set (0/30 sistematico, difetto di strumento); rigenerate le predizioni noul, scoring e test dedicati.
+  Igiene `scripts/residui-reminder.py`: `check=False` nel subprocess crontab (fix StopIteration pyright)
+  e `# type: ignore` documentato. · #harness
 - `agent-todo.py flush` T-F4A10 (a-agentzero 1.17.4): merge in `[Unreleased]` senza perdite — le righe libere prima della prima `###` restano in testa al body, i blocchi `###` duplicati con lo stesso nome vengono fusi (non sovrascritti dal dict di ricostruzione) e `clean_title` scopa ogni priorità `· P<n>` (era `P[0-2]`, i residui entravano in prose). Fixture di regressione: double-Added + riga libera + P3 (`tests/test_agent_todo.py`). Recidive coperte: hal_system1 2026-11-30 (15 righe perse) e 2026-12-07 (~30, blocco Fixed intero).
 - Skill laya 2.2.1: ruoli gate/override risolti — autorità solo nel codice (`decision_family`), env `LAYA_FAMILY_ESCALATION_OVERRIDES` confermato solo su `mcp_routing` come politica di costo (misura 2026-12-01); T-B4C91 chiusa in `hal_system1`.
 - Gate decision_family (speculare a `hal_system1` skill 2.2.0): `laya_service._verification_pass` e preflight contract accettano solo la banda direct (`margin ≥ FAST_MARGIN`, k<CAP; astensione immediata sotto FAST senza seconda chiamata) — la prudenza 46–56% post ensemble non è autorità (telemetria 1.987 verdetti). Mirror `laya_gate.py` risincronizzato; `ESCALATE_MARGIN` non più importato nel binding. [sync:safe]
