@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.9.1] - 2026-12-10
+
+### Fixed
+
+- HT-031/HT-034 — riversamento verbatim delle 3 lezioni dallo stash autostash 2026-11-21/2026-12-08 in `references/tool-pitfalls.md`: §Tool call paralleli «sesta evidenza, direzione autoinflitta» (generator+export, edit+`todo_flush`, status+append — tutte autorigenate alla rilancia); §Sessioni parallele «Transitori assorbiti dal prefisso di directory» (lockfile `.xdp` assorbito dall'allow-list a prefisso — 1822d3e, recupero con blob surgery su index privato 9ceb108) e «Verde locale preso in prestito, rosso origin spinto da bump meccanico» (`c3599e2` con `versenversion:` su 8 L1 — il verde locale può essere preso in prestito dal WIP altrui; rigenerare il gate che legge i file toccati prima di dichiarare `[sync:safe]`). Il primo riversamento (`928181f`) era una parafrasi: i bullet ora riportano il testo integrale della lezione. brace/Topologia/Evidenza numerica risultavano già coperte dal canone.
+
 ## [1.9.0] - 2026-12-09
 
 ### Added

@@ -52,18 +52,15 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
   - Perché utile: la ricognizione worktree del 2026-12-10 ha trovato 2 autostash da pull/land di sessioni parallele con contenuto ≠ HEAD (lavoro non promosso né documentato) e 2 file scratch in `/var/www/.wt/snap/`. Finché restano, il repo non è a «zero rumore» e un residuo utile può andare perduto al primo purge.
   - Acceptance: per ogni stash `git stash show -p` → utile? promuovi `git stash branch cleanup/stash-N` e chiudi con /cycle; ridondante? drop con esito nella riga di chiusura. `.wt/snap`: archivia in `.scratch/` (gitignored) o rm. Gate: `git stash list` vuoto E `/var/www/.wt/snap/` assente o vuota.
 
-- [ ] `HT-035` — `make status-all`: sporchi+ahead per repo HAL, osservabile dal gateway `#infra` · P2
-  - Perché utile: la fase-0 ha richiesto un giro manuale su ~18 repo per localizzare il rumore; il disordine deve diventare un numero a inizio sessione, e un `AGENTS.md` sporco nei consumer (fence pendente) un allarme automatico.
-  - Acceptance: target nel Makefile radice che itera `agents/consumers.list` + i repo servizio: per ognuno n. sporchi, n. ahead su upstream, flag AGENTS.md; exit ≠0 se un consumer ha AGENTS.md sporco senza altri file (fence non committato). Nessuna scrittura sui repo. Read-only, usa `git -C`.
-
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
 
 ### Added
 
-- HT-031 (2026-12-10) — le 2 lezioni HAL mancanti (`Transitori assorbiti da un fence`, `Verde locale preso in prestito`) annexe a `agents/a-agentzero/learn/references/tool-pitfalls.md` dal residuo stash 2026-12-08; verificata copertura preesistente delle altre lezioni (brace/ghost/commit-ghost, marker, sixth-evidence, Transitori/Verde).
+- HT-035 (2026-12-10) — `make status-all`: `scripts/status_all.py` (stdlib, read-only via `git -C`) itera canonico + `agents/consumers.list` e riporta per repo n. sporchi, ahead su upstream, flag AGENTS.md; exit 1 se un consumer ha AGENTS.md sporco senza altri file (fence non committato), exit 2 se la lista non è caricabile (mai green silenzioso); NO-GIT/MANCANTE marcati ma mai confusi col fence. 13 test `tests/test_status_all.py` (repo git reali in tmp).
+- HT-031 (2026-12-10) — riversate verbatim in `agents/a-agentzero/learn/references/tool-pitfalls.md` le 3 lezioni dello stash autostash: §Tool call paralleli «sesta evidenza, direzione autoinflitta»; §Sessioni parallele «Transitori assorbiti dal prefisso di directory» (lockfile `.xdp` assorbito da allow-list a prefisso, blob surgery 9ceb108) e «Verde locale preso in prestito, rosso origin spinto da bump meccanico» (`versenversion:` su `c3599e2`). brace/Topologia/Evidenza numerica già coperte dal canone. learn 1.9.0→1.9.1 (prima `928181f` era una parafrasi, ora testo integrale).
 
 ### Changed
 
-- Nota (HT-034): triage residui fase 0 — stash@{1} assorbito (HT-031; riga Prefissi già in `docs/28_laya_model_card.md`), `.wt/snap/` inesistente, `tmp/s29_*` assorbito in `tool-pitfalls.md`; stash tenuti come backup non duplicati.
+- Nota (HT-034): triage residui fase-0 chiuso con esito — riga-per-riga vs canone: stash@{0} e stash@{1} non portano più nulla (riga Prefissi già in `docs/28_laya_model_card.md`, lezioni HT-031 riversate, stati product/ già più recenti); snapshot `git stash show -p` in `.scratch/stash-snapshot-20261210/`, poi drop di entrambi. `/var/www/.wt/snap/` archiviato in `.scratch/wt-snap-archivio/` e rimosso. Gate: `git stash list` vuoto E `.wt/snap` assente.

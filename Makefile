@@ -10,7 +10,7 @@ QUIET ?= 1
 LOG_DIR := logs
 
 .PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast \
-	mcp-http mcp-catalog mcp-health mcp-report \
+	mcp-http mcp-catalog mcp-health mcp-report status-all \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
 
 help: ## Mostra i target della Platform API
@@ -40,6 +40,9 @@ mcp-health: ## Sonda GET /health di tutti gli MCP HTTP locali (exit 1 se uno è 
 
 mcp-report: ## Telemetria MCP: quando, quali server:tool, con quale scopo (events/mcp-calls.jsonl)
 	@python3 mcp_registry.py report
+
+status-all: ## Stato git aggregato HAL: sporchi/ahead/AGENTS.md per repo (exit 1 = fence pendente)
+	@$(PYTHON) scripts/status_all.py
 
 test-unit: ## Suite unitaria (QUIET=1 default: 1 riga GREEN, RED selettivo; log settimanale in logs/)
 	@mkdir -p $(LOG_DIR)
