@@ -1,8 +1,8 @@
 ---
 name: a-seozoom
 extends: a-agentzero
-version: 1.10.14
-extends-version: 1.17.3
+version: 1.10.15
+extends-version: 1.18.0
 competencies:
   - seo-import
   - metriche-analisi

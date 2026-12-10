@@ -8,7 +8,7 @@
       "parent": null,
       "path": "agents/a-agentzero/SKILL.md",
       "present": true,
-      "version": "1.17.3"
+      "version": "1.18.0"
     },
     {
       "description": "Agente L1 per piloti B2B e contact/account research: orchestra il profilo B2B e include la skill enrichment per ricerca ICP, CRM cascade e lead valid…",
@@ -18,7 +18,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-b2b/SKILL.md",
       "present": true,
-      "version": "2.3.13"
+      "version": "2.3.14"
     },
     {
       "description": "Scrive e revisiona copy web generico (prodotti, categorie, blog, landing, meta, FAQ)",
@@ -28,7 +28,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-copywriter/SKILL.md",
       "present": true,
-      "version": "1.7.12"
+      "version": "1.7.13"
     },
     {
       "description": "Agente L1 Design & Visual Experience: unifica layout e accessibilità (uiux), grafici e data visualization (charts) e asset illustrativi (illustrator)",
@@ -38,7 +38,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-design/SKILL.md",
       "present": true,
-      "version": "1.2.13"
+      "version": "1.2.14"
     },
     {
       "description": "Meta-Harness: TDD XP, Steward, DDD, Makefile gates, session progress, when-stuck, Plan→Act, L3",
@@ -48,7 +48,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-harness/SKILL.md",
       "present": true,
-      "version": "1.11.8"
+      "version": "1.11.10"
     },
     {
       "description": "Agente L1 Knowledge / Context Engineering: trasforma libri e documentazione tecnica (PDF, EPUB, DOCX, HTML, Markdown) in skill interrogabili on-demand",
@@ -58,7 +58,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-knowledge/SKILL.md",
       "present": true,
-      "version": "1.2.4"
+      "version": "1.2.5"
     },
     {
       "description": "Agente L1 Product Management: discovery, PO (PRD, Lean Canvas, priorità, validazione), JTBD, Personas e BDD Spec",
@@ -68,7 +68,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-product/SKILL.md",
       "present": true,
-      "version": "2.2.12"
+      "version": "2.2.13"
     },
     {
       "description": "Agente SEO/GEO multi-progetto: orchestra import dati, analisi metriche, on-page, GEO/AEO, audit, schema, pSEO, IA, hreflang, topic-cluster e Google A…",
@@ -78,7 +78,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-seozoom/SKILL.md",
       "present": true,
-      "version": "1.10.14"
+      "version": "1.10.15"
     },
     {
       "description": "Analizza installazioni WordPress specifiche e sviluppa, mantiene e revisiona plugin (stabili e migrate)",
@@ -88,7 +88,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-wordpress/SKILL.md",
       "present": true,
-      "version": "1.4.12"
+      "version": "1.4.13"
     },
     {
       "description": "Data Visualization integrata in a-design: scelta del tipo, encoding visuale, implementazione (SVG/D3/canvas/HTML) e QA",
@@ -141,14 +141,14 @@
       "version": "1.1.11"
     },
     {
-      "description": "Slash /learn con tripla modalità: /learn ? illustra gli apprendimenti dalla conversazione o sessione corrente;",
+      "description": "Slash /learn con quadrupla modalità: /learn ? illustra gli apprendimenti dalla conversazione o sessione corrente;",
       "host": "a-agentzero",
       "kind": "bundled",
       "name": "learn",
       "parent": null,
       "path": "agents/a-agentzero/learn/SKILL.md",
       "present": true,
-      "version": "1.8.9"
+      "version": "1.9.0"
     },
     {
       "description": "User Researcher integrato in a-product: definisce personas da PRD/mockup con intervista PO, verifica journey coherence vs mockup/PRD, aggiunge person…",
@@ -198,7 +198,7 @@
       "parent": null,
       "path": "agents/project-skills/laya/SKILL.md",
       "present": true,
-      "version": "2.2.1"
+      "version": "2.3.0"
     },
     {
       "description": "Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…",
@@ -208,7 +208,7 @@
       "parent": null,
       "path": "agents/project-skills/harness-hal/SKILL.md",
       "present": true,
-      "version": "1.1.4"
+      "version": "1.1.6"
     },
     {
       "description": "",
@@ -332,7 +332,7 @@
     }
   ],
   "metadata": {
-    "agentzero_version": "1.17.3",
+    "agentzero_version": "1.18.0",
     "counts": {
       "agent": 9,
       "bundled": 9,

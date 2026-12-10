@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.11.10] - 2026-12-10
+
+### Added
+
+- Policy L1 «Contabilità ≠ gate»: ogni report/aggregazione nasce con verdetto dichiarato (`--gate`) o documenta l'impossibilità. Appreso da sessione `/impersonate kentbeck`: recidiva del finding 2026-11-08 (`token_budget report`) su `mcp_report` (gateway, HT-029) [sync:safe]
+
+## [1.11.9] - 2026-12-10
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.17.3→1.18.0 (delta del padre a-agentzero 1.18.0: MCP a punto unico — registry `mcp-endpoints.json` + client `mcp_registry.py` + tool gateway mcp_catalog/mcp_call/mcp_report; body del figlio invariato — regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.11.8] - 2026-12-04
 
 ### Changed

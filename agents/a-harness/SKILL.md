@@ -1,8 +1,8 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.11.8
-extends-version: 1.17.3
+version: 1.11.10
+extends-version: 1.18.0
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
   Meta-Harness: TDD XP, Steward, DDD, Makefile gates, session progress, when-stuck, Plan→Act, L3.
@@ -22,6 +22,13 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 - **Static analysis gate (policy L1)** — senza un gate statico standardizzato ogni progetto inventa la propria quality bar e i nodi act chiudono senza uscita verificabile. Tool stack: `ruff` (lint/format), `pyright` o `mypy` (types), `shellcheck` (severity error); audit opzionali (dead-code, secrets, deps) aggregati in `check-static`. Target esposti nella Platform API (`references/makefile-template.mk`): `lint`, `types`, `check-static`, `check-static-diff` (soli file del diff di nodo), `pre-commit`. Uscita di un nodo act: `check-static-diff` = 0 e baseline globale non peggiorata; whitelist documentata, mai un bypass silenzioso.
 
 - **Verità del gate (policy L1)** — un run interrotto non è prova di nulla e `cmd | tail`/`cmd | head` restituisce il codice del filtro, non del comando: catturare sempre l'exit reale (`sh -c 'cmd > log 2>&1; ec=$?; tail log; exit $ec'`) e mai dichiarare green da output troncato. Evidenza: brainbeez S06 (2026-10-27, «verde» dichiarato 2× su un run che deadiccava) + harness-wtp 1.0.50 (niente `| tail` sui gate, MAKE_EXIT). Corollario (S131/S132 brainbeez, 2026-11-16): la prova del verde deve sopravvivere a **stdout=file** — i runner sono TTY-adaptive (pytest `-qq` sopprime la riga «N passed»; il reporter `dot` di node non emette i totali su pipe) e il riepilogo visibile in terminale può non esistere nel log (verificato byte a byte). Scegli reporter/quiet che stampano i totali anche su file, e prima di incolpare il flusso del container (`exec -T`) discrimina con un redirect **dentro** il container. Dettagli: §Quiet test execution in `references/harness-extended.md`.
+
+- **Contabilità ≠ gate (policy L1)** — uno strumento di aggregation che registra senza bocciare è un
+  finding in attesa: ogni nuovo report/reportistica nasce con un verdetto dichiarato (`--gate`, exit 1
+  sul vincolo violato) o documenta perché non può essere gate. Evidenza ricorrente:
+  `/impersonate kentbeck` 2026-11-08 su `token_budget report` («la report registra senza bocciare» →
+  chiuso con `report --gate`, a-agentzero 1.18.0) e recidiva 2026-12-10 su `mcp_report` del gateway
+  (→ HT-029). Costruendo un report, la prima domanda è «cosa lo rende RED?».
 
 - **Chiusura outcome-driven (policy L1)** — il sistema premia ciò che registra: se il rituale di chiusura scrive «ec=0, committato, bumpato» produrrà release, non outcome. Canone: prima dell'Act dichiarare l'outcome (per chi, con quale metrica, baseline se misurabile gratis); alla chiusura registrare l'apprendimento misurato — mosso / non mosso / ignoto con motivo (la dichiarazione onesta di «ignoto» è parte del rituale, non una falla). Ogni taglio release porta una riga sotto il tag del CHANGELOG: «cosa è cambiato per chi, quale metrica muove, quando la leggiamo». È un campo del registro di sessione, non un appuntamento di cadenza. Evidenza: brainbeez Perri ③/AGG-01 — righe Outcome native su tutte le release dalla 0.10.4 (contatore 3/3 saturato); il rituale nasce in L2 consumer e viene promosso qui al /sync < 2026-11-17.
 
