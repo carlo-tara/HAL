@@ -6,11 +6,17 @@ Copre:
 - Lazy-load strutturale: `file_read` oltre la soglia di righe registra
   `file_read_full_over_limit` (protocollo: mai file interi > 100 righe).
 - Entrambi i gate sono opt-out via env.
+- Gate pass/fail del `report` (HT item 2026-12-09): `report --gate` esce 1 se
+  output > target, violazioni > 0, o rapporto S1:S2 < target DOVE dichiarato
+  (env `TOKEN_BUDGET_S1_S2_RATIO_MIN`); senza `--gate` la report resta
+  contabilità e non fallisce mai.
 """
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -26,6 +32,7 @@ def _load_tb():
         "token_budget",
         Path(_project_root) / "agents" / "a-agentzero" / "scripts" / "token_budget.py",
     )
+    assert spec is not None and spec.loader is not None
     tb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tb)
     return tb
@@ -37,11 +44,18 @@ class TokenBudgetGateTest(unittest.TestCase):
         self.addCleanup(ctx.cleanup)
         self.tmp = ctx.name
         self.old_env = {}
-        for key in ("TOKEN_BUDGET_S1_GATE", "TOKEN_BUDGET_LAZY_MAX_LINES"):
+        for key in (
+            "TOKEN_BUDGET_S1_GATE",
+            "TOKEN_BUDGET_LAZY_MAX_LINES",
+            "TOKEN_BUDGET_OUTPUT_TARGET",
+            "TOKEN_BUDGET_S1_S2_RATIO_MIN",
+        ):
             self.old_env[key] = os.environ.pop(key, None)
         self.addCleanup(
             lambda: [
-                os.environ.__setitem__(k, v) if v is not None else os.environ.pop(k, None)
+                os.environ.__setitem__(k, v)
+                if v is not None
+                else os.environ.pop(k, None)
                 for k, v in self.old_env.items()
             ]
         )
@@ -178,9 +192,7 @@ class TokenBudgetSessionIdTest(unittest.TestCase):
             tb.cmd_log(["s2_call"])
             tb.cmd_init()
             tb.cmd_log(["s2_call"])
-            sids = {
-                e["session"] for e in self._events() if e.get("type") == "s2_call"
-            }
+            sids = {e["session"] for e in self._events() if e.get("type") == "s2_call"}
             self.assertEqual(len(sids), 2)
             self.assertTrue(all(re.fullmatch(r"[0-9a-f]{16}", s or "") for s in sids))
         finally:
@@ -202,6 +214,99 @@ class TokenBudgetSessionIdTest(unittest.TestCase):
             self.assertIsNone(last["session"])
         finally:
             os.chdir(old)
+
+
+class TokenBudgetReportGateTest(unittest.TestCase):
+    """`report --gate` = pass/fail sui target, non solo contabilità (exit reale)."""
+
+    def setUp(self):
+        ctx = tempfile.TemporaryDirectory()
+        self.addCleanup(ctx.cleanup)
+        self.tmp = ctx.name
+        self.old_env = {}
+        for key in ("TOKEN_BUDGET_OUTPUT_TARGET", "TOKEN_BUDGET_S1_S2_RATIO_MIN"):
+            self.old_env[key] = os.environ.pop(key, None)
+        self.addCleanup(
+            lambda: [
+                os.environ.__setitem__(k, v)
+                if v is not None
+                else os.environ.pop(k, None)
+                for k, v in self.old_env.items()
+            ]
+        )
+
+    def _report_rc(self, tb, commands, gate):
+        """init+log in tmpdir, poi cmd_report(gate): ritorna l'exit code reale."""
+        old_cwd = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                tb.cmd_init()
+                for args in commands:
+                    tb.cmd_log(args)
+                try:
+                    tb.cmd_report(gate=gate)
+                    return 0
+                except SystemExit as exc:
+                    return exc.code or 0
+        finally:
+            os.chdir(old_cwd)
+
+    def test_report_senza_gate_non_mai_fail_anche_con_violazioni(self):
+        tb = _load_tb()
+        rc = self._report_rc(tb, [["s2_call"]], gate=False)
+        self.assertEqual(rc, 0)
+
+    def test_gate_pass_sessione_pulita(self):
+        tb = _load_tb()
+        rc = self._report_rc(tb, [["s1_call"], ["output", "100"]], gate=True)
+        self.assertEqual(rc, 0)
+
+    def test_gate_fail_violazioni(self):
+        tb = _load_tb()
+        rc = self._report_rc(tb, [["s2_call"]], gate=True)
+        self.assertEqual(rc, 1)
+
+    def test_gate_fail_output_oltre_target(self):
+        os.environ["TOKEN_BUDGET_OUTPUT_TARGET"] = "50"
+        tb = _load_tb()
+        rc = self._report_rc(tb, [["output", "60"]], gate=True)
+        self.assertEqual(rc, 1)
+
+    def test_gate_ratio_solo_dove_dichiarato(self):
+        # s1=1, s2=2 → ratio 0.5: senza dichiarazione è contabilità (pass),
+        # con target dichiarato ≥3 è violazione (fail).
+        tb = _load_tb()
+        cmds = [["s1_call"], ["s2_call"], ["s2_call"]]
+        self.assertEqual(self._report_rc(tb, cmds, gate=True), 0)
+        os.environ["TOKEN_BUDGET_S1_S2_RATIO_MIN"] = "3"
+        self.assertEqual(self._report_rc(tb, cmds, gate=True), 1)
+
+    def test_gate_verdetto_teletramesso_allevento_report(self):
+        tb = _load_tb()
+        old_cwd = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                tb.cmd_init()
+                tb.cmd_log(["s2_call"])
+                try:
+                    tb.cmd_report(gate=True)
+                except SystemExit:
+                    pass
+            events = [
+                json.loads(line)
+                for line in (Path("events") / "token-budget.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
+                if line.strip()
+            ]
+            report = [e for e in events if e.get("type") == "report"][-1]
+            self.assertEqual(report["gate"]["enabled"], True)
+            self.assertEqual(report["gate"]["status"], "fail")
+            self.assertTrue(report["gate"]["failures"])
+        finally:
+            os.chdir(old_cwd)
 
 
 if __name__ == "__main__":

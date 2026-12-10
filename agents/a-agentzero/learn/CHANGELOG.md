@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.9.0] - 2026-12-09
+
+### Added
+
+- Modalità `/learn >` **preflight** (HT-025, chiusura per decisione owner nella sessione Zed 2026-12-09 — la promozione ex regola ≥2 progetti non matura: pattern validato solo su InnerCircle): nuovo script L0 `agents/a-agentzero/scripts/learn_preflight.py` genera la checklist pre-sessione dal registro `SL-MMDD-NN` del consumer (Loop aperti / Recidive tool-ambiente / Canone per track / Archivi). Path del registro configurabile: `--registry` > env `HAL_SESSION_LEARNINGS` > `product/session-learnings.md` (cwd). Zero scritture, zero rete; registro mancante o senza voci → exit 2. 14 test `tests/test_learn_preflight.py`. Demo acceptance: 17/18 delle voci citate nel preflight curato di InnerCircle riprodotte (l'assente è una `stato:superato` curatoriale, esclusa correttamente).
+
 ## [1.8.9] - 2026-12-01
 
 ### Added

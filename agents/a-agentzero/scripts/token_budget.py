@@ -19,6 +19,7 @@ Uso:
     python3 token_budget.py log skill_compress <orig_bytes> <comp_bytes>
     python3 token_budget.py log dedup_found <blocks> <bytes_saved>
     python3 token_budget.py report                  # Report finale
+    python3 token_budget.py report --gate           # Report + gate pass/fail (exit 1)
     python3 token_budget.py status                  # Stato corrente
 """
 
@@ -26,7 +27,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Directory eventi: stessa struttura del progetto esistente
@@ -62,16 +63,57 @@ def _s1_gate_enabled():
     }
 
 
+def _env_float(name):
+    """Soglia dichiarata via env, o None se non dichiarata.
+
+    «Dove dichiarato»: il target del rapporto S1:S2 esiste solo per chi lo
+    dichiara (skill a budget); l'assenza non è un via libera, è contabilità.
+    """
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def _gate_failures(session):
+    """Motivi di bocciatura del report --gate (vuoto = pass).
+
+    Target: output ≤ TOKEN_BUDGET_OUTPUT_TARGET (default 500), violazioni 0,
+    rapporto S1:S2 ≥ TOKEN_BUDGET_S1_S2_RATIO_MIN SOLO dove dichiarato e la
+    sessione ha usato System 2 (senza s2_call il rapporto non è misurabile).
+    """
+    failures = []
+    output_target = _env_float("TOKEN_BUDGET_OUTPUT_TARGET")
+    if output_target is None:
+        output_target = float(DEFAULT_OUTPUT_TARGET)
+    if session["total_output_tokens"] > output_target:
+        failures.append(f"output {session['total_output_tokens']} > {output_target:g}")
+    violations = len(session["violations"])
+    if violations:
+        failures.append(f"violazioni {violations}")
+    ratio_min = _env_float("TOKEN_BUDGET_S1_S2_RATIO_MIN")
+    if ratio_min is not None and session["s2_calls"] > 0:
+        ratio = session["s1_calls"] / session["s2_calls"]
+        if ratio < ratio_min:
+            failures.append(f"rapporto S1:S2 {ratio:.2f}x < {ratio_min:g}x dichiarato")
+    return failures
+
+
 def _auto_violation(session, vtype):
     """Violazione registrata dal gate, non dall'operatore: stesso canale
     delle violazioni manuali (sessione + evento JSONL)."""
     session["violations"].append(vtype)
-    _append_event("violation", {
-        "type": vtype,
-        "auto": True,
-        "total": len(session["violations"]),
-    })
-
+    _append_event(
+        "violation",
+        {
+            "type": vtype,
+            "auto": True,
+            "total": len(session["violations"]),
+        },
+    )
 
 
 def _ensure_events_dir():
@@ -104,7 +146,7 @@ def _append_event(event_type, data):
     """
     _ensure_events_dir()
     event = {
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
         "session": (_read_session() or {}).get("session_id"),
         "type": event_type,
         **data,
@@ -120,7 +162,7 @@ def cmd_init():
         # `session`, così una coorte (es. experiment gate) è contabile per
         # sessioni distinte e non per proxy di orario
         "session_id": uuid.uuid4().hex[:16],
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "s1_calls": 0,
         "s2_calls": 0,
         "total_input_tokens": 0,
@@ -287,8 +329,13 @@ def cmd_log(args):
     print(f"Evento registrato: {event_type}")
 
 
-def cmd_report():
-    """Stampa il report finale della sessione."""
+def cmd_report(gate=False):
+    """Stampa il report finale della sessione.
+
+    Con `gate=True` il report diventa un gate: exit 1 se un target è violato
+    (output > target, violazioni > 0, rapporto S1:S2 sotto target dove
+    dichiarato); il verdetto è teletramesso nell'evento `report`.
+    """
     session = _read_session()
     if not session:
         print("Nessuna sessione attiva.", file=sys.stderr)
@@ -330,7 +377,8 @@ def cmd_report():
         for v in session["violations"]:
             print(f"  - {v}")
 
-    # Salva report come evento
+    # Salva report come evento (con verdetto del gate quando attivo)
+    failures = _gate_failures(session) if gate else []
     _append_event(
         "report",
         {
@@ -349,8 +397,19 @@ def cmd_report():
             "skill_compressions": session["skill_compressions"],
             "dedup_blocks": session["dedup_blocks"],
             "context_saved_estimates": session["context_saved_estimates"],
+            "gate": {
+                "enabled": bool(gate),
+                "status": ("fail" if failures else "pass") if gate else None,
+                "failures": failures if gate else [],
+            },
         },
     )
+
+    if gate:
+        if failures:
+            print("GATE: FAIL — " + "; ".join(failures))
+            sys.exit(1)
+        print("GATE: PASS")
 
 
 def cmd_status():
@@ -386,7 +445,7 @@ def main():
     elif command == "log":
         cmd_log(sys.argv[2:])
     elif command == "report":
-        cmd_report()
+        cmd_report(gate="--gate" in sys.argv[2:])
     elif command == "status":
         cmd_status()
     else:

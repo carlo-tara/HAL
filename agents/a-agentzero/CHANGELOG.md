@@ -1,5 +1,13 @@
 # Changelog — a-agentzero
 
+## [1.18.0] - 2026-12-09
+
+### Added
+
+- `token_budget.py report --gate` — la report diventa gate pass/fail (item 1 `agents/ToDo.md`, finding `/impersonate kentbeck` 2026-11-08 «la report registra senza bocciare»): exit 1 se output > `TOKEN_BUDGET_OUTPUT_TARGET` (default 500), violazioni > 0, o rapporto S1:S2 < `TOKEN_BUDGET_S1_S2_RATIO_MIN` **solo dove dichiarato**; senza flag comportamento storico invariato (i chiamanti non si rompono). Verdetto teletramesso nel campo `gate` dell'evento `report`. +6 test `TokenBudgetReportGateTest` (suite 17 OK); `references/token-budget.md` 1.1.0→1.2.0; prima skill a budget che lo richiama: `laya` 2.3.0 (ratio 3:1).
+- `learn_preflight.py` — script L0 della skill `learn` 1.9.0 (HT-025, owner decision 2026-12-09): preflight `/learn >` dal registro `SL-MMDD-NN` del consumer (loop/recidive/track/archivi, exit 2 su registro assente, zero scritture). 14 test.
+- Ecosistema MCP a punto unico (hal_gateway): `mcp_registry.py` (client/registry stdlib-only — endpoint/auth/tool di ogni MCP HAL), registry `docs/mcp-endpoints.json` con `when_to_use`/`purpose_examples`/`client` e tool gateway `mcp_catalog` / `mcp_call` (proxy guardato: loopback o `MCP_PROXY_ENABLED=1`, `proxy_deny`, auth del registro mai dal client) / `mcp_report` (aggregati + latenze p50/p95 da `events/mcp-calls.jsonl`); telemetria entrante via header `X-HAL-Caller`/`X-HAL-Purpose` e gate `purpose` obbligatorio in locale (violazione => riga `warning:purpose_missing`, non perdita del log); blocco "Ecosistema MCP" in `AGENTS.md` con tabella servizio->tool; appendice §10 in `docs/mcp-http.md`; 20 test (`test_mcp_registry` 12 + `test_mcp_gateway_proxy` 8) e gate `make mcp-report`.
+
 ## [1.17.3] - 2026-12-04
 
 ### Changed
@@ -13,6 +21,7 @@
 
 - HT-025 (batch a tre perché i residui condividono lo stesso driver di costo: un solo bump L0 = una sola cascata di refresh sui 21 fence invece di tre). (a) Tag `[sync:safe]` retro-apposti sulle 5 voci 1.15.0–1.17.1, che `agent-versioning.md` riga 77 richiede e mancavano: la classificazione del delta era stata ricostruita a mano da `git diff --name-only 37215df..HEAD` durante il `[sync:safe]` delle 8 catene L1 (`3ce3c3a`). (b) `commands/commit.md` §Isolamento index punto 5 — mitigazione operativa della race sul work-tree: ricontrollo `git status --porcelain -- <file>` immediatamente prima del commit (non al censimento), `agent-worktree.sh` quando più sessioni insistono sullo stesso file, audit post-commit delle righe realmente entrate, dichiarazione dell'assorbimento e divieto di revert su ref già pushato; evidenza `hal_mcp_docs` `5d04050`. Il comando passa 1.3.1 → **1.4.0** (modifica additiva: nessun passaggio esistente riscritto, precedente `commit.md` 1.0.1→1.1.0). (c) `agents/Makefile:38` — `L2_HARNESS` riallineato da `project-skills/harness-agentfactory/SKILL.md` (skill eliminata dalla purga; il guard `[[ -f ]]` la rendeva silenziosamente inattiva, quindi `version-chains` non validava più alcuna L2 harness del gateway) a `project-skills/harness-hal/SKILL.md`, con etichetta di report coerente. [sync:safe]
 - Sync selettivo `[sync:safe]` nella stessa transazione: 8 figli L1 re-pinnati 1.17.1→1.17.2 e `harness-hal` sul nuovo `a-harness` — delta interamente infrastruttura L0, body dei figli invariati (regola 4 di `agent-versioning.md`), `references/toth-index.json` rigenerato insieme ai bump. [sync:safe]
+
 ## [1.17.1] - 2026-11-22
 
 ### Added
