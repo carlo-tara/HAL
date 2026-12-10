@@ -22,3 +22,7 @@ __pycache__/
 
 # Scratch locale di build npm/esbuild (slice diagram-js, 2026-12-01): node_modules e sorgenti di bundle
 .scratch/
+argparse
+os
+re
+sys
