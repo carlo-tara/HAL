@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mcp_registry  # registro + telemetria (stdlib-only, stesso repo)
 
 SERVER_NAME = "hal_gateway"
-SERVER_VERSION = "1.0.1"
+SERVER_VERSION = "1.0.2"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
 DEFAULT_PORT = 8084
@@ -240,14 +240,8 @@ def _proxy_enabled() -> bool:
 
 
 def tool_mcp_catalog(params: dict) -> dict:
-    check = bool(params.get("check_health"))
-    if not check:
-        return mcp_registry.catalog(check_health=False)
-    reg = mcp_registry.catalog(check_health=False)
-    for svc in reg["services"]:
-        if svc.get("endpoint"):
-            svc["live"] = mcp_registry.health(svc["id"])["live"]
-    return reg
+    # Un solo punto: shape e probe paralleli sono in mcp_registry.catalog.
+    return mcp_registry.catalog(check_health=bool(params.get("check_health")))
 
 
 def tool_mcp_call(params: dict) -> dict:

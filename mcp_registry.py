@@ -182,33 +182,67 @@ def record(event: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
+def _tail_lines(path: Path, n: int, chunk: int = 8192) -> list[str]:
+    """Ultime n righe non vuote lette a ritroso (seek), senza caricare il file."""
+    out: list[str] = []
+    with open(path, "rb") as fh:
+        fh.seek(0, os.SEEK_END)
+        pos = fh.tell()
+        buf = b""
+        while pos > 0 and len(out) < n:
+            step = min(chunk, pos)
+            pos -= step
+            fh.seek(pos)
+            buf = fh.read(step) + buf
+            lines = buf.split(b"\n")
+            buf = lines.pop(0) if pos > 0 else b""
+            out[0:0] = [x.decode("utf-8", "replace") for x in lines if x.strip()]
+        if len(out) < n and buf.strip():
+            out.insert(0, buf.decode("utf-8", "replace"))
+    return out[-n:]
+
+
 def read_events(
     last: int | None = None, since_days: float | None = None
 ) -> list[dict[str, Any]]:
-    """Legge il JSONL (streaming, cap opzionale). Ordine temporale ascendente."""
+    """Legge il JSONL. Ordine temporale ascendente.
+
+    Finestra efficiente: con solo `last` (il caso comune di report/recent) legge
+    a ritroso dal fine-file, senza caricare l'intero JSONL; con `since_days`
+    serve una scansione completa (cutoff sul timestamp, non sulla posizione).
+    """
     if not TELEMETRY_PATH.is_file():
         return []
-    cutoff = None
-    if since_days is not None:
-        cutoff = datetime.now(UTC) - timedelta(days=since_days)
     rows: list[dict[str, Any]] = []
-    with open(TELEMETRY_PATH, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                ev = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if cutoff is not None:
+    if last is not None and last > 0 and since_days is None:
+        raw = _tail_lines(TELEMETRY_PATH, last)
+    else:
+        cutoff = None
+        if since_days is not None:
+            cutoff = datetime.now(UTC) - timedelta(days=since_days)
+        raw = []
+        with open(TELEMETRY_PATH, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
                 try:
-                    ts = datetime.fromisoformat(str(ev.get("ts")))
-                except ValueError:
+                    ev = json.loads(line)
+                except json.JSONDecodeError:
                     continue
-                if ts < cutoff:
-                    continue
-            rows.append(ev)
+                if cutoff is not None:
+                    try:
+                        ts = datetime.fromisoformat(str(ev.get("ts")))
+                    except ValueError:
+                        continue
+                    if ts < cutoff:
+                        continue
+                raw.append(line)
+    for line in raw:
+        try:
+            rows.append(json.loads(line.strip()))
+        except json.JSONDecodeError:
+            continue
     if last is not None and last > 0:
         rows = rows[-last:]
     return rows
@@ -364,6 +398,14 @@ def call(
     except urllib.error.HTTPError as exc:
         status = "error" if exc.code not in (401, 403) else "auth"
         error = f"HTTP {exc.code}"
+        # Il corpo dell'errore porta il messaggio JSON-RPC del server: senza
+        # questo la diagnosi è il solo codice di stato.
+        try:
+            body_err = exc.read().decode("utf-8", "replace").strip()
+            if body_err:
+                error = f"{error} — {body_err[:ERROR_MAX]}"
+        except OSError:
+            pass
         if status == "auth":
             error += f" (token da env {auth_names(service)} / HAL_MCP_TOKEN)"
     except urllib.error.URLError as exc:
@@ -428,8 +470,12 @@ def health(server_id: str, timeout: float = 3.0) -> dict[str, Any]:
         }
 
 
-def catalog(check_health: bool = False) -> dict[str, Any]:
-    """Vista compatta per la scelta «quale MCP quando serve» (tool mcp_catalog)."""
+def catalog(check_health: bool = False, probe_timeout: float = 1.5) -> dict[str, Any]:
+    """Vista compatta per la scelta «quale MCP quando serve» (tool mcp_catalog).
+
+    I probe di health (check_health=True) sono in parallelo: serialmente un
+    catalogo con servizi irraggiungibili costerebbe N x timeout a chi chiama.
+    """
     reg = load_registry()
     out = []
     for service in reg.get("services", []):
@@ -447,10 +493,25 @@ def catalog(check_health: bool = False) -> dict[str, Any]:
             row["endpoint"] = endpoint_for(service)
         except ValueError as exc:
             row["endpoint_error"] = str(exc)
-        if check_health and row["endpoint"]:
-            probe = health(service["id"])
-            row["live"] = probe["live"]
         out.append(row)
+    if check_health:
+        from concurrent.futures import ThreadPoolExecutor
+
+        targets = [
+            (i, svc)
+            for i, (row, svc) in enumerate(zip(out, reg.get("services", [])))
+            if row["endpoint"]
+        ]
+        if targets:
+            with ThreadPoolExecutor(max_workers=min(8, len(targets))) as pool:
+                probes = list(
+                    pool.map(
+                        lambda svc: health(svc["id"], timeout=probe_timeout),
+                        [svc for _, svc in targets],
+                    )
+                )
+            for (i, _), probe in zip(targets, probes):
+                out[i]["live"] = probe["live"]
     return {
         "status": "OK",
         "registry": str(REGISTRY_PATH),
