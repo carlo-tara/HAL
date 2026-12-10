@@ -9,7 +9,17 @@ nessun `..`, solo `.md` (stessa sandbox di hal_mcp_tools/app/skills.py).
 Tool:
 - `skills_list`  → catalogo {name, kind, version, path, description breve};
 - `skill_read`   → SKILL.md integrale (+ elenco reference) o un reference `.md`;
-- `hal_status`   → stato del canone: radice, agenti primari, comandi, contratti.
+- `hal_status`   → stato del canone: radice, agenti primari, comandi, contratti;
+- `mcp_catalog`  → registro degli MCP HAL: quale servizio chiamare quando (when_to_use,
+  tool, endpoint, guardie proxy); con `check_health=true` sonda GET /health;
+- `mcp_call`     → proxy verso gli altri MCP HAL via `mcp_registry.py` (purpose
+  obbligatorio → telemetria; server/tool non nel registro o in `proxy_deny` → rifiuto);
+- `mcp_report`   → aggregati di telemetria MCP: quando, quali server:tool, con quale scopo.
+
+Telemetria: ogni `tools/call` entrante (inclusi i proxy uscenti, tracciati dal
+registro) è appenduto in `events/mcp-calls.jsonl` (campo `direction`: in/out);
+caller e scopo opzionali da header `X-HAL-Caller` / `X-HAL-Purpose`.
+Il proxy è attivo solo su bind loopback, o con `MCP_PROXY_ENABLED=1` esplicito.
 
 Auth: Bearer $MCP_API_KEY (default sk-local). Host MCP_HOST=127.0.0.1, porta 8084.
 Uso: python3 mcp_hal_gateway.py
@@ -20,12 +30,17 @@ import json
 import os
 import re
 import secrets
+import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mcp_registry  # registro + telemetria (stdlib-only, stesso repo)
+
 SERVER_NAME = "hal_gateway"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.0.1"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
 DEFAULT_PORT = 8084
@@ -209,6 +224,69 @@ def tool_hal_status(_params: dict) -> dict:
     }
 
 
+# ------------------------------------------------------ MCP ecosistema (proxy + telemetria)
+def _proxy_enabled() -> bool:
+    """Il proxy verso gli altri MCP è attivo su loopback; altrove solo se esplicito.
+
+    Su host pubblici (Railway con MCP_HOST=0.0.0.0) l'opt-in protegge da chiamata
+    non autenticata di servizi altrui tramite questo server.
+    """
+    flag = os.environ.get("MCP_PROXY_ENABLED", "").strip()
+    if flag in ("1", "true", "yes"):
+        return True
+    if flag in ("0", "false", "no"):
+        return False
+    return os.environ.get("MCP_HOST", "127.0.0.1") in ("127.0.0.1", "localhost")
+
+
+def tool_mcp_catalog(params: dict) -> dict:
+    check = bool(params.get("check_health"))
+    if not check:
+        return mcp_registry.catalog(check_health=False)
+    reg = mcp_registry.catalog(check_health=False)
+    for svc in reg["services"]:
+        if svc.get("endpoint"):
+            svc["live"] = mcp_registry.health(svc["id"])["live"]
+    return reg
+
+
+def tool_mcp_call(params: dict) -> dict:
+    if not _proxy_enabled():
+        raise ValueError(
+            "mcp_call disabilitato: proxy attivo solo su bind loopback o con "
+            "MCP_PROXY_ENABLED=1 (policy di esposizione, docs/mcp-http.md §7)"
+        )
+    server = params.get("server")
+    tool = params.get("tool")
+    purpose = str(params.get("purpose") or "").strip()
+    if not isinstance(server, str) or not server:
+        raise ValueError("mcp_call: 'server' richiesto (vedi mcp_catalog)")
+    if not isinstance(tool, str) or not tool:
+        raise ValueError("mcp_call: 'tool' richiesto")
+    if not purpose:
+        raise ValueError(
+            "mcp_call: 'purpose' obbligatorio — è il «con quale scopo» della telemetria"
+        )
+    raw_args = params.get("arguments")
+    arguments: dict[str, Any] = raw_args if isinstance(raw_args, dict) else {}
+    caller = str(params.get("caller") or "mcp_hal_gateway")
+    res = mcp_registry.call(server, tool, arguments, purpose=purpose, caller=caller)
+    if res["status"] != "ok":
+        raise ValueError(
+            f"mcp_call {server}:{tool} → {res['status']}: {res.get('error')}"
+        )
+    return res
+
+
+def tool_mcp_report(params: dict) -> dict:
+    last = params.get("last")
+    since = params.get("since_days")
+    return mcp_registry.report(
+        last=int(last) if isinstance(last, (int, float)) else None,
+        since_days=float(since) if isinstance(since, (int, float)) else None,
+    )
+
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "skills_list",
@@ -238,12 +316,66 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Stato del canone: radice, agenti primari presenti, comandi L0, ultima versione CHANGELOG.",
         "inputSchema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "mcp_catalog",
+        "description": "Registro degli MCP HAL (hal_system1, hal_mcp_tools, hal_mcp_docs, hal_translate, hal_tts, hal_seo, hal_system2): purpose, when_to_use, tool, endpoint, guardie proxy. Con check_health=true sonda anche GET /health.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "check_health": {
+                    "type": "boolean",
+                    "description": "Sonda live di ogni servizio (default false)",
+                }
+            },
+        },
+    },
+    {
+        "name": "mcp_call",
+        "description": "Chiama un tool di un altro MCP HAL via registro (mcp_registry.py): server+tool devono essere nel registro, proxy_deny rispettato, purpose obbligatorio (telemetria in/out in events/mcp-calls.jsonl).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "server": {
+                    "type": "string",
+                    "description": "id servizio (da mcp_catalog)",
+                },
+                "tool": {
+                    "type": "string",
+                    "description": "nome tool dichiarato nel registro",
+                },
+                "arguments": {"type": "object", "description": "argomenti del tool"},
+                "purpose": {
+                    "type": "string",
+                    "description": "scopo della chiamata (obbligatorio, telemetria)",
+                },
+                "caller": {
+                    "type": "string",
+                    "description": "identità chiamante (default mcp_hal_gateway)",
+                },
+            },
+            "required": ["server", "tool", "purpose"],
+        },
+    },
+    {
+        "name": "mcp_report",
+        "description": "Aggregati telemetria MCP: eventi per server, server:tool, purpose, caller, errori e latenze p50/p95 su finestra opzionale.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "last": {"type": "integer", "description": "ultimi N eventi"},
+                "since_days": {"type": "number", "description": "finestra in giorni"},
+            },
+        },
+    },
 ]
 
 HANDLERS = {
     "skills_list": tool_skills_list,
     "skill_read": tool_skill_read,
     "hal_status": tool_hal_status,
+    "mcp_catalog": tool_mcp_catalog,
+    "mcp_call": tool_mcp_call,
+    "mcp_report": tool_mcp_report,
 }
 
 
@@ -256,7 +388,9 @@ def _error(msg_id: Any, code: int, message: str) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
 
 
-def handle_message(msg: dict[str, Any]) -> dict[str, Any] | None:
+def handle_message(
+    msg: dict[str, Any], meta: dict[str, Any] | None = None
+) -> dict[str, Any] | None:
     method = msg.get("method")
     msg_id = msg.get("id")
     if not isinstance(method, str):
@@ -295,6 +429,7 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any] | None:
             return _error(msg_id, -32602, f"unknown tool: {name!r}")
         raw_args = params.get("arguments")
         arguments: dict[str, Any] = raw_args if isinstance(raw_args, dict) else {}
+        started = time.monotonic()
         try:
             payload = handler(arguments)
             is_error = False
@@ -302,10 +437,34 @@ def handle_message(msg: dict[str, Any]) -> dict[str, Any] | None:
         except Exception as error:  # noqa: BLE001 — confine MCP
             is_error = True
             text = f"{type(error).__name__}: {error}"
+        _log_inbound(name, arguments, is_error, started, meta)
         return _result(
             msg_id, {"content": [{"type": "text", "text": text}], "isError": is_error}
         )
     return _error(msg_id, -32601, f"method not found: {method}")
+
+
+def _log_inbound(
+    tool: str,
+    arguments: dict[str, Any],
+    is_error: bool,
+    started: float,
+    meta: dict[str, Any] | None,
+) -> None:
+    """Telemetria dei tools/call entranti nel gateway (quando/quale/con quale scopo)."""
+    meta = meta or {}
+    purpose = str(meta.get("purpose") or arguments.get("purpose") or "")
+    mcp_registry.record(
+        {
+            "server": SERVER_NAME,
+            "direction": "in",
+            "tool": tool,
+            "status": "error" if is_error else "ok",
+            "purpose": purpose or "n/d",
+            "caller": str(meta.get("caller") or "unknown"),
+            "latency_ms": round((time.monotonic() - started) * 1000, 1),
+        }
+    )
 
 
 # ------------------------------------------------------------------ HTTP
@@ -380,7 +539,14 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError as error:
             self._reply(200, _json_bytes(_error(None, -32700, f"parse error: {error}")))
             return
-        reply = handle_message(msg if isinstance(msg, dict) else {})
+        reply = handle_message(
+            msg if isinstance(msg, dict) else {},
+            meta={
+                "caller": self.headers.get("X-HAL-Caller", "")
+                or os.environ.get("HAL_CALLER", "unknown"),
+                "purpose": self.headers.get("X-HAL-Purpose", ""),
+            },
+        )
         if reply is None:
             self._reply(202, b"")
             return

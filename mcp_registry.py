@@ -1,0 +1,590 @@
+#!/usr/bin/env python3
+"""mcp_registry.py — registro unico degli MCP HAL: scoperta, chiamata, telemetria.
+
+Motivazione: ogni progetto hal_* espone il proprio MCP (Streamable HTTP su
+`POST /mcp` + entry-point stdio), ma l'agente non ha un punto unico che risponda
+a «quale MCP, con quale tool, quando serve» né traccia di «quando e con quale
+scopo» è stato chiamato. Questo modulo è il client-canone:
+
+- **scoperta**: legge `docs/mcp-endpoints.json` (registro macchina-leggibile) e
+  risolve endpoint, auth e tool di ogni servizio; la guida `when_to_use` per
+  servizio dice QUANDO chiamarlo (decisione System 2, dati System 0);
+- **chiamata**: `call(server, tool, arguments, purpose=...)` — un solo punto di
+  ingresso JSON-RPC per tutti gli MCP HAL, senza duplicare bearer/port per repo;
+- **telemetria**: ogni chiamata uscente (e ogni tools/call entrante registrato
+  dai chiamanti) finisce append-only in `events/mcp-calls.jsonl` con ts, server,
+  tool, purpose, caller, esito e latenza; `report()` aggrega.
+
+Il `purpose` è obbligatorio sulle chiamate uscenti: è il «con quale scopo» che la
+telemetria deve poter rispondere tra sei mesi, non un ornamento.
+
+Uso CLI (da qualsiasi cwd, path assoluto del canone):
+    python3 /var/www/hal_gateway/mcp_registry.py catalog [--health]
+    python3 /var/www/hal_gateway/mcp_registry.py health [server ...]
+    python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> ['<json>'] --purpose "<scopo>"
+    python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D] [--json]
+    python3 /var/www/hal_gateway/mcp_registry.py recent [--n 10]
+
+Env:
+    HAL_MCP_REGISTRY   override path del registro JSON (default docs/mcp-endpoints.json)
+    HAL_MCP_TELEMETRY  override path del JSONL di telemetria (default events/mcp-calls.jsonl)
+    HAL_MCP_URL_<ID>   override endpoint di un servizio (ID maiuscolo, non-alnum → _;
+                       accette sia 'hal_system1' sia il nome Zed 'hal-system1')
+    HAL_MCP_TOKEN      bearer unico per tutti i servizi (mcp-http.md §3)
+    HAL_MCP_TIMEOUT    timeout seconds della chiamata (default 30)
+    HAL_MCP_CALLER     identità del chiamante per la telemetria (default cwd)
+
+Zero dipendenze esterne (stdlib-only, come gli altri MCP del canone).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parent
+REGISTRY_PATH = Path(
+    os.environ.get("HAL_MCP_REGISTRY", REPO / "docs" / "mcp-endpoints.json")
+)
+TELEMETRY_PATH = Path(
+    os.environ.get("HAL_MCP_TELEMETRY", REPO / "events" / "mcp-calls.jsonl")
+)
+DEFAULT_PORT_BASE = "http://127.0.0.1"
+DEFAULT_TIMEOUT = float(os.environ.get("HAL_MCP_TIMEOUT", "30"))
+PURPOSE_MAX = 200
+ERROR_MAX = 300
+TOOLS_CALL_METHOD = "tools/call"
+
+
+# ------------------------------------------------------------------ registry
+def _norm(id_or_name: str) -> str:
+    """Chiave di normalizzazione: 'hal-system1' e 'hal_system1' → stessa cosa."""
+    return re.sub(r"[^a-z0-9]+", "_", id_or_name.strip().lower()).strip("_")
+
+
+def load_registry(path: Path | None = None) -> dict[str, Any]:
+    p = path or Path(
+        os.environ.get("HAL_MCP_REGISTRY", REPO / "docs" / "mcp-endpoints.json")
+    )
+    if not p.is_file():
+        raise FileNotFoundError(
+            f"registro MCP assente: {p} (checkout del canone hal_gateway o HAL_MCP_REGISTRY)"
+        )
+    data = json.loads(p.read_text(encoding="utf-8"))
+    if data.get("kind") != "mcp-endpoints.hal/v1":
+        raise ValueError(f"registro MCP: kind inatteso: {data.get('kind')!r}")
+    return data
+
+
+def services(reg: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+    reg = reg or load_registry()
+    return {_norm(s["id"]): s for s in reg.get("services", []) if s.get("id")}
+
+
+def get_service(server_id: str, reg: dict[str, Any] | None = None) -> dict[str, Any]:
+    svcs = services(reg)
+    key = _norm(server_id)
+    if key not in svcs:
+        raise ValueError(
+            f"servizio MCP sconosciuto: {server_id!r}. Disponibili: {', '.join(sorted(svcs))}"
+        )
+    return svcs[key]
+
+
+def endpoint_for(service: dict[str, Any]) -> str:
+    key = _norm(service["id"]).upper()
+    override = os.environ.get(f"HAL_MCP_URL_{key}") or os.environ.get(
+        f"HAL_MCP_URL_{service['id']}"
+    )
+    if override:
+        base = override.rstrip("/")
+        return base if base.endswith("/mcp") else base + "/mcp"
+    port = service.get("port_local")
+    if not port:
+        raise ValueError(
+            f"servizio {service['id']}: nessun endpoint locale (porta non mappata)"
+        )
+    return f"{DEFAULT_PORT_BASE}:{port}/mcp"
+
+
+def auth_names(service: dict[str, Any]) -> list[str]:
+    """Nomi env dall'etichetta auth_env ('MCP_API_KEY (fallback: LAYA_API_KEY)')."""
+    return re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", str(service.get("auth_env", "")))
+
+
+def token_for(service: dict[str, Any]) -> str:
+    token = os.environ.get("HAL_MCP_TOKEN")
+    if token:
+        return token
+    for name in auth_names(service):
+        val = os.environ.get(name)
+        if val:
+            return val
+    return os.environ.get("MCP_API_KEY", "sk-local")
+
+
+def proxy_check(service: dict[str, Any], tool: str) -> tuple[bool, str]:
+    """Guardia del proxy: tool dichiarato nel registro e non in proxy_deny."""
+    declared = service.get("tools") or []
+    if declared and tool not in declared:
+        return False, f"tool {tool!r} non dichiarato nel registro per {service['id']}"
+    denied = set(service.get("proxy_deny") or [])
+    if tool in denied:
+        return False, (
+            f"tool {tool!r} escluso dal proxy per {service['id']} (esecuzione/privilegi; "
+            "vedi public_policy nel registro)"
+        )
+    return True, ""
+
+
+def caller_default() -> str:
+    env = os.environ.get("HAL_MCP_CALLER")
+    if env:
+        return env
+    try:
+        return Path.cwd().name or "unknown"
+    except OSError:
+        return "unknown"
+
+
+# ------------------------------------------------------------------ telemetry
+def record(event: dict[str, Any]) -> dict[str, Any]:
+    """Append-only su JSONL; mai sollevare per guasti di telemetria (best effort)."""
+    row: dict[str, Any] = {
+        "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
+        "server": str(event.get("server", "?")),
+        "direction": str(event.get("direction", "out")),
+        "tool": str(event.get("tool", "?")),
+        "status": str(event.get("status", "?")),
+        "purpose": str(event.get("purpose") or "n/d")[:PURPOSE_MAX],
+        "caller": str(event.get("caller") or caller_default())[:80],
+    }
+    for key in ("latency_ms", "req_bytes", "resp_bytes"):
+        if key in event and event[key] is not None:
+            row[key] = event[key]
+    if event.get("error"):
+        row["error"] = str(event["error"])[:ERROR_MAX]
+    try:
+        TELEMETRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(TELEMETRY_PATH, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass  # telemetria mai blocca il flusso operativo
+    return row
+
+
+def read_events(
+    last: int | None = None, since_days: float | None = None
+) -> list[dict[str, Any]]:
+    """Legge il JSONL (streaming, cap opzionale). Ordine temporale ascendente."""
+    if not TELEMETRY_PATH.is_file():
+        return []
+    cutoff = None
+    if since_days is not None:
+        cutoff = datetime.now(UTC) - timedelta(days=since_days)
+    rows: list[dict[str, Any]] = []
+    with open(TELEMETRY_PATH, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if cutoff is not None:
+                try:
+                    ts = datetime.fromisoformat(str(ev.get("ts")))
+                except ValueError:
+                    continue
+                if ts < cutoff:
+                    continue
+            rows.append(ev)
+    if last is not None and last > 0:
+        rows = rows[-last:]
+    return rows
+
+
+def _percentile(values: list[float], q: float) -> float | None:
+    """Nearest-rank: p50 di [10,90] → 10, p95 → 90 (nessuna interpolazione)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    idx = min(len(ordered) - 1, max(0, math.ceil(q * len(ordered)) - 1))
+    return ordered[idx]
+
+
+def report(last: int | None = None, since_days: float | None = None) -> dict[str, Any]:
+    """Aggregati di telemetria: quando (finestra), quali server/tool, con quale scopo."""
+    rows = read_events(last=last, since_days=since_days)
+    by_server: dict[str, int] = {}
+    by_tool: dict[str, int] = {}
+    by_purpose: dict[str, int] = {}
+    by_caller: dict[str, int] = {}
+    errors: dict[str, int] = {}
+    latencies: dict[str, list[float]] = {}
+    for ev in rows:
+        server = str(ev.get("server", "?"))
+        tool = str(ev.get("tool", "?"))
+        status = str(ev.get("status", "?"))
+        key = f"{server}:{tool}"
+        by_server[server] = by_server.get(server, 0) + 1
+        by_tool[key] = by_tool.get(key, 0) + 1
+        by_purpose[str(ev.get("purpose") or "n/d")] = (
+            by_purpose.get(str(ev.get("purpose") or "n/d"), 0) + 1
+        )
+        by_caller[str(ev.get("caller") or "?")] = (
+            by_caller.get(str(ev.get("caller") or "?"), 0) + 1
+        )
+        if status not in ("ok",):
+            errors[key] = errors.get(key, 0) + 1
+        lat = ev.get("latency_ms")
+        if isinstance(lat, (int, float)):
+            latencies.setdefault(key, []).append(float(lat))
+    lat_p50 = {k: _percentile(v, 0.50) for k, v in latencies.items()}
+    lat_p95 = {k: _percentile(v, 0.95) for k, v in latencies.items()}
+    window = {"from": rows[0]["ts"], "to": rows[-1]["ts"]} if rows else None
+    return {
+        "status": "OK",
+        "events": len(rows),
+        "window": window,
+        "by_server": dict(sorted(by_server.items(), key=lambda kv: -kv[1])),
+        "by_tool": dict(sorted(by_tool.items(), key=lambda kv: -kv[1])),
+        "by_purpose": dict(sorted(by_purpose.items(), key=lambda kv: -kv[1])),
+        "by_caller": dict(sorted(by_caller.items(), key=lambda kv: -kv[1])),
+        "errors": dict(sorted(errors.items(), key=lambda kv: -kv[1])),
+        "latency_ms_p50": lat_p50,
+        "latency_ms_p95": lat_p95,
+        "log_file": str(TELEMETRY_PATH),
+    }
+
+
+# ------------------------------------------------------------------ calls
+def _unwrap_tools_result(payload: dict[str, Any]) -> tuple[bool, Any, str]:
+    """result {content:[{text}], isError} → (ok, testo/payload, errore)."""
+    result = payload.get("result")
+    if isinstance(result, dict):
+        is_err = bool(result.get("isError"))
+        content = result.get("content") or []
+        texts = [
+            c.get("text", "")
+            for c in content
+            if isinstance(c, dict) and c.get("type") == "text"
+        ]
+        joined = "\n".join(t for t in texts if t)
+        try:
+            parsed = json.loads(joined)
+        except json.JSONDecodeError:
+            parsed = joined
+        if is_err:
+            return False, parsed, str(joined)[:ERROR_MAX]
+        return True, parsed, ""
+    if "error" in payload:
+        err = payload["error"]
+        return False, None, str(err.get("message", err))[:ERROR_MAX]
+    return True, result, ""
+
+
+def call(
+    server_id: str,
+    tool: str,
+    arguments: dict[str, Any] | None = None,
+    *,
+    purpose: str,
+    caller: str | None = None,
+    timeout: float | None = None,
+) -> dict[str, Any]:
+    """JSON-RPC tools/call verso un MCP HAL via il registro. Telemetria SEMPRE."""
+    purpose = str(purpose or "").strip()
+    if not purpose:
+        raise ValueError(
+            "purpose obbligatorio: la telemetria MCP deve rispondere a «con quale scopo» "
+            "(vedi report: python3 mcp_registry.py report)"
+        )
+    service = get_service(server_id)
+    ok_guard, why = proxy_check(service, tool)
+    if not ok_guard:
+        record(
+            {
+                "server": service["id"],
+                "direction": "out",
+                "tool": tool,
+                "status": "blocked",
+                "purpose": purpose,
+                "caller": caller,
+                "error": why,
+            }
+        )
+        raise ValueError(why)
+    url = endpoint_for(service)
+    body = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000) % 1_000_000,
+            "method": TOOLS_CALL_METHOD,
+            "params": {"name": tool, "arguments": arguments or {}},
+        },
+        ensure_ascii=False,
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token_for(service)}",
+            "X-HAL-Caller": (caller or caller_default())[:80],
+            "X-HAL-Purpose": purpose[:PURPOSE_MAX],
+        },
+    )
+    started = time.monotonic()
+    status = "ok"
+    error = ""
+    resp_bytes = 0
+    payload: Any = None
+    try:
+        with urllib.request.urlopen(req, timeout=timeout or DEFAULT_TIMEOUT) as resp:
+            raw = resp.read()
+            resp_bytes = len(raw)
+        payload = json.loads(raw.decode("utf-8"))
+        ok, result, err = _unwrap_tools_result(payload)
+        status = "ok" if ok else "error"
+        error = err
+        payload = result
+    except urllib.error.HTTPError as exc:
+        status = "error" if exc.code not in (401, 403) else "auth"
+        error = f"HTTP {exc.code}"
+        if status == "auth":
+            error += f" (token da env {auth_names(service)} / HAL_MCP_TOKEN)"
+    except urllib.error.URLError as exc:
+        status = "down"
+        reason = getattr(exc, "reason", exc)
+        error = f"connessione fallita a {url}: {reason}"
+    except (json.JSONDecodeError, TimeoutError, OSError) as exc:
+        status = "error"
+        error = f"{type(exc).__name__}: {exc}"
+    finally:
+        latency_ms = round((time.monotonic() - started) * 1000, 1)
+        record(
+            {
+                "server": service["id"],
+                "direction": "out",
+                "tool": tool,
+                "status": status,
+                "purpose": purpose,
+                "caller": caller,
+                "latency_ms": latency_ms,
+                "req_bytes": len(body),
+                "resp_bytes": resp_bytes,
+                "error": error or None,
+            }
+        )
+    return {
+        "server": service["id"],
+        "tool": tool,
+        "status": status,
+        "purpose": purpose,
+        "latency_ms": latency_ms,
+        "payload": payload if status == "ok" else None,
+        "error": error or None,
+    }
+
+
+def health(server_id: str, timeout: float = 3.0) -> dict[str, Any]:
+    """GET /health di un servizio (sonda, non conteggiata come chiamata MCP)."""
+    service = get_service(server_id)
+    url = endpoint_for(service)
+    probe = url[: -len("/mcp")] + "/health" if url.endswith("/mcp") else url + "/health"
+    req = urllib.request.Request(probe, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8")
+        try:
+            body = json.loads(raw)
+        except json.JSONDecodeError:
+            body = {"text": raw[:200]}
+        return {
+            "server": service["id"],
+            "endpoint": probe,
+            "live": True,
+            "health": body,
+        }
+    except Exception as exc:  # noqa: BLE001 — sonda: esito leggibile, mai raise
+        return {
+            "server": service["id"],
+            "endpoint": probe,
+            "live": False,
+            "error": str(exc)[:ERROR_MAX],
+        }
+
+
+def catalog(check_health: bool = False) -> dict[str, Any]:
+    """Vista compatta per la scelta «quale MCP quando serve» (tool mcp_catalog)."""
+    reg = load_registry()
+    out = []
+    for service in reg.get("services", []):
+        row: dict[str, Any] = {
+            "id": service["id"],
+            "endpoint": None,
+            "transport": "streamable-http + stdio",
+            "purpose": service.get("purpose", ""),
+            "when_to_use": service.get("when_to_use", ""),
+            "tools": service.get("tools", []),
+            "proxy_deny": service.get("proxy_deny", []),
+            "public_policy": service.get("public_policy", ""),
+        }
+        try:
+            row["endpoint"] = endpoint_for(service)
+        except ValueError as exc:
+            row["endpoint_error"] = str(exc)
+        if check_health and row["endpoint"]:
+            probe = health(service["id"])
+            row["live"] = probe["live"]
+        out.append(row)
+    return {
+        "status": "OK",
+        "registry": str(REGISTRY_PATH),
+        "generated": reg.get("generated"),
+        "telemetry_log": str(TELEMETRY_PATH),
+        "client_cli": "python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --purpose \"<scopo>\"",
+        "services": out,
+    }
+
+
+# ------------------------------------------------------------------ CLI
+def _cmd_catalog(args: argparse.Namespace) -> int:
+    print(json.dumps(catalog(check_health=args.health), ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_health(args: argparse.Namespace) -> int:
+    ids = args.server or list(services())
+    rc = 0
+    for sid in ids:
+        res = health(sid)
+        print(
+            f"{res['server']:<15} {'LIVE' if res['live'] else 'down ':<5} {res.get('endpoint')}"
+            + (f" — {res.get('error')}" if not res["live"] else "")
+        )
+        rc = rc or (0 if res["live"] else 1)
+    return rc
+
+
+def _cmd_call(args: argparse.Namespace) -> int:
+    arguments: dict[str, Any] = {}
+    if args.json:
+        try:
+            arguments = json.loads(args.json)
+        except json.JSONDecodeError as exc:
+            print(f"argomento JSON non valido: {exc}", file=sys.stderr)
+            return 2
+        if not isinstance(arguments, dict):
+            print("l'argomento JSON deve essere un oggetto", file=sys.stderr)
+            return 2
+    try:
+        res = call(
+            args.server, args.tool, arguments, purpose=args.purpose, caller=args.caller
+        )
+    except ValueError as exc:
+        print(f"rifutato: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["status"] == "ok" else 1
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    rep = report(last=args.last, since_days=args.since_days)
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0
+    print(f"Telemetria MCP — {rep['events']} eventi")
+    if rep["window"]:
+        print(f"finestra: {rep['window']['from']} → {rep['window']['to']}")
+    print(f"log: {rep['log_file']}")
+    for title, data in (
+        ("per server", rep["by_server"]),
+        ("per server:tool", rep["by_tool"]),
+        ("per scopo", rep["by_purpose"]),
+        ("per caller", rep["by_caller"]),
+        ("errori/bloccati", rep["errors"]),
+    ):
+        if not data:
+            continue
+        print(f"\n{title}:")
+        for key, n in data.items():
+            print(f"  {n:>4}  {key}")
+    if rep["latency_ms_p50"]:
+        print("\nlatenza ms (p50/p95):")
+        for key in rep["latency_ms_p50"]:
+            print(
+                f"  {key}: {rep['latency_ms_p50'][key]} / {rep['latency_ms_p95'][key]}"
+            )
+    return 0
+
+
+def _cmd_recent(args: argparse.Namespace) -> int:
+    for ev in read_events(last=args.n):
+        print(json.dumps(ev, ensure_ascii=False))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description=(__doc__ or "mcp_registry").splitlines()[0]
+    )
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p_cat = sub.add_parser(
+        "catalog", help="registro: servizi, endpoint, when_to_use, tool"
+    )
+    p_cat.add_argument(
+        "--health", action="store_true", help="sonda GET /health per servizio"
+    )
+    p_cat.set_defaults(fn=_cmd_catalog)
+
+    p_health = sub.add_parser("health", help="GET /health di uno o tutti i servizi")
+    p_health.add_argument("server", nargs="*")
+    p_health.set_defaults(fn=_cmd_health)
+
+    p_call = sub.add_parser(
+        "call", help="tools/call via registro (telemetria obbligatoria)"
+    )
+    p_call.add_argument("server")
+    p_call.add_argument("tool")
+    p_call.add_argument(
+        "json", nargs="?", default="{}", help="argomenti JSON dell'tool"
+    )
+    p_call.add_argument(
+        "--purpose", required=True, help="scopo della chiamata (telemetria)"
+    )
+    p_call.add_argument("--caller", default=None)
+    p_call.set_defaults(fn=_cmd_call)
+
+    p_rep = sub.add_parser(
+        "report", help="aggregati di telemetria (quando/quali/scopo)"
+    )
+    p_rep.add_argument("--last", type=int, default=None)
+    p_rep.add_argument("--since-days", type=float, default=None)
+    p_rep.add_argument("--json", action="store_true")
+    p_rep.set_defaults(fn=_cmd_report)
+
+    p_rec = sub.add_parser("recent", help="ultime N righe del JSONL di telemetria")
+    p_rec.add_argument("--n", type=int, default=10)
+    p_rec.set_defaults(fn=_cmd_recent)
+
+    args = ap.parse_args(argv)
+    return int(args.fn(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

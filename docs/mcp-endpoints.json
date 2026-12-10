@@ -1,8 +1,15 @@
 {
   "kind": "mcp-endpoints.hal/v1",
-  "generated": "2026-12-04",
+  "generated": "2026-12-10",
   "canonical": "/var/www/hal_gateway",
   "doc": "docs/mcp-http.md",
+  "client": {
+    "module": "mcp_registry.py",
+    "usage": "python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --purpose \"<scopo>\"",
+    "gateway_tools": ["mcp_catalog", "mcp_call", "mcp_report"],
+    "telemetry": "events/mcp-calls.jsonl",
+    "note": "purpose obbligatorio su ogni chiamata uscente; i tools/call entranti del gateway sono tracciati con caller/purpose da header X-HAL-Caller / X-HAL-Purpose."
+  },
   "transport_note": "Tutti gli MCP espongono Streamable HTTP (modalità JSON): POST /mcp, un messaggio JSON-RPC per richiesta, notifiche → HTTP 202. Auth: Authorization: Bearer. Entry-point stdio originali RESTANO invariati per l'uso locale (Zed command).",
   "stack": {
     "compose": "/var/www/hal_gateway/deploy/mcp-http.compose.yml",
@@ -20,12 +27,14 @@
     {
       "id": "hal_gateway",
       "repo": "/var/www/hal_gateway",
+      "purpose": "Canone HAL: agenti L0/L1, skill embedded, comandi, stato della registry.",
+      "when_to_use": "Serve una skill/AGENTE del canone (catalogo o testo integrale), o lo stato della registry; è anche l'unico MCP da abilitare in Zed per raggiungere gli altri via mcp_call.",
       "entry_http": "python3 mcp_hal_gateway.py",
       "port_local": 8084,
       "auth_env": "MCP_API_KEY",
       "host_env": "MCP_HOST",
       "health": "GET /health",
-      "tools": ["skills_list", "skill_read", "hal_status"],
+      "tools": ["skills_list", "skill_read", "hal_status", "mcp_catalog", "mcp_call", "mcp_report"],
       "secrets": [],
       "volumes": ["repo agents/ incluso nell'immagine (COPY . .)"],
       "railway": { "public": true, "build": "python:3.12-slim, stdlib-only", "start": "MCP_HOST=0.0.0.0 PORT=$PORT python3 mcp_hal_gateway.py" }
@@ -33,6 +42,8 @@
     {
       "id": "hal_system1",
       "repo": "/var/www/hal_system1",
+      "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo.",
+      "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1.",
       "entry_http": "python3 mcp_http.py",
       "port_local": 8092,
       "auth_env": "MCP_API_KEY (fallback: LAYA_API_KEY)",
@@ -47,6 +58,8 @@
     {
       "id": "hal_system2",
       "repo": "/var/www/hal_system2",
+      "purpose": "Orchestratore System 2: chat con modelli esterni (costo crediti).",
+      "when_to_use": "Generazione/ragionamento pesante delegato; NON per routing o verifiche deterministiche.",
       "entry_http": "già HTTP: uvicorn app.main:app — /mcp montato sul router esistente (app/mcp.py)",
       "port_local": 8910,
       "auth_env": "SYSTEM2_API_KEY (401 severo su /mcp E su tutte le route /v1 e /admin dal 2026-12-04; verify_bearer non è più fail-open)",
@@ -61,6 +74,9 @@
     {
       "id": "hal_mcp_tools",
       "repo": "/var/www/hal_mcp_tools",
+      "purpose": "Cassetta degli attrezzi QA/telemetria/out-of-context: test runner, scrape, playwright, sync/version/todo, impersonate.",
+      "when_to_use": "Eseguire gate/test fuori contesto, scraping deterministico, lettura eventi sqlite/JSONL, report sync o version-pending, lente oracolo su codice.",
+      "proxy_deny": ["test_run", "sync_deploy", "todo_flush", "l2_analyze"],
       "entry_http": "python -m app.http_server",
       "port_local": 8085,
       "auth_env": "MCP_API_KEY",
@@ -77,6 +93,8 @@
     {
       "id": "hal_mcp_docs",
       "repo": "/var/www/hal_mcp_docs",
+      "purpose": "Knowledge base locale: PDF/EPUB → chunk su disco, routing al capitolo minimo, report corpus.",
+      "when_to_use": "Domande su libri/documentazione tecnica già estratti (o da estrarre): doc_extract → doc_search/chapter_route → lettura finestra; zero LLM in estrazione.",
       "entry_http": "python -m app.http_server",
       "port_local": 8086,
       "auth_env": "MCP_API_KEY",
@@ -91,6 +109,8 @@
     {
       "id": "hal_translate",
       "repo": "/var/www/hal_translate",
+      "purpose": "Traduzione a costo zero (LibreTranslate) + intent System 1 sul testo.",
+      "when_to_use": "Tradurre contenuti in blocco senza crediti generativi; probe backend; selezione backend.",
       "entry_http": "python3 mcp_http.py",
       "port_local": 8087,
       "auth_env": "MCP_API_KEY",
@@ -105,6 +125,8 @@
     {
       "id": "hal_tts",
       "repo": "/var/www/hal_tts",
+      "purpose": "Sintesi vocale locale (piper): testo → audio WAV via URL.",
+      "when_to_use": "Serve audio di un testo (voiceover, accessibilità); risposta = URL, non bytes.",
       "entry_http": "python -m app.server (un solo processo: /v1/audio/speech + /mcp + /audio/<sha256>.wav)",
       "port_local": 8093,
       "auth_env": "MCP_API_KEY (solo /mcp; /v1 e /audio sono capability-URL — vedi doc)",
@@ -118,6 +140,8 @@
     {
       "id": "hal_seo",
       "repo": "/var/www/hal_seo",
+      "purpose": "QA SEO/GEO on-page a regole (CPU): meta, readability, keyterm, dedup, grammar, import SeoZoom.",
+      "when_to_use": "Gate di qualità su testi/pagine e validazione import SeoZoom; output solo verdict+metriche compatti (≤4000 char, mai corpus).",
       "entry_http": "python -m app.http_server",
       "port_local": 8088,
       "auth_env": "MCP_API_KEY",

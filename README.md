@@ -92,4 +92,4 @@ Questo progetto adotta [Semantic Versioning](https://semver.org/lang/it/) e il f
 
 ### MCP over HTTP (deploy remoto)
 
-`make mcp-http` avvia `mcp_hal_gateway.py`: canone HAL in sola lettura su `POST /mcp` (porta locale 8084, Bearer `$MCP_API_KEY`) con `skills_list`, `skill_read`, `hal_status`. Documentazione installazione/client: [docs/mcp-http.md](docs/mcp-http.md) + registro [docs/mcp-endpoints.json](docs/mcp-endpoints.json).
+`make mcp-http` avvia `mcp_hal_gateway.py`: canone HAL in sola lettura su `POST /mcp` (porta locale 8084, Bearer `$MCP_API_KEY`) con `skills_list`, `skill_read`, `hal_status` più l'ecosistema MCP (`mcp_catalog`, `mcp_call`, `mcp_report` con telemetria in `events/mcp-calls.jsonl`); `make mcp-catalog|mcp-health|mcp-report` da CLI. Documentazione installazione/client: [docs/mcp-http.md](docs/mcp-http.md) + registro [docs/mcp-endpoints.json](docs/mcp-endpoints.json).

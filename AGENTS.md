@@ -40,7 +40,36 @@ La fonte canonica di comandi e skill è `agents/`. Per mantenere sincronizzato Z
 
 Sessioni concorrenti NON lavorano sul main checkout: `bash agents/scripts/agent-worktree.sh new <nome>` crea worktree+branch da `origin/master`; il lavoro si chiude con `agent-worktree.sh land <nome>` (preview `merge-tree`, rebase con rerere, guardie `check-registry`, push ff-only verificato, cleanup). Il main resta verde per costruzione; i consumer (symlink `agents/`, mirror `.agents/skills`) vedono solo il landed. Protocollo completo: `agents/a-agentzero/references/worktree-land.md`.
 
-<!-- BEGIN hal-contract: generato da a-agentzero 1.17.2 · tpl 2 — NON EDITARE TRA I FENCE -->
+## Ecosistema MCP — scoperta, chiamata efficace, telemetria
+
+Gli MCP HAL (registry: `docs/mcp-endpoints.json`, doc: `docs/mcp-http.md`) si chiamano da un
+unico punto — `mcp_registry.py` (CLI/client) o i tool MCP del gateway `mcp_catalog` /
+`mcp_call` / `mcp_report` — che conoscono endpoint, auth e tool di ogni servizio. Regola:
+prima di chiamare a memoria, `mcp_catalog` (una chiamata, guida `when_to_use` per servizio);
+per raggiungere un MCP non abilitato nel client, `mcp_call` del gateway (proxy con guardie:
+server/tool dichiarati nel registro, `proxy_deny` rispettato, attivo solo su loopback o con
+`MCP_PROXY_ENABLED=1`).
+
+| Serve…                                  | MCP           | Tool tipici                                                                 |
+| --------------------------------------- | ------------- | --------------------------------------------------------------------------- |
+| Skill/agente del canone                 | hal_gateway   | `skills_list`, `skill_read`                                                 |
+| Decisione preliminare (routing/choice…) | hal_system1   | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul` |
+| Documenti/libri → chunk e capitolo      | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                |
+| QA SEO on-page e import SeoZoom         | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`          |
+| Traduzione a costo zero                 | hal_translate | `translate`, `probe`, `select_backend`                                      |
+| Audio da testo                          | hal_tts       | `tts_synth`, `tts_status`                                                   |
+| Test/gate fuori contesto, scrape, sync  | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`       |
+| Generatione System 2 delegata           | hal_system2   | `system2_chat`, `system2_models`                                            |
+
+**Telemetria (obbligo)**: ogni chiamata uscente porta `purpose` (lo scopo, una riga) —
+`python3 mcp_registry.py call <server> <tool> '<json>' --purpose "..."`; i `tools/call`
+entranti nel gateway sono tracciati con caller/scopo da header `X-HAL-Caller` /
+`X-HAL-Purpose`. Log append-only: `events/mcp-calls.jsonl` (gitignored); query:
+`make mcp-report` (o `mcp_report` via MCP) → per server, server:tool, purpose, caller,
+errori e latenze p50/p95. Un MCP chiamato senza scopo dichiarato è un difetto da correggere,
+non un dettaglio: il report deve rispondere a «quando, quale, perché».
+
+<!-- BEGIN hal-contract: generato da a-agentzero 1.18.0 · tpl 3 — NON EDITARE TRA I FENCE -->
 ## HAL — contratto consumer
 
 - HAL canonico: `/var/www/hal_gateway` (repo `hal_gateway`). **Da questo progetto**: mai modificare
@@ -57,6 +86,12 @@ Sessioni concorrenti NON lavorano sul main checkout: `bash agents/scripts/agent-
   il progetto le usa solo se servono, caricandole on-demand dai tool MCP del server
   hal_gateway (`skills_list` per il catalogo, `skill_read` per il SKILL.md integrale o
   un reference con `file`); fallback senza MCP: `read` del path in catalogo.
+- **Ecosistema MCP (scoperta + telemetria)**: prima di chiamare un MCP HAL a memoria,
+  catalogo via tool `mcp_catalog` (hal_gateway) o `python3 /var/www/hal_gateway/mcp_registry.py catalog`.
+  Chiamata da un unico punto: tool `mcp_call` (proxy con guardie) o CLI
+  `python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --purpose "<scopo>"` —
+  il `purpose` è obbligatorio: ogni chiamata finisce in `/var/www/hal_gateway/events/mcp-calls.jsonl`
+  (report: `make -C /var/www/hal_gateway mcp-report` o tool `mcp_report`).
 - Le skill `.agents/skills/` presenti in questo repo sono L2 di questo progetto.
 
 ### Catalogo HAL (generato — non editare a mano)
@@ -75,9 +110,9 @@ Sessioni concorrenti NON lavorano sul main checkout: `bash agents/scripts/agent-
 - **gherkin** (in a-product) — QA Lead / BDD Spec integrato in a-product: suite Gherkin da jtbd seeds, inventory UI/IO, journey E2E, expand edge, /cover, add-scenario da NL, /secur…. `read /var/www/hal_gateway/agents/a-product/gherkin/SKILL.md`
 - **illustrator** (in a-design) — Genera illustrazioni coerenti orchestrando stile-visivo, prompt-composizione, preview-render e qa-artefatti. `read /var/www/hal_gateway/agents/a-design/illustrator/SKILL.md`
 - **jtbd** (in a-product) — Job Analyst / JTBD integrato in a-product: Jobs-To-Be-Done job-first, ODI needs/unmet, continuity di flusso, job stories e scenario seeds per BDD;. `read /var/www/hal_gateway/agents/a-product/jtbd/SKILL.md`
-- **learn** (in a-agentzero) — Slash /learn con tripla modalità: /learn ? illustra gli apprendimenti dalla conversazione o sessione corrente;. `read /var/www/hal_gateway/agents/a-agentzero/learn/SKILL.md`
+- **learn** (in a-agentzero) — Slash /learn con quadrupla modalità: /learn ? illustra gli apprendimenti dalla conversazione o sessione corrente;. `read /var/www/hal_gateway/agents/a-agentzero/learn/SKILL.md`
 - **personas** (in a-product) — User Researcher integrato in a-product: definisce personas da PRD/mockup con intervista PO, verifica journey coherence vs mockup/PRD, aggiunge person…. `read /var/www/hal_gateway/agents/a-product/personas/SKILL.md`
-- **sync** (in a-agentzero) — Sincronizza agenti HAL L0/L1 (deploy) e comandi Cursor L0 ereditabili;. `read /var/www/hal_gateway/agents/a-agentzero/sync/SKILL.md`
+- **sync** (in a-agentzero) — Sincronizza agenti HAL L0/L1 (deploy) e comandi L0 ereditabili;. `read /var/www/hal_gateway/agents/a-agentzero/sync/SKILL.md`
 - **uiux** (in a-design) — UI/UX per siti statici e shell pagina integrato in a-design: stack M3/vanilla CSS, accessibilità WCAG, layout editoriale, pattern guida/chrome comuni…. `read /var/www/hal_gateway/agents/a-design/uiux/SKILL.md`
 - **gdrive-sync-safe** — Guide to safely manage local Google Drive mirrors and prevent IDE freezes or recursive index locking. `read /var/www/hal_gateway/agents/gdrive-sync-safe/SKILL.md`
 - **laya** — Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, no…. `read /var/www/hal_gateway/agents/project-skills/laya/SKILL.md`

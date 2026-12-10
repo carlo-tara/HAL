@@ -1,10 +1,13 @@
 # MCP del canone HAL (mcp_hal_gateway.py): sola lettura, stdlib-only.
-# Immagine = canone in miniatura: agents/ + AGENTS.md + CHANGELOG.md.
+# Immagine = canone in miniatura: agents/ + AGENTS.md + CHANGELOG.md + registro MCP.
+# MCP_HOST=0.0.0.0 → il proxy mcp_call è disattivato per policy (docs/mcp-http.md §7);
+# riattivarlo solo con MCP_PROXY_ENABLED=1 su deployment fidati.
 FROM python:3.12-slim
 WORKDIR /opt/hal_gateway
 COPY agents ./agents
 COPY AGENTS.md CHANGELOG.md README.md ./
-COPY mcp_hal_gateway.py .
+COPY mcp_hal_gateway.py mcp_registry.py ./
+COPY docs/mcp-endpoints.json ./docs/mcp-endpoints.json
 ENV PYTHONUNBUFFERED=1 HAL_ROOT=/opt/hal_gateway MCP_HOST=0.0.0.0 MCP_PORT=8084
 EXPOSE 8084
 CMD ["python3", "mcp_hal_gateway.py"]

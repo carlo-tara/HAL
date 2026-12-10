@@ -151,6 +151,17 @@ services:
       MCP_PORT: "8084"
       MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
       HAL_ROOT: /opt/hal_gateway
+      # Proxy mcp_call: spento per policy su host non-loopback (§7 doc). Per
+      # attivarlo su stack fidato scommenta; dentro halnet gli endpoint vanno
+      # indirizzati agli hostname di rete, non a 127.0.0.1:
+      # MCP_PROXY_ENABLED: "1"
+      # HAL_MCP_URL_HAL_SYSTEM1: http://laya-mcp:8092/mcp
+      # HAL_MCP_URL_HAL_MCP_TOOLS: http://tools:8085/mcp
+      # HAL_MCP_URL_HAL_MCP_DOCS: http://docs:8086/mcp
+      # HAL_MCP_URL_HAL_TRANSLATE: http://translate:8087/mcp
+      # HAL_MCP_URL_HAL_SEO: http://seo:8088/mcp
+      # HAL_MCP_URL_HAL_TTS: http://tts:8093/mcp
+      # HAL_MCP_URL_HAL_SYSTEM2: http://system2:8910/mcp
     restart: unless-stopped
     networks: [halnet]
 

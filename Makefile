@@ -10,6 +10,7 @@ QUIET ?= 1
 LOG_DIR := logs
 
 .PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast \
+	mcp-http mcp-catalog mcp-health mcp-report \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
 
 help: ## Mostra i target della Platform API
@@ -28,8 +29,17 @@ check-sast: ## SAST low-noise (scripts/check_sast.py)
 
 # --- Test tier (unittest discover = insieme CI ready-for-review.yml) ---
 
-mcp-http: ## MCP over HTTP: canone HAL (skills_list/skill_read/hal_status) su POST /mcp (porta locale 8084)
+mcp-http: ## MCP over HTTP: canone HAL (skills_list/skill_read/hal_status + mcp_catalog/mcp_call/mcp_report) su POST /mcp (porta locale 8084)
 	python3 mcp_hal_gateway.py
+
+mcp-catalog: ## Registro MCP HAL: servizi, endpoint, when_to_use, tool (docs/mcp-endpoints.json)
+	@python3 mcp_registry.py catalog
+
+mcp-health: ## Sonda GET /health di tutti gli MCP HTTP locali (exit 1 se uno è down)
+	@python3 mcp_registry.py health || true
+
+mcp-report: ## Telemetria MCP: quando, quali server:tool, con quale scopo (events/mcp-calls.jsonl)
+	@python3 mcp_registry.py report
 
 test-unit: ## Suite unitaria (QUIET=1 default: 1 riga GREEN, RED selettivo; log settimanale in logs/)
 	@mkdir -p $(LOG_DIR)

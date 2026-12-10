@@ -256,3 +256,34 @@ backend, outcome `skipped`. Compose centrale validata (`config --quiet` OK, buil
 - up del servizio gateway verde). verify_bearer severo: suite 872 passed + 5 casi
   in `tests/test_auth_bearer.py` + verifica live uvicorn (senza token → 401;
   `dev-token` con chiave di produzione custom → 401, era il buco fail-open).
+
+## 10. Chiamata efficace e telemetria (`mcp_registry.py`, 2026-12-10)
+
+Unico punto di accesso agli MCP HAL per agenti e script: `mcp_registry.py`
+(stdlib-only, letto da qualsiasi cwd con path assoluto del canone) e i tre tool
+MCP del gateway `mcp_catalog` / `mcp_call` / `mcp_report`.
+
+```bash
+python3 /var/www/hal_gateway/mcp_registry.py catalog [--health]   # quale MCP quando serve
+python3 /var/www/hal_gateway/mcp_registry.py health               # GET /health di tutti
+python3 /var/www/hal_gateway/mcp_registry.py call hal_system1 laya_routing \
+  '{"text":"...","routes":["a","b"]}' --purpose "triage richiesta"
+python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
+```
+
+- **Registry** = `docs/mcp-endpoints.json` (chiave `client`, `purpose` e
+  `when_to_use` per servizio, `proxy_deny` per i tool di esecuzione); endpoint
+  sovrascrivibili con `HAL_MCP_URL_<ID>`, bearer con `HAL_MCP_TOKEN` o gli env
+  dichiarati in `auth_env` (default `sk-local`).
+- **Proxy con guardie**: solo server/tool presenti nel registro; `test_run`,
+  `sync_deploy`, `todo_flush`, `l2_analyze` (hal_mcp_tools) rifiutati; attivo su
+  bind loopback o con `MCP_PROXY_ENABLED=1` esplicito (il gateway pubblico su
+  Railway lo ha disattivato da `MCP_HOST=0.0.0.0`).
+- **Telemetria**: append-only in `events/mcp-calls.jsonl` (gitignored), riga per
+  evento con `ts`, `server`, `direction` (in/out), `tool`, `status`
+  (ok/error/blocked/down/auth), `purpose`, `caller`, `latency_ms`, byte.
+  Uscente: `purpose` obbligatorio (gate nel client); entrante nel gateway: da
+  header `X-HAL-Caller` / `X-HAL-Purpose`. `mcp_report` (o `make mcp-report`)
+  aggrega per server, server:tool, purpose, caller, errori e latenze p50/p95.
+- Gli entry-point stdio e gli URL diretti restano validi (§8): la registry è la
+  via CONSIGLIATA, non l'unica — ma ciò che passa da lì è telemetrato.
