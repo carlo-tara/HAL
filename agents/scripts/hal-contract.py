@@ -35,7 +35,7 @@ CONSUMERS = (
     consumers_list.load_consumers()
 )  # single source of truth: agents/consumers.list
 SCAN_DIRS = ["agents", ".agents", ".zed", "product"]
-BEGIN = "<!-- BEGIN hal-contract: generato da a-agentzero {ver} · tpl 2 — NON EDITARE TRA I FENCE -->"
+BEGIN = "<!-- BEGIN hal-contract: generato da a-agentzero {ver} · tpl 3 — NON EDITARE TRA I FENCE -->"
 END = "<!-- END hal-contract -->"
 
 L1 = [
@@ -159,6 +159,18 @@ def build_fence(ver: str) -> str:
             "  il progetto le usa solo se servono, caricandole on-demand dai tool MCP del server",
             "  hal_gateway (`skills_list` per il catalogo, `skill_read` per il SKILL.md integrale o",
             "  un reference con `file`); fallback senza MCP: `read` del path in catalogo.",
+            "- **Ecosistema MCP (scoperta + telemetria)**: prima di chiamare un MCP HAL a memoria,",
+            "  catalogo via tool `mcp_catalog` (hal_gateway) o `python3 "
+            + str(HAL)
+            + "/mcp_registry.py catalog`.",
+            "  Chiamata da un unico punto: tool `mcp_call` (proxy con guardie) o CLI",
+            "  `python3 "
+            + str(HAL)
+            + "/mcp_registry.py call <server> <tool> '<json>' --purpose \"<scopo>\"` —",
+            "  il `purpose` è obbligatorio: ogni chiamata finisce in `"
+            + str(HAL)
+            + "/events/mcp-calls.jsonl`",
+            "  (report: `make -C " + str(HAL) + " mcp-report` o tool `mcp_report`).",
             "- Le skill `.agents/skills/` presenti in questo repo sono L2 di questo progetto.",
             "",
             "### Catalogo HAL (generato — non editare a mano)",
@@ -217,8 +229,8 @@ def fence_state(md: Path, ver: str) -> str:
         return "append"
     if m.group(1) != ver:
         return "refresh"
-    # tpl 2: la riga di delega MCP richiede il refresh anche a versione invariata
-    return "current" if "· tpl 2" in text else "refresh"
+    # tpl 3: la riga di ecosistema MCP richiede il refresh anche a versione invariata
+    return "current" if "· tpl 3" in text else "refresh"
 
 
 def install_fence(md: Path, ver: str, apply: bool) -> str:
