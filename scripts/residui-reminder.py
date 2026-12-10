@@ -82,7 +82,9 @@ l'auto-eliminazione è fallita: controlla la cron di sistema o reinstalla con
 
 
 def install_cron() -> None:
-    current = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+    current = subprocess.run(
+        ["crontab", "-l"], capture_output=True, text=True, check=False
+    ).stdout
     if CRON_MARKER in current:
         print(f"riga cron {CRON_MARKER} già presente: nessuna modifica")
         return
@@ -109,7 +111,11 @@ def main() -> None:
     if not HS2_SCRIPTS.is_dir() or not HS2_ENV.is_file():
         raise SystemExit("hal_system2 non raggiungibile (scripts/ o .env mancanti)")
     sys.path.insert(0, str(HS2_SCRIPTS))
-    from todo_deadline_mail import load_env_file, send_mail
+    # Import a runtime: lo script vive fuori dal path statico del repo.
+    from todo_deadline_mail import (  # pyright: ignore[reportMissingImports]
+        load_env_file,
+        send_mail,
+    )
 
     load_env_file(HS2_ENV)
     send_mail(body=body, subject=subject, dry_run=False)
