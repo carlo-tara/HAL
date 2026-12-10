@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.2.1
+version: 2.3.0
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI python3 router.py, modulo Python router o come tool MCP in Zed (mcp_laya.py).
 ---
@@ -161,11 +161,11 @@ Evitare più di 5 opzioni e usare descrizioni di criteri con alta distanza seman
 
 La telemetria (8.091 chiamate `laya_calls`, 2026-10-11→30; estesa rv7 a n=94 voti family) falsifica la `confidence` entropica come soglia: il gate corretto è il **margine top-1/top-2** di `probabilities`; a k≥4 il margine stesso non separa più (37% anche a margin≥0,6) → il cap blocca `system1_direct` del tutto (rv7 c1).
 
-| Opzioni | Diretto richiede                                                                                                                           | Se non diretto                                                                                                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| 2–3     | `margin ≥ 0.5` (`LAYA_FAST_MARGIN`)                                                                                                        | self-consistency (seconda passata con ordine invertito, vettori mediati); ensemble `margin < 0.5` → escalate (decision_family: caution soppressa 2026-12-01)   |
-| 4–5     | mai `system1_direct` con k≥4, a prescindere da top1 (rv7 c1: l'eccezione `top1 ≥ 0.8` è revocata — decision-family 37% anche a margin≥0,6) | self-consistency forzata (pass2 con `fresh=true` sul `request_hash` canonico); verdetto = `escalate_system2` + `shortlist` |
-| Routing | `margin ≥ 0.6` (`LAYA_ROUTE_FAST`); con k≥4 mai direct (rv7 c1)                                                                            | banda `≥ 0.4` self-consistency (pass2 `fresh=true`), poi `escalate_system2`                                     |
+| Opzioni | Diretto richiede                                                                                                                           | Se non diretto                                                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2–3     | `margin ≥ 0.5` (`LAYA_FAST_MARGIN`)                                                                                                        | self-consistency (seconda passata con ordine invertito, vettori mediati); ensemble `margin < 0.5` → escalate (decision_family: caution soppressa 2026-12-01) |
+| 4–5     | mai `system1_direct` con k≥4, a prescindere da top1 (rv7 c1: l'eccezione `top1 ≥ 0.8` è revocata — decision-family 37% anche a margin≥0,6) | self-consistency forzata (pass2 con `fresh=true` sul `request_hash` canonico); verdetto = `escalate_system2` + `shortlist`                                   |
+| Routing | `margin ≥ 0.6` (`LAYA_ROUTE_FAST`); con k≥4 mai direct (rv7 c1)                                                                            | banda `≥ 0.4` self-consistency (pass2 `fresh=true`), poi `escalate_system2`                                                                                  |
 
 - I tool MCP applicano già il gate: `recommendation` non emette `system1_direct` su primo pass k≥4 a massa dispersa; il payload espone `margin`, `probabilities` e `thresholds.direct_min_top1`.
 - **Sorgente canonico del gate**: soglie e helper (`verdict_directly_acceptable`, `decision_recommendation`) vivono in `laya_gate.py`; il gateway (`hal_gateway/laya_service.py`) lo importa via symlink, quindi CLI, tool MCP e gateway condividono per costruzione le stesse soglie.
@@ -206,6 +206,7 @@ Laya include middleware che:
 
 - **Validano il payload** segnalando pattern a bassa confidenza (troppe opzioni).
 - **Migliorano il prompt** chiamando System 2 se l'input è ambiguo, troppo corto o "caricato".
+- **Chiudono la sessione con gate sul token budget** (dal 2026-12-09): qui il rapporto S1:S2 ≥ 3:1 è dichiarato (`references/token-budget.md`), quindi la chiusura di una sessione laya tracciata è `TOKEN_BUDGET_S1_S2_RATIO_MIN=3 python3 agents/a-agentzero/scripts/token_budget.py report --gate` — exit 1 se output oltre il target, violazioni > 0 o rapporto sotto target; il verdetto è teletramesso nell'evento `report`. Uscita non zero = contabilità non chiusa, non disservizio Laya: leggere i fallimenti elencati prima di dichiarare verde (policy «Verità del gate»).
 
 - **Provenienza A/B (T-9A4F7)**: le richieste espanse da `_expand_vague_prompt` portano `meta.expanded` nel payload; il server normalizza con strip-meta (norm-hash identico con/senza espansione) e persiste in `request_json`. `make telemetry-report` stampa la riga «expand-vague A/B» con i delta di verdetto per braccio; primo dato utile dal deploy 2026-11-15 in poi.
 

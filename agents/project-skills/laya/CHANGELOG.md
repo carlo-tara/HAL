@@ -1,5 +1,11 @@
 # Changelog — laya (System 1 Service)
 
+## [2.3.0] - 2026-12-09
+
+### Added
+
+- Gate di chiusura sessione sul token budget: la skill dichiara il rapporto S1:S2 ≥ 3:1 e richiama `token_budget.py report --gate` (a-agentzero 1.18.0) con `TOKEN_BUDGET_S1_S2_RATIO_MIN=3` — il budget dichiarato ora ha un test che dice «finito»: exit 1 su output oltre target, violazioni, o ratio sotto il dichiarato; verdetto teletramesso nell'evento `report`. Chiuso l'item 1 di `agents/ToDo.md` (finding `/impersonate kentbeck` 2026-11-08: «la report registra senza bocciare, nessun test dice finito»).
+
 ## [2.2.1] - 2026-12-01
 
 ### Changed
