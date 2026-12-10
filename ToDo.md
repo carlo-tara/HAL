@@ -48,6 +48,14 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
   - Perché utile: il flush del 2026-12-10 ha prodotto una riga `T-F4A10` doppia in `[Unreleased]/### Changed` (grep count 2 → rimossa a mano, count 1). La fix T-F4A10 (1.17.4) fonde i blocchi `###` duplicati ma non confronta le righe: se la voce esiste già identica nel body, il merge la duplica. Recidiva probabile a ogni re-flush di voci riapparse nel buffer.
   - Acceptance: fixture RED-first in `tests/test_agent_todo.py` (voce identica già presente nel target → flush la salta, contatore `skipped_duplicate`); comportamento sulle voci diverse invariato; suite `test_agent_todo` verde.
 
+- [ ] `HT-034` — Triage residui fase-0: 2 autostash (`git stash list`) e `.wt/snap/` (tp-merged-prova.txt, wip-1403.patch) `#harness` · P2
+  - Perché utile: la ricognizione worktree del 2026-12-10 ha trovato 2 autostash da pull/land di sessioni parallele con contenuto ≠ HEAD (lavoro non promosso né documentato) e 2 file scratch in `/var/www/.wt/snap/`. Finché restano, il repo non è a «zero rumore» e un residuo utile può andare perduto al primo purge.
+  - Acceptance: per ogni stash `git stash show -p` → utile? promuovi `git stash branch cleanup/stash-N` e chiudi con /cycle; ridondante? drop con esito nella riga di chiusura. `.wt/snap`: archivia in `.scratch/` (gitignored) o rm. Gate: `git stash list` vuoto E `/var/www/.wt/snap/` assente o vuota.
+
+- [ ] `HT-035` — `make status-all`: sporchi+ahead per repo HAL, osservabile dal gateway `#infra` · P2
+  - Perché utile: la fase-0 ha richiesto un giro manuale su ~18 repo per localizzare il rumore; il disordine deve diventare un numero a inizio sessione, e un `AGENTS.md` sporco nei consumer (fence pendente) un allarme automatico.
+  - Acceptance: target nel Makefile radice che itera `agents/consumers.list` + i repo servizio: per ognuno n. sporchi, n. ahead su upstream, flag AGENTS.md; exit ≠0 se un consumer ha AGENTS.md sporco senza altri file (fence non committato). Nessuna scrittura sui repo. Read-only, usa `git -C`.
+
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
