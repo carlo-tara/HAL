@@ -1,5 +1,26 @@
 # Changelog — a-product
 
+## [2.3.2] - 2026-12-11
+
+### Changed
+
+- Sync L0 a-agentzero `extends-version` 1.19.0 → 1.20.0: nessuna voce pending che tocchi questo bundle; re-pin [sync:safe].
+
+## [2.3.1] - 2026-12-10
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.18.0→1.19.0 (delta del padre a-agentzero 1.19.0: nuova skill `skill-creator` + `scripts/skill_qa.py` + §Discernimento + §co-autoria in `/document` 1.1.0 + pin `references/anthropic-skills-source.md` (corpus anthropic-skills) — body del figlio invariato — regola 4 di `agent-versioning.md`). Bump patch.
+
+## [2.3.0] - 2026-12-10
+
+### Added
+
+- Nuove competenze `deck-authoring` (1.0.0) e `docx-authoring` (1.0.0): deliverable pptx/Marp e Word con narrazione one-message-per-slide, speaker notes, QA triple e verifica di riapertura. Distillate da `anthropics/skills` `pptx`/`docx` (Apache 2.0, pin `a-agentzero/references/anthropic-skills-source.md`); non adottati pptxgenjs/html2pptx/docx-js, unpack/XML/repack e redlining nativo.
+
+### Changed
+
+- `gherkin` 1.1.17→1.1.18: nuova reference `references/e2e-playwright-harness.md` per l'esecuzione E2E su app locali (decision tree, reconnaissance-then-action, prove su file) distillata da `anthropics/skills/webapp-testing`; usa il ponte playwright del canone, non gli script upstream.
 ## [2.2.13] - 2026-12-10
 
 ### Changed

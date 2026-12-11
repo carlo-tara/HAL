@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.12.0] - 2026-12-11
+
+### Added
+
+- Policy L1 «Verifica dell'output dei gate» + reference `references/output-verification.md`: exit 0 non è prova — verifica programmatica degli artefatti (magic bytes, ZIP/OOXML, pixel/RMS, durate), TEST.md two-phase, E2E contro comando installato (force-installed), reconciliazione a layer: gate fail-loud vs degrado leggibile runtime, skip dichiarati e contati. Distillato da HKUDS/CLI-Anything `HARNESS.md` (Apache-2.0).
+- Policy L1 «Bozze SKILL.md da CLI»: `scripts/skill-draft.py` di a-agentzero (1.20.0) come canone del draft deterministico della skill di ogni nuovo tool/CLI, poi raffinamento umano + QA.
+
+### Changed
+
+- Description: indizio d'uso esplicito «Usare per:» (WARN skill_qa a zero: trigger per le skill invocabili dal catalogo).
+
+- Re-pin `extends-version` → 1.20.0 (delta del padre: script `skill-draft.py`; anche il body di questo L1 cambia → bump minor). [sync:safe]
+
+## [1.11.12] - 2026-12-10
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.18.0→1.19.0 (delta del padre a-agentzero 1.19.0: nuova skill `skill-creator` + `scripts/skill_qa.py` + §Discernimento + §co-autoria in `/document` 1.1.0 + pin `references/anthropic-skills-source.md` (corpus anthropic-skills) — body del figlio invariato — regola 4 di `agent-versioning.md`). Bump patch.
+
+## [1.11.11] - 2026-12-10
+
+### Added
+
+- Nuova policy L1 «Design dei tool MCP» + reference `references/mcp-tool-design.md`: filtro su nomi/descrizioni, granularità, ritorno compatto con artefatti su file, read-only default, errori azionabili, ≥3 eval di domanda (read-only, verificabili, stabili), telemetria purpose come contabilità. Distillato da `anthropics/skills/mcp-builder` (Apache 2.0, pin `a-agentzero/references/anthropic-skills-source.md`). Bump patch.
 ## [1.11.10] - 2026-12-10
 
 ### Added

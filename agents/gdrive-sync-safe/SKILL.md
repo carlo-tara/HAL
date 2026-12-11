@@ -1,7 +1,11 @@
 ---
 name: gdrive-sync-safe
-version: 1.0.1
-description: Guide to safely manage local Google Drive mirrors and prevent IDE freezes or recursive index locking.
+version: 1.0.2
+description: >-
+  Reason why: an ungoverned local Drive mirror freezes the IDE and locks indexes
+  recursively. Guide to safely manage local Google Drive mirrors and prevent IDE
+  freezes or recursive index locking. Use for: local Drive mirrors, IDE indexing,
+  recursive lock recovery.
 ---
 
 # Google Drive Safe Local Sync & IDE Management

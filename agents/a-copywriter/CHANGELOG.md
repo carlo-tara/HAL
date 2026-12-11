@@ -1,5 +1,17 @@
 # Changelog — a-copywriter
 
+## [1.7.15] - 2026-12-11
+
+### Changed
+
+- Sync L0 a-agentzero `extends-version` 1.19.0 → 1.20.0: nessuna voce pending che tocchi questo bundle; re-pin [sync:safe].
+
+## [1.7.14] - 2026-12-10
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.18.0→1.19.0 (delta del padre a-agentzero 1.19.0: nuova skill `skill-creator` + `scripts/skill_qa.py` + §Discernimento + §co-autoria in `/document` 1.1.0 + pin `references/anthropic-skills-source.md` (corpus anthropic-skills) — body del figlio invariato — regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.7.13] - 2026-12-10
 
 ### Changed

@@ -8,7 +8,7 @@
       "parent": null,
       "path": "agents/a-agentzero/SKILL.md",
       "present": true,
-      "version": "1.18.0"
+      "version": "1.20.0"
     },
     {
       "description": "Agente L1 per piloti B2B e contact/account research: orchestra il profilo B2B e include la skill enrichment per ricerca ICP, CRM cascade e lead valid…",
@@ -18,7 +18,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-b2b/SKILL.md",
       "present": true,
-      "version": "2.3.14"
+      "version": "2.3.17"
     },
     {
       "description": "Scrive e revisiona copy web generico (prodotti, categorie, blog, landing, meta, FAQ)",
@@ -28,7 +28,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-copywriter/SKILL.md",
       "present": true,
-      "version": "1.7.13"
+      "version": "1.7.15"
     },
     {
       "description": "Agente L1 Design & Visual Experience: unifica layout e accessibilità (uiux), grafici e data visualization (charts) e asset illustrativi (illustrator)",
@@ -38,7 +38,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-design/SKILL.md",
       "present": true,
-      "version": "1.2.14"
+      "version": "1.2.16"
     },
     {
       "description": "Meta-Harness: TDD XP, Steward, DDD, Makefile gates, session progress, when-stuck, Plan→Act, L3",
@@ -48,7 +48,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-harness/SKILL.md",
       "present": true,
-      "version": "1.11.10"
+      "version": "1.12.0"
     },
     {
       "description": "Agente L1 Knowledge / Context Engineering: trasforma libri e documentazione tecnica (PDF, EPUB, DOCX, HTML, Markdown) in skill interrogabili on-demand",
@@ -58,7 +58,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-knowledge/SKILL.md",
       "present": true,
-      "version": "1.2.5"
+      "version": "1.3.2"
     },
     {
       "description": "Agente L1 Product Management: discovery, PO (PRD, Lean Canvas, priorità, validazione), JTBD, Personas e BDD Spec",
@@ -68,17 +68,17 @@
       "parent": "a-agentzero",
       "path": "agents/a-product/SKILL.md",
       "present": true,
-      "version": "2.2.13"
+      "version": "2.3.2"
     },
     {
-      "description": "Agente SEO/GEO multi-progetto: orchestra import dati, analisi metriche, on-page, GEO/AEO, audit, schema, pSEO, IA, hreflang, topic-cluster e Google A…",
+      "description": "Agente SEO/GEO multi-progetto: orchestra import dati, analisi metriche, on-page, GEO/AEO, audit, schema, pSEO, IA, hreflang, topic-cluster, tabellati…",
       "host": null,
       "kind": "agent",
       "name": "a-seozoom",
       "parent": "a-agentzero",
       "path": "agents/a-seozoom/SKILL.md",
       "present": true,
-      "version": "1.10.15"
+      "version": "1.11.2"
     },
     {
       "description": "Analizza installazioni WordPress specifiche e sviluppa, mantiene e revisiona plugin (stabili e migrate)",
@@ -88,7 +88,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-wordpress/SKILL.md",
       "present": true,
-      "version": "1.4.13"
+      "version": "1.4.15"
     },
     {
       "description": "Data Visualization integrata in a-design: scelta del tipo, encoding visuale, implementazione (SVG/D3/canvas/HTML) e QA",
@@ -118,7 +118,7 @@
       "parent": null,
       "path": "agents/a-product/gherkin/SKILL.md",
       "present": true,
-      "version": "1.1.17"
+      "version": "1.1.18"
     },
     {
       "description": "Genera illustrazioni coerenti orchestrando stile-visivo, prompt-composizione, preview-render e qa-artefatti",
@@ -148,7 +148,17 @@
       "parent": null,
       "path": "agents/a-agentzero/learn/SKILL.md",
       "present": true,
-      "version": "1.10.0"
+      "version": "1.11.0"
+    },
+    {
+      "description": "pdf-ops: merge, split, estrazione pagine, filigrana, metadati, protezione AES-256, lettura/compilazione moduli — via `scripts/pdf_ops",
+      "host": "a-knowledge",
+      "kind": "bundled",
+      "name": "pdf-ops",
+      "parent": null,
+      "path": "agents/a-knowledge/pdf-ops/SKILL.md",
+      "present": true,
+      "version": "1.0.0"
     },
     {
       "description": "User Researcher integrato in a-product: definisce personas da PRD/mockup con intervista PO, verifica journey coherence vs mockup/PRD, aggiunge person…",
@@ -159,6 +169,16 @@
       "path": "agents/a-product/personas/SKILL.md",
       "present": true,
       "version": "1.0.21"
+    },
+    {
+      "description": "Skill-creator HAL: protocollo authoring (intent→draft→fresh-eyes), QA deterministica (`scripts/skill_qa",
+      "host": "a-agentzero",
+      "kind": "bundled",
+      "name": "skill-creator",
+      "parent": null,
+      "path": "agents/a-agentzero/skill-creator/SKILL.md",
+      "present": true,
+      "version": "1.0.0"
     },
     {
       "description": "Sincronizza agenti HAL L0/L1 (deploy) e comandi L0 ereditabili;",
@@ -178,7 +198,7 @@
       "parent": null,
       "path": "agents/a-design/uiux/SKILL.md",
       "present": true,
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "description": "Guide to safely manage local Google Drive mirrors and prevent IDE freezes or recursive index locking",
@@ -188,7 +208,7 @@
       "parent": null,
       "path": "agents/gdrive-sync-safe/SKILL.md",
       "present": true,
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "description": "Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, no…",
@@ -208,7 +228,17 @@
       "parent": null,
       "path": "agents/project-skills/harness-hal/SKILL.md",
       "present": true,
-      "version": "1.1.6"
+      "version": "1.1.9"
+    },
+    {
+      "description": "json e docs/mcp-http",
+      "host": null,
+      "kind": "project",
+      "name": "hal-docs",
+      "parent": null,
+      "path": "agents/project-skills/hal-docs/SKILL.md",
+      "present": true,
+      "version": "1.0.1"
     },
     {
       "description": "",
@@ -228,7 +258,7 @@
       "parent": null,
       "path": "agents/a-agentzero/commands/document.md",
       "present": true,
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "description": "",
@@ -332,12 +362,12 @@
     }
   ],
   "metadata": {
-    "agentzero_version": "1.18.0",
+    "agentzero_version": "1.20.0",
     "counts": {
       "agent": 9,
-      "bundled": 9,
+      "bundled": 11,
       "command": 12,
-      "project": 3
+      "project": 4
     },
     "drift": [],
     "note": "present=false = drift del canone: voce listata ma sorgente assente; correggere la lista o aggiungere il bundle, poi rigenerare",

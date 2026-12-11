@@ -1,16 +1,16 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-10T23:57:46Z",
+  "ts": "2026-12-11T01:09:04Z",
   "flags": {
     "y": true
   },
-  "acceptance": "17 righe tabella rv 2026-12-11 = 17 voci `- [ ]` di ToDo.md (insieme ID verificato in sessione con diff vuoto; etichetta «res» = residuo di item parzialmente chiuso). next=C0 finché `make pre-commit` + test sul working tree non sono verdi in un commit; node_id vuoto: nessun nodo chiuso dal grafo in questa sessione.",
+  "acceptance": "make -C agents pre-commit rc=0 (include skill-qa, check-versions, check-registry); version-chains senza STALE; toth-index senza drift; fence AGENTS.md a 1.20.0; commit C0 con allowlist dei soli file di questa sessione (53 sporchi totali, alcuni di sessione parallela).",
   "files": "product/state/work-graph.md",
   "node_id": "",
   "next": "C0",
-  "summary": "rv 2026-12-11: 17 voci aperte in ToDo.md allineate alla tabella N36–N52. C0 (verifica working tree adozione Anthropic + stato MCP/secrets/docs) precede i nodi gateway-agent della catena Adozione. 6 nodi human; HT-029 chiusa (push --no-verify verificato); HT-053 appresa dalla sessione (promozione tool-pitfalls).",
-  "brief": "Fonte ToDo.md (mappa residui, 17 aperte). Nodo iniziale C0 = gate di consegna sul working tree. Catene agent: N37 HT-032 (Laya gate), N38 HT-052 (guardia --no-verify), N39 HT-053 (learn promotion), N40 HT-033 (hal_system1), N43 HT-043, N44 HT-037 → N45 HT-040res → N46 HT-041res, N48 HT-038, N49 HT-039. Human: N36 HT-027, N41 HT-023, N42 HT-049, N47 HT-036res, N50 HT-042, N51 HT-005, N52 HT-011.",
+  "summary": "rv 2026-12-11 aggiornato: 19 voci aperte in ToDo.md (tabella N36–N54 = 19 righe verificate, pipe a 9 costanti), C0 = commit+push working tree adozione Anthropic con gate post-fix verdi (skill_qa 0 FAIL/0 WARN su 72 file, version-chains pulite, toth 36 voci drift 0, make -C agents pre-commit e test-unit rc=0, flush: nulla pendente). HT-053/054/055 aggiunte dal lavoro parallelo. N48/N49 done-con-C0; catena agent 12 nodi, human 7 fuori catena.",
+  "brief": "Fonte ToDo.md 19 aperte. C0 = commit via /commit (allowlist slice + trailer [sync:safe]). Poi agent chain: N37 laya env → N38 worktree → N54 flush merge → N40 glossa commit → N43 claude-api → N44 co-authoring → N45 OOXML → N46 temi; ramo N39 promo → N53 audio; umani N36/N41/N42/N47/N50/N51→N52.",
   "token_budget": 200,
   "date": "2026-12-11"
 }

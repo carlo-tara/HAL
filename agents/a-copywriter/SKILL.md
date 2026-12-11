@@ -1,8 +1,8 @@
 ---
 name: a-copywriter
 extends: a-agentzero
-version: 1.7.13
-extends-version: 1.18.0
+version: 1.7.15
+extends-version: 1.20.0
 competencies:
   - tono-di-voce
   - humanizer

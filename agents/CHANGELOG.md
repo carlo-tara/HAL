@@ -6,6 +6,12 @@ I CHANGELOG degli agenti (`a-*/CHANGELOG.md`) restano ownership di `/version`.
 
 ## [Unreleased]
 
+### Added
+
+- `learn` 1.10.0→1.11.0 (P1.3, modello Observations di Hindsight, MIT): §Osservazioni nel canone — consolidamento deterministico 0-LLM del registro `/learn !` in credenze con prove/fonti/history (refine-not-overwrite) via `scripts/learn_consolidate.py`; artefatti `observations.jsonl` + `OBSERVATIONS.md`; workflow `!` +passo, `/learn ?` consulta le osservazioni. 8 test nel canone.
+
+- Adozione corpus `anthropics/skills` (Apache 2.0, clone `vendor/anthropic-skills/`, pin `a-agentzero/references/anthropic-skills-source.md`): distillazioni cross-L1 — `sheets` (a-seozoom 1.11.0), `pdf-ops` + `scripts/pdf_ops.py` (a-knowledge 1.3.0), `skill-creator` + `scripts/skill_qa.py` (a-agentzero 1.19.0), policy tool-MCP (a-harness 1.11.11), `deck-authoring`/`docx-authoring` (a-product 2.3.0), reference E2E playwright (gherkin 1.1.18), estetica intenzionale (uiux 1.2.2), interop tabellati (a-b2b 2.3.15), discernment nudge e co-autoria `/document` (L0). Skip motivati nel pin (claude-api, brand-guidelines, academy-guide, web-artifacts-builder, slack-gif-creator).
+
 ### Changed
 
 - Appreso da sessione: Estrazione di istruzioni prolisse nel sub-folder `references/` e caricamento _on-demand_ per ottimizzazione token. [sync:safe]
@@ -38,3 +44,14 @@ I CHANGELOG degli agenti (`a-*/CHANGELOG.md`) restano ownership di `/version`.
 - Fold Profilo B2B + facade a-b2b + `/learn` ToDo/docs (`e24c41b`)
 - Escaping the Build Trap → a-product 1.2.0 (`7a74469`)
 - `/sync !` deploy post Build Trap/Kata
+### Changed
+
+- Calibrazione gate `skill_qa.py` (WARN 53→0): `USAGE_RE` allargato alle varianti reali
+  («Usa proattivamente per», «Usa quando», «Use for»), esclusione motivata per
+  competency (instradate dal padre), root `a-agentzero` (ereditato) e comandi slash
+  `learn`/`sync` (trigger = nome comando); guard `is_dir` per path-argomento.
+- Description allineate al canone: `a-harness` +indizio d'uso (in 1.12.0),
+  `harness-hal` 1.1.8→1.1.9 (Reason why + uso), `gdrive-sync-safe` 1.0.1→1.0.2
+  (Reason why + uso), `hal-docs` 1.0.0→1.0.1 via generatore (+uso, rigenerato senza
+  drift). toth-index 36 voci e fence AGENTS.md rigenerati.
+

@@ -2,6 +2,24 @@
 
 Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync:review]`, `[sync:breaking]`.
 
+## [1.1.9] - 2026-12-11
+
+### Changed
+
+- Description: aggiunto «Reason why:» e indizio d'uso «Usare per:» secondo il canone (gate `skill_qa`: WARN a zero). Nessun comportamento modificato.
+
+## [1.1.8] - 2026-12-11
+
+### Changed
+
+- Sync L1 a-harness `extends-version` 1.11.12 → 1.12.0: re-pin [sync:safe] (riferimento `mcp-tool-design.md` nel padre).
+
+## [1.1.7] - 2026-12-10
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.11.10→1.11.12 (delta del padre a-harness: policy «Design dei tool MCP» + reference `mcp-tool-design.md`; re-pin padre anche a a-agentzero 1.19.0 — body invariato, regola 4 `agent-versioning.md`). Bump patch.
+
 ## [1.1.6] - 2026-12-10
 
 ### Changed

@@ -1,5 +1,19 @@
 # Changelog — a-agentzero
 
+## [1.20.0] - 2026-12-11
+
+### Added
+
+- Nuovo script `scripts/skill-draft.py` (stdlib-only, zero LLM): bozza SKILL.md deterministica da CLI installate — esegue `<cli> --help` (o legge `--help-file` offline), estrae programma/description/comandi/flag (Click `Commands:`/`Options:`, argparse subparsers `{a,b,c}`) ed emette frontmatter Agent-Skills + tabelle + checklist TODO di promozione; idempotente (nessun timestamp), exit 0 OK · 2 uso · 3 target fallito. Fase 6.5 distillata da HKUDS/CLI-Anything `skill_generator.py` (Apache-2.0): input = output `--help`, non metadati Click sorgente ⇒ vale per qualsiasi CLI. Hook §Note in `SKILL.md`.
+
+## [1.19.0] - 2026-12-10
+
+### Added
+
+- Nuova skill `skill-creator` (1.0.0, `agents/a-agentzero/skill-creator/`): protocollo di authoring (intent→bozza→QA→eval→integrazione), description come contratto del trigger, QA deterministica via nuovo `scripts/skill_qa.py` (FAIL/WARN con exit code; default: canone intero) e `references/eval-protocol.md` (casi test con/senza skill, asserzioni, media±deviazione, ottimizzazione description; workspace `*-workspace/` gitignored). Distillato da `anthropics/skills/skill-creator` (Apache 2.0); non adottati eval-viewer/nohup e packaging ZIP.
+- Nuova policy §Discernimento in `SKILL.md`: nudge di 2-3 domande di verifica dopo risposte sostanziali attivabili, una sola volta per conversazione, con le esclusioni upstream (didattica, formato, codice eseguito, verifica già chiesta). Distillato da `anthropics/skills/discernment-nudge`.
+- `commands/document.md` 1.0.0→1.1.0: §Workflow di co-autoria per documenti nuovi (contesto a passi, raffinamento, reader testing con sub-agent senza contesto) distillato da `anthropics/skills/doc-coauthoring`.
+- Corpus esterno `anthropics/skills`: pin + mapping in `references/anthropic-skills-source.md`, update script `scripts/update-anthropic-skills-repo.sh`, sezione in `vendor/README.md`, `vendor/anthropic-skills/` e `*-workspace/` in `.gitignore`. Adozioni cross-L1 dichiarate nei rispettivi bundle (a-seozoom sheets 1.11.0; a-knowledge pdf-ops 1.3.0; a-harness mcp-tool-design 1.11.11; a-product deck/docx-authoring 2.3.0; a-design uiux 1.2.2; a-b2b interop 2.3.15). I figli restano pinnati a 1.18.0: re-pin all prossimo [sync:safe] (regola 4 `agent-versioning.md`).
 ## [1.18.0] - 2026-12-09
 
 ### Added

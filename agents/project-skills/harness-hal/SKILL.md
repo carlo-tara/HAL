@@ -1,12 +1,13 @@
 ---
 name: harness-hal
 extends: a-harness
-version: 1.1.6
-extends-version: 1.11.10
+version: 1.1.9
+extends-version: 1.12.0
 description: >-
+  Reason why: senza specchio CI e bootstrap, ogni sessione sul gateway re-inventa i gate.
   Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path
   artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity),
-  freeze config modelli, mirror bundle agents/.
+  freeze config modelli, mirror bundle agents/. Usare per: manutenzione del Makefile specchio CI, freeze dei profili modello, rigenerazione del mirror agents/.
 ---
 
 # Harness — estensione progetto (L2) — HAL Gateway

@@ -34,7 +34,11 @@ vendor/seo-geo-aeo-skill/
 vendor/agent-skills-google-ads/
 vendor/imagencn/
 vendor/qwen-image/
+vendor/anthropic-skills/
 .tools/
+
+# Workspace eval skill (skill-creator/references/eval-protocol.md)
+*-workspace/
 
 .vscode/
 
@@ -42,3 +46,7 @@ vendor/qwen-image/
 product/state/handoff-*.json
 
 docs/*.pdf
+
+# clones vendor non versionati (stessa regola di anthropic-skills)
+vendor/context-mode/
+vendor/awesome-llm-apps/

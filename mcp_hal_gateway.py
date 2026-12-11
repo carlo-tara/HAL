@@ -127,7 +127,7 @@ def _short(desc: str) -> str:
 
 
 # ------------------------------------------------------------------ tool
-def tool_skills_list(_params: dict) -> dict:
+def tool_skills_list(_params: dict, _meta: dict[str, Any] | None = None) -> dict:
     dirs = _skill_dirs()
     if not dirs:
         raise ValueError(f"skills_list: nessun canone sotto {HAL_ROOT}/agents")
@@ -152,7 +152,7 @@ def tool_skills_list(_params: dict) -> dict:
     }
 
 
-def tool_skill_read(params: dict) -> dict:
+def tool_skill_read(params: dict, _meta: dict[str, Any] | None = None) -> dict:
     name = params.get("name")
     if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name):
         raise ValueError(f"skill_read: nome skill non valido: {name!r}")
@@ -191,7 +191,7 @@ def tool_skill_read(params: dict) -> dict:
     return out
 
 
-def tool_hal_status(_params: dict) -> dict:
+def tool_hal_status(_params: dict, _meta: dict[str, Any] | None = None) -> dict:
     commands_dir = HAL_ROOT / "agents" / "a-agentzero" / "commands"
     commands = (
         sorted(p.stem for p in commands_dir.glob("*.md"))
@@ -240,12 +240,12 @@ def _proxy_enabled() -> bool:
     return os.environ.get("MCP_HOST", "127.0.0.1") in ("127.0.0.1", "localhost")
 
 
-def tool_mcp_catalog(params: dict) -> dict:
+def tool_mcp_catalog(params: dict, _meta: dict[str, Any] | None = None) -> dict:
     # Un solo punto: shape e probe paralleli sono in mcp_registry.catalog.
     return mcp_registry.catalog(check_health=bool(params.get("check_health")))
 
 
-def tool_mcp_call(params: dict) -> dict:
+def tool_mcp_call(params: dict, meta: dict[str, Any] | None = None) -> dict:
     if not _proxy_enabled():
         raise ValueError(
             "mcp_call disabilitato: proxy attivo solo su bind loopback o con "
@@ -265,7 +265,14 @@ def tool_mcp_call(params: dict) -> dict:
     raw_args = params.get("arguments")
     arguments: dict[str, Any] = raw_args if isinstance(raw_args, dict) else {}
     caller = str(params.get("caller") or "mcp_hal_gateway")
-    res = mcp_registry.call(server, tool, arguments, purpose=purpose, caller=caller)
+    res = mcp_registry.call(
+        server,
+        tool,
+        arguments,
+        purpose=purpose,
+        caller=caller,
+        trace=(meta or {}).get("trace"),
+    )
     if res["status"] != "ok":
         raise ValueError(
             f"mcp_call {server}:{tool} → {res['status']}: {res.get('error')}"
@@ -273,7 +280,7 @@ def tool_mcp_call(params: dict) -> dict:
     return res
 
 
-def tool_mcp_report(params: dict) -> dict:
+def tool_mcp_report(params: dict, _meta: dict[str, Any] | None = None) -> dict:
     last = params.get("last")
     since = params.get("since_days")
     return mcp_registry.report(
@@ -426,7 +433,7 @@ def handle_message(
         arguments: dict[str, Any] = raw_args if isinstance(raw_args, dict) else {}
         started = time.monotonic()
         try:
-            payload = handler(arguments)
+            payload = handler(arguments, meta)
             is_error = False
             text = json.dumps(payload, ensure_ascii=False)
         except Exception as error:  # noqa: BLE001 — confine MCP
@@ -449,17 +456,22 @@ def _log_inbound(
     """Telemetria dei tools/call entranti nel gateway (quando/quale/con quale scopo)."""
     meta = meta or {}
     purpose = str(meta.get("purpose") or arguments.get("purpose") or "")
-    mcp_registry.record(
-        {
-            "server": SERVER_NAME,
-            "direction": "in",
-            "tool": tool,
-            "status": "error" if is_error else "ok",
-            "purpose": purpose or "n/d",
-            "caller": str(meta.get("caller") or "unknown"),
-            "latency_ms": round((time.monotonic() - started) * 1000, 1),
-        }
-    )
+    row = {
+        "server": SERVER_NAME,
+        "direction": "in",
+        "tool": tool,
+        "status": "error" if is_error else "ok",
+        "purpose": purpose or "n/d",
+        "caller": str(meta.get("caller") or "unknown"),
+        "latency_ms": round((time.monotonic() - started) * 1000, 1),
+    }
+    trace = meta.get("trace")
+    if isinstance(trace, dict):
+        # Solo gli id arrivati dagli header: assenza = rintraccio non disponibile.
+        for key in mcp_registry.TRACE_KEYS:
+            if trace.get(key):
+                row[key] = str(trace[key])[:64]
+    mcp_registry.record(row)
 
 
 # ------------------------------------------------------------------ HTTP
@@ -534,13 +546,26 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError as error:
             self._reply(200, _json_bytes(_error(None, -32700, f"parse error: {error}")))
             return
+        meta = {
+            "caller": self.headers.get("X-HAL-Caller", "")
+            or os.environ.get("HAL_CALLER", "unknown"),
+            "purpose": self.headers.get("X-HAL-Purpose", ""),
+        }
+        # Tracing causale: solo gli header effettivamente presenti, mai id inventati.
+        trace = {
+            key: value
+            for key, value in (
+                ("trace_id", self.headers.get("X-HAL-Trace-Id")),
+                ("span_id", self.headers.get("X-HAL-Span-Id")),
+                ("parent_span_id", self.headers.get("X-HAL-Parent-Span-Id")),
+            )
+            if value
+        }
+        if trace:
+            meta["trace"] = trace
         reply = handle_message(
             msg if isinstance(msg, dict) else {},
-            meta={
-                "caller": self.headers.get("X-HAL-Caller", "")
-                or os.environ.get("HAL_CALLER", "unknown"),
-                "purpose": self.headers.get("X-HAL-Purpose", ""),
-            },
+            meta=meta,
         )
         if reply is None:
             self._reply(202, b"")

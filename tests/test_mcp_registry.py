@@ -6,6 +6,8 @@ Acceptance:
   header auth/caller/purpose in uscita, esiti ok/error/down/blocked
 - telemetria: ogni chiamata produce una riga JSONL con i campi canonici e
   report() aggrega per server, tool, scopo e latenza
+- tracing causale: id X-HAL-Trace-* in uscita, pass-through nella riga JSONL
+  e aggregazione by_trace/no_trace nel report
 """
 
 from __future__ import annotations
@@ -327,6 +329,111 @@ class McpRegistryTestCase(unittest.TestCase):
         rep = mcp_registry.report(last=2)
         self.assertEqual(rep["events"], 2)
         self.assertEqual(list(rep["by_purpose"]), ["p3", "p4"])
+
+    def test_record_trace_pass_through(self) -> None:
+        mcp_registry.record(
+            {
+                "server": "hal_system1",
+                "tool": "laya_health",
+                "status": "ok",
+                "purpose": "tracing",
+                "caller": "zed",
+                "trace_id": "a" * 16,
+                "span_id": "b" * 8,
+                "parent_span_id": "c" * 8,
+            }
+        )
+        row = mcp_registry.read_events()[-1]
+        self.assertEqual(row["trace_id"], "a" * 16)
+        self.assertEqual(row["span_id"], "b" * 8)
+        self.assertEqual(row["parent_span_id"], "c" * 8)
+        # senza trace: i campi sono assenti, mai inventati
+        mcp_registry.record(
+            {
+                "server": "hal_system1",
+                "tool": "laya_health",
+                "status": "ok",
+                "purpose": "n/d",
+                "caller": "zed",
+            }
+        )
+        row = mcp_registry.read_events()[-1]
+        for key in mcp_registry.TRACE_KEYS:
+            self.assertNotIn(key, row)
+
+    def test_normalize_trace(self) -> None:
+        fresh = mcp_registry._normalize_trace(None)
+        self.assertEqual(len(fresh["trace_id"]), 16)
+        self.assertEqual(len(fresh["span_id"]), 8)
+        self.assertNotIn("parent_span_id", fresh)
+        # dict con id già risolti: invariato (idempotente), due volte di fila
+        given = {"trace_id": "t" * 16, "span_id": "s" * 8}
+        self.assertEqual(mcp_registry._normalize_trace(given), given)
+        self.assertEqual(mcp_registry._normalize_trace(given), given)
+        # stringa esadecimale: interpretata come trace_id
+        from_str = mcp_registry._normalize_trace("deadbeefcafe0000")
+        self.assertEqual(from_str["trace_id"], "deadbeefcafe0000")
+        self.assertEqual(len(from_str["span_id"]), 8)
+        # parent_span_id passa through, span_id mancante viene generato
+        with_parent = mcp_registry._normalize_trace(
+            {"trace_id": "e" * 16, "parent_span_id": "p" * 8}
+        )
+        self.assertEqual(with_parent["trace_id"], "e" * 16)
+        self.assertEqual(with_parent["parent_span_id"], "p" * 8)
+        self.assertEqual(len(with_parent["span_id"]), 8)
+
+    def test_report_by_trace(self) -> None:
+        trace = "fee1" * 4
+        for tid in (trace, trace, None):
+            mcp_registry.record(
+                {
+                    "server": "hal_system1",
+                    "tool": "laya_health",
+                    "status": "ok",
+                    "purpose": "tracing",
+                    "caller": "zed",
+                    "trace_id": tid,
+                }
+            )
+        rep = mcp_registry.report()
+        self.assertEqual(rep["by_trace"][trace], 2)
+        self.assertEqual(rep["no_trace"], 1)
+        self.assertEqual(list(rep["by_trace"]), [trace])
+
+    def test_call_trace_headers_and_row(self) -> None:
+        self._use_stub("ok")
+        res = mcp_registry.call(
+            "hal_system1",
+            "laya_choice",
+            {"prompt": "x"},
+            purpose="tracing uscente",
+            caller="unit-test",
+            trace={"trace_id": "f" * 16, "parent_span_id": "d" * 8},
+        )
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(StubServer.last_headers.get("x-hal-trace-id"), "f" * 16)
+        self.assertEqual(len(StubServer.last_headers.get("x-hal-span-id")), 8)
+        self.assertEqual(StubServer.last_headers.get("x-hal-parent-span-id"), "d" * 8)
+        self.assertEqual(res["trace"]["trace_id"], "f" * 16)
+        ev = mcp_registry.read_events()[-1]
+        self.assertEqual(ev["trace_id"], "f" * 16)
+        self.assertEqual(ev["parent_span_id"], "d" * 8)
+
+    def test_call_senza_trace_genera_id(self) -> None:
+        self._use_stub("ok")
+        res = mcp_registry.call(
+            "hal_system1", "laya_choice", {}, purpose="tracing implicito"
+        )
+        self.assertEqual(len(res["trace"]["trace_id"]), 16)
+        self.assertEqual(len(res["trace"]["span_id"]), 8)
+        # ogni chiamata uscente è rintracciabile: header e riga coerenti
+        self.assertEqual(
+            StubServer.last_headers.get("x-hal-trace-id"), res["trace"]["trace_id"]
+        )
+        self.assertEqual(len(StubServer.last_headers.get("x-hal-span-id")), 8)
+        self.assertNotIn("x-hal-parent-span-id", StubServer.last_headers)
+        ev = mcp_registry.read_events()[-1]
+        self.assertEqual(ev["trace_id"], res["trace"]["trace_id"])
 
     def test_health_probe(self) -> None:
         self._use_stub("ok")

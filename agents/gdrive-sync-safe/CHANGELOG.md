@@ -1,5 +1,11 @@
 # Changelog — gdrive-sync-safe
 
+## [1.0.2] - 2026-12-11
+
+### Changed
+
+- Description: «Reason why:» e indizio d'uso «Use for:» secondo il canone (gate `skill_qa`: WARN a zero). Nessun contenuto operativo modificato.
+
 ## [1.0.1] - 2026-10-24
 
 ### Added

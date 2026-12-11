@@ -269,7 +269,8 @@ MCP del gateway `mcp_catalog` / `mcp_call` / `mcp_report`.
 python3 /var/www/hal_gateway/mcp_registry.py catalog [--health]   # quale MCP quando serve
 python3 /var/www/hal_gateway/mcp_registry.py health               # GET /health di tutti
 python3 /var/www/hal_gateway/mcp_registry.py call hal_system1 laya_routing \
-  '{"text":"...","routes":["a","b"]}' --purpose "triage richiesta"
+  '{"text":"...","routes":["a","b"]}' --purpose "triage richiesta" \
+  [--trace-id <16hex>] [--parent-span <span del chiamante>]
 python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
 ```
 
@@ -283,10 +284,25 @@ python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
   Railway lo ha disattivato da `MCP_HOST=0.0.0.0`).
 - **Telemetria**: append-only in `events/mcp-calls.jsonl` (gitignored), riga per
   evento con `ts`, `server`, `direction` (in/out), `tool`, `status`
-  (ok/error/blocked/down/auth), `purpose`, `caller`, `latency_ms`, byte.
+  (ok/error/blocked/down/auth), `purpose`, `caller`, `latency_ms`, byte; con
+  tracing risolto anche `trace_id`, `span_id` e, se propagata, `parent_span_id`
+  (in uscita il client genera sempre gli id mancanti; in entrata il gateway
+  registra solo gli header arrivati, senza inventare id).
   Uscente: `purpose` obbligatorio (gate nel client); entrante nel gateway: da
-  header `X-HAL-Caller` / `X-HAL-Purpose`. `mcp_report` (o `make mcp-report`)
-  aggrega per server, server:tool, purpose, caller, errori e latenze p50/p95.
+  header `X-HAL-Caller` / `X-HAL-Purpose` / `X-HAL-Trace-*`. `mcp_report` (o `make mcp-report`)
+  aggrega per server, server:tool, purpose, caller, trace (`by_trace`, gli
+  eventi senza id sono contati in `no_trace`), errori e latenze p50/p95.
+- **Tracing causale**: ogni `tools/call` uscente propaga la catena client →
+  gateway → MCP-proxy con tre header d'involucro; gli id sono normalizzati una
+  sola volta per chiamata (`_normalize_trace`: genera ciò che manca, non
+  rigenera gli id già dati; `--trace-id`/`--parent-span` da CLI).
+
+  | Header                 | Direzione          | Contenuto                                    |
+  | ---------------------- | ------------------ | -------------------------------------------- |
+  | `X-HAL-Trace-Id`       | chiamante → server | catena causale (16 hex, generato se assente) |
+  | `X-HAL-Span-Id`        | chiamante → server | passo corrente (8 hex, generato se assente)  |
+  | `X-HAL-Parent-Span-Id` | chiamante → child  | span del chiamante, solo quando propagato    |
+
 - **Gate (HT-029)**: `python3 mcp_registry.py report --gate` (o `make mcp-gate`)
   esce 1 se nella finestra ci sono chiamate senza `purpose` oltre la soglia
   (`--max-unscoped N`), eventi con `status` non `ok`, o deriva

@@ -1,8 +1,8 @@
 ---
 name: a-seozoom
 extends: a-agentzero
-version: 1.10.15
-extends-version: 1.18.0
+version: 1.11.2
+extends-version: 1.20.0
 competencies:
   - seo-import
   - metriche-analisi
@@ -15,11 +15,12 @@ competencies:
   - hreflang-i18n
   - topic-cluster
   - google-ads
+  - sheets
 description: >-
   Reason why: senza un filo unico tra dati, contenuti e Ads, SEO e GEO restano pezzi sparsi e poco utili.
   Agente SEO/GEO multi-progetto: orchestra import dati, analisi metriche, on-page, GEO/AEO,
-  audit, schema, pSEO, IA, hreflang, topic-cluster e Google Ads (Search/PMax/Shopping).
-  Usa proattivamente per SEO, GEO, SeoZoom, keyword, meta, Ads, menzioni AI, structured data.
+  audit, schema, pSEO, IA, hreflang, topic-cluster, tabellati (xlsx/csv) e Google Ads (Search/PMax/Shopping).
+  Usa proattivamente per SEO, GEO, SeoZoom, keyword, meta, Ads, menzioni AI, structured data, xlsx, csv.
 ---
 
 # a-seozoom — SEO/GEO e import massivo (L1)

@@ -46,6 +46,15 @@ Clone di [QwenLM/Qwen-Image](https://github.com/QwenLM/Qwen-Image) (**Apache-2.0
 - **Update:** `/update-qwen-image-repo` o `bash a-illustrator/scripts/update-qwen-image-repo.sh`
 - **Uso:** News/metodologia (testo, edit, ratio 3:2); **non** Diffusers/CFG/Lightning/Layered.
 
+## anthropic-skills
+
+Clone di [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0 per skill — verificare `LICENSE.txt` singolo prima di nuove adozioni).
+
+- **Path:** `vendor/anthropic-skills/` (gitignored)
+- **Pin / mapping:** `a-agentzero/references/anthropic-skills-source.md` (corpus multi-dominio: pin radice, una riga di mapping per adozione)
+- **Update:** `bash agents/scripts/update-anthropic-skills-repo.sh`
+- **Uso:** distillazione (sheets, pdf-ops, skill-creator, mcp-tool-design, deck/docx-authoring, e2e-playwright, distinctive-aesthetics, discernment); **non** copiare i `SKILL.md` upstream nel canone né adottare claude-api/brand-guidelines/academy-guide (motivi nel pin).
+
 ## Prima installazione
 
 ```bash
@@ -54,4 +63,5 @@ bash a-seozoom/scripts/update-claude-seo-repo.sh
 bash a-seozoom/scripts/update-labat-seo-geo-aeo-repo.sh
 bash a-illustrator/scripts/update-imagencn-repo.sh
 bash a-illustrator/scripts/update-qwen-image-repo.sh
+bash agents/scripts/update-anthropic-skills-repo.sh
 ```

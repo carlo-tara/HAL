@@ -51,6 +51,20 @@ def clean_title(text: str) -> str:
     return text.strip()
 
 
+def dedup_key(text: str) -> str:
+    """Chiave canonica per il dedup di flush (HT-030).
+
+    Stessa voce riscritta con backtick, spazi, tag senza backtick o puntature
+    diverse deve collidere: si normalizza tutto ciò che è formato, non contenuto.
+    """
+    t = re.sub(r"^-+\s*", "", text.strip())
+    t = t.replace("`", "")
+    t = re.sub(r"#\w+", "", t)  # tag con o senza backtick
+    t = re.sub(r"·\s*P\d+\b", "", t, flags=re.I)  # priorità
+    t = re.sub(r"\s+", " ", t).strip(" .:;,")  # spazi multipli e punteggiatura finale
+    return t.casefold()
+
+
 def make_entry(
     first_line: str, children: list[str], forced: str | None
 ) -> tuple[str, str]:
@@ -158,15 +172,17 @@ def merge_unreleased(changelog: str, entries: list[tuple[str, str]]) -> str:
             sections[name] = []
         sections[name].extend(ln for ln in content.split("\n") if ln.strip())
 
-    existing = {ln.strip() for ln in body.split("\n") if ln.strip()}
+    # Dedup a chiave normalizzata sull'INTERO changelog: una voce già finita in
+    # una release o riscritta con formattazione diversa non va riaggiunta (HT-030).
+    existing = {dedup_key(ln) for ln in changelog.split("\n") if ln.strip()}
     for section, line in entries:
-        if line.strip() in existing:
+        if dedup_key(line) in existing:
             continue
         if section not in sections:
             order.append(section)
             sections[section] = []
         sections[section].append(line)
-        existing.add(line.strip())
+        existing.add(dedup_key(line))
 
     names = [n for n in SECTION_ORDER if n in sections]
     names += [n for n in order if n not in SECTION_ORDER]

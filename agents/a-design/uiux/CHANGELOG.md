@@ -3,6 +3,12 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Versionamento: SemVer.
 Registro avviato il 2026-11-09; i bump 1.0.x precedenti sono documentati nelle catene dei figli L2 (es. `wtp-ux-ui` CHANGELOG «Skill base a-uiux HAL Gateway collegata»).
 
+## [1.2.2] - 2026-12-10
+
+### Added
+
+- Nuova reference `references/distinctive-aesthetics.md` (estetica intenzionale per pagine nuove o reshapate: grounding nel soggetto, due direzioni poi una, tipografia/palette/ritmo anti-default, processo plan→review-vs-brief→build→critique, restraint). Distillata da `anthropics/skills/frontend-design` (Apache 2.0, pin `a-agentzero/references/anthropic-skills-source.md`); compatibile stack M3/vanilla, non sostituisce WCAG. Puntatore in SKILL.md §Competenze integrate. Bump patch.
+
 ## [1.2.1] - 2026-11-28
 
 ### Added

@@ -27,13 +27,15 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = REPO / "docs" / "mcp-endpoints.json"
 DEFAULT_OUT = REPO / "agents" / "project-skills" / "hal-docs" / "SKILL.md"
 
-_VERSION = "1.0.0"
+_VERSION = "1.0.1"
 _DESC = (
     "Reason why: endpoint, auth, tool e policy di esposizione degli MCP HAL "
     "vivono in docs/mcp-endpoints.json e docs/mcp-http.md, ma l'agente che non "
     "li conosce a memoria spreca turni a cercarli. Registro MCP del canone come "
     "skill interrogabile: servizi, when_to_use, tool, porte, auth env, "
-    "proxy_deny, profilo, telemetria. Skill generata: mai editare a mano."
+    "proxy_deny, profilo, telemetria. Skill generata: mai editare a mano. "
+    "Usare per: scoprire un MCP del canone, chiamarlo con purpose dichiarato, "
+    "leggerne il report di telemetria."
 )
 
 

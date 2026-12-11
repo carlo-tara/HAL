@@ -26,3 +26,6 @@ argparse
 os
 re
 sys
+
+# artefatti di debug di sessione
+.cache/

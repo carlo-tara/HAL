@@ -1,15 +1,16 @@
 ---
 name: a-knowledge
 extends: a-agentzero
-version: 1.2.5
-extends-version: 1.18.0
+version: 1.3.2
+extends-version: 1.20.0
 description: >-
   Reason why: senza una pipeline locale e a disclosure progressiva, ogni libro
   tecnico riletto consuma CPU/GPU e token a ogni domanda.
   Agente L1 Knowledge / Context Engineering: trasforma libri e documentazione tecnica
   (PDF, EPUB, DOCX, HTML, Markdown) in skill interrogabili on-demand. Estrazione locale
   CPU-first (zero GPU, zero token), distillazione una-tantum su modello free, routing
-  System 1 al capitolo minimo. Usa per book-to-skill, knowledge base, RAG locale, PDF/EPUB.
+  System 1 al capitolo minimo. Produzione PDF in output (merge, filigrane, moduli,
+  protezione) con la skill pdf-ops. Usa per book-to-skill, knowledge base, RAG locale, PDF/EPUB.
 ---
 
 # a-knowledge — Knowledge & Context Engineering (L1)
@@ -49,9 +50,10 @@ Separare il lavoro **deterministico locale** (CPU, 0 GPU, 0 token) dal lavoro **
 
 ## Riferimenti
 
-| Risorsa            | Path                                                                 |
-| ------------------ | -------------------------------------------------------------------- |
-| Pipeline & costo   | [`references/pipeline.md`](references/pipeline.md)                   |
-| Matrice estrazione | [`references/extraction-matrix.md`](references/extraction-matrix.md) |
-| Budget contesto    | [`references/context-budget.md`](references/context-budget.md)       |
-| Modalità           | [`references/modes.md`](references/modes.md)                         |
+| Risorsa            | Path                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| Pipeline & costo   | [`references/pipeline.md`](references/pipeline.md)                                  |
+| Matrice estrazione | [`references/extraction-matrix.md`](references/extraction-matrix.md)                |
+| Budget contesto    | [`references/context-budget.md`](references/context-budget.md)                      |
+| Modalità           | [`references/modes.md`](references/modes.md)                                        |
+| PDF output         | [`pdf-ops/SKILL.md`](pdf-ops/SKILL.md) · [`scripts/pdf_ops.py`](scripts/pdf_ops.py) |

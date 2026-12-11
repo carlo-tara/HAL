@@ -1,8 +1,8 @@
 ---
 name: hal-docs
-version: 1.0.0
+version: 1.0.1
 description: >-
-  Reason why: endpoint, auth, tool e policy di esposizione degli MCP HAL vivono in docs/mcp-endpoints.json e docs/mcp-http.md, ma l'agente che non li conosce a memoria spreca turni a cercarli. Registro MCP del canone come skill interrogabile: servizi, when_to_use, tool, porte, auth env, proxy_deny, profilo, telemetria. Skill generata: mai editare a mano.
+  Reason why: endpoint, auth, tool e policy di esposizione degli MCP HAL vivono in docs/mcp-endpoints.json e docs/mcp-http.md, ma l'agente che non li conosce a memoria spreca turni a cercarli. Registro MCP del canone come skill interrogabile: servizi, when_to_use, tool, porte, auth env, proxy_deny, profilo, telemetria. Skill generata: mai editare a mano. Usare per: scoprire un MCP del canone, chiamarlo con purpose dichiarato, leggerne il report di telemetria.
 ---
 
 # hal-docs — registro MCP HAL (skill generata)

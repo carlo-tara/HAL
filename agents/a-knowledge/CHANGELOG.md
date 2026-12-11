@@ -1,5 +1,23 @@
 # Changelog — a-knowledge
 
+## [1.3.2] - 2026-12-11
+
+### Changed
+
+- Sync L0 a-agentzero `extends-version` 1.19.0 → 1.20.0: nessuna voce pending che tocchi questo bundle; re-pin [sync:safe].
+
+## [1.3.1] - 2026-12-10
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.18.0→1.19.0 (delta del padre a-agentzero 1.19.0: nuova skill `skill-creator` + `scripts/skill_qa.py` + §Discernimento + §co-autoria in `/document` 1.1.0 + pin `references/anthropic-skills-source.md` (corpus anthropic-skills) — body del figlio invariato — regola 4 di `agent-versioning.md`). Bump patch.
+
+## [1.3.0] - 2026-12-10
+
+### Added
+
+- Nuova skill `pdf-ops` (1.0.0) + `scripts/pdf_ops.py`: produzione/manipolazione PDF lato output (info/merge/split/extract/stamp/meta/encrypt/forms; pypdf + reportlab già nel gateway; CPU-first zero token). QA obbligatoria: riapertura del file generato. Distillato da `anthropics/skills/pdf` (Apache 2.0, pin `a-agentzero/references/anthropic-skills-source.md`); non adottati OCR (via `doc_extract needs_ocr`), pdfplumber, pdftk. Riga pdf-ops nella tabella Riferimenti. Bump minor.
+
 ## [1.2.5] - 2026-12-10
 
 ### Changed

@@ -194,20 +194,20 @@ graph TD
 
 ---
 
-## rv 2026-12-11 — 17 voci aperte: adozione Anthropic in working tree (gate C0), catena agent, 6 human
+## rv 2026-12-11 — 19 voci aperte (12 agent + 7 human): adozione Anthropic in working tree (gate C0)
 
-- next: C0 — `/commit` + push dell'working tree (5 item adottati: sheets, deck/docx-authoring, pdf-ops, mcp-tool-design, skill-creator+eval-protocol, discernment, distinctive-aesthetics, e2e-playwright-harness, pin vendor, toth/fence rigenerati; gate sessione: pre-commit, check-frontmatter-all, check-version-changelog, skill_qa 0 FAIL, sync --check). Non è una voce ToDo: è il prerequisito che rende HT-038/039 chiuse e fissa i delta di HT-036/040/041.
+- next: C0 — `/commit` + push dell'working tree (5 item adottati: sheets, deck/docx-authoring, pdf-ops, mcp-tool-design, skill-creator+eval-protocol, discernment, distinctive-aesthetics, e2e-playwright-harness, pin vendor, toth/fence rigenerati; gate 2026-12-11 post-fix: `skill_qa` 0 FAIL/0 WARN su 72 file, version-chains pulite, toth 36 voci drift 0, `make -C agents pre-commit` e `test-unit` rc=0, flush: nulla pendente). Non è una voce ToDo: è il prerequisito che rende HT-038/039 chiuse e fissa i delta di HT-036/040/041.
 
-**Delta ToDo.md** (vs rv 2026-11-21): 3→17 voci aperte. HT-029 (`mcp_report` gate) chiusa e flushata in CHANGELOG [Unreleased] prima di questo rv: gate `make mcp-gate` verde, 30 test registro. HT-007 (N34) chiusa post-rv; HT-005 (N32) e HT-011 (N35) invariate (#human). Nuove: blocco adozione Anthropic HT-036…HT-043, System 1 HT-029/032/033, igiene HT-027/049/052, ricerca HT-023/042. CHANGELOG.md [Unreleased] 2026-12-11 = evidenza di C0, nessuna azione autonoma aggiuntiva.
+**Delta ToDo.md** (vs rv 2026-11-21): 3→19 voci aperte. HT-029 (`mcp_report` gate) chiusa dal session-work parallelo (74bd7da) e flushata in CHANGELOG. Blocco adozione Anthropic HT-036…HT-043, System 1 HT-032/033, igiene HT-049/052, ricerca HT-005/011/023/027/042; poi HT-053 (promo tool-pitfalls), HT-054 (pool audio + pattern cookbook, origine analisi hal_tts) e HT-055 (flush merge-by-type in agent-todo.py) aggiunte dal lavoro parallelo.
 
-**Nodi nuovi** (id precedenti conservati; HT-005=N32, HT-011=N35 restano):
+**Nodi nuovi** (id precedenti conservati; HT-005=N32, HT-011=N35 restano; tabelle precedenti non toccate):
 
 | id | tipo | owner | HT | bc | files (≤4) | acceptance (sintesi; body in ToDo.md) | stato |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | N36 | human | learn/canone | HT-027 | Igiene repo | `a-agentzero/learn/references/tool-pitfalls.md` | variante UI stateful promossa con evidenza SL | open #human P1 |
 | N37 | agent | gateway | HT-032 | System 1 | `agents/project-skills/laya/SKILL.md` | sezione Environment con knob | open — /document |
 | N38 | agent | gateway | HT-052 | Igiene repo | `agents/a-agentzero/scripts/agent-worktree.sh` | stash/pop + snap senza rumore git | open — /cycle |
-| N39 | agent | a-agentzero | HT-053 | `learn` promotion | `agents/a-agentzero/learn/references/tool-pitfalls.md` | variante «output illusorio/dedup tool» + `todo_flush` cwd promosse in `tool-pitfalls.md` con riga CHANGELOG e bump `learn` | open — /document |
+| N39 | agent | a-agentzero | HT-053 | `learn` promotion | `agents/a-agentzero/learn/references/tool-pitfalls.md` | variante «display collapses/stale output + todo_flush cwd» promossa | open — /document |
 | N40 | agent | hal_system1 | HT-033 | System 1 | `laya_gate` + canone commit | glossa feat estesa + bound | open — /cycle |
 | N41 | human | knowledge | HT-023 | Docs | Terms ontology | certificati o potati | open #human |
 | N42 | human | gateway | HT-049 | Igiene repo | `.gitignore` | cache rigettata | open #human — banale, candidabile a delega |
@@ -221,8 +221,10 @@ graph TD
 | N50 | human | harness | HT-042 | Canone | frontmatter canone | conformità agentskills.io | open #human |
 | N51 | human | System 1 | HT-005 | System 1 | gold set | ≥150 decision-family, curva margin→accuracy | open (=N32) |
 | N52 | human | System 1 | HT-011 | System 1 | soglie | adozione dopo N51 | open (=N35, dipende N51) |
+| N53 | agent | hal_tts/canone | HT-054 | Audio/cookbook | perimetro hal_tts + pattern canone | (a)/(b) decise e cookbook nel canone o WAIVER | open — /slice |
+| N54 | agent | L0 tool | HT-055 | Igiene repo | `agents/a-agentzero/scripts/agent-todo.py`, `tests/test_agent_todo.py` | flush fonde per tipo (Added→Changed→Deprecated→Removed), idempotente | open — /cycle |
 
-**Catene**: C0 → (N48, N49 chiuse) → /cycle gateway N37→N38→N39→N40 (write-set disgiunti: laya, worktree, mcp_registry+Makefile, hal_system1) → N43→N44→N45→N46 → DONE `make ready-for-review`. Human N36/N41/N42/N50/N51→N52 fuori catena, non bloccano.
+**Catene**: C0 → (N48, N49 chiuse) → /cycle gateway N37→N38→N54→N40 (write-set disgiunti: laya, worktree, agent-todo, hal_system1) → N43→N44→N45→N46; ramo N39→N53 (promotion + audio); DONE `make ready-for-review`. Umani N36/N41/N42/N47/N50/N51→N52 fuori catena.
 
 ```mermaid
 graph TD
@@ -230,24 +232,26 @@ graph TD
   C0 --> N49[N49 HT-039 chiusa]
   C0 --> N37[N37 HT-032 laya env]
   N37 --> N38[N38 HT-052 worktree]
-  N38 --> N39[HT-053 · learn promotion]
-  N39 --> N40[N40 HT-033 glossa commit]
+  N38 --> N54[N54 HT-055 flush merge]
+  N54 --> N40[N40 HT-033 glossa commit]
   N40 --> N43[N43 HT-043 claude-api]
   N43 --> N44[N44 HT-037 co-authoring]
   N44 --> N45[N45 HT-040res ingest OOXML]
   N45 --> N46[N46 HT-041res temi brand]
-  N46 --> DONE([make ready-for-review verde])
-  C0 --> N47[N47 HT-036res eval trigger]
-  N47 --> DONE
+  C0 --> N39[N39 HT-053 learn promotion]
+  N39 --> N53[N53 HT-054 audio cookbook]
+  N46 --> DONE([ready-for-review verde])
+  N53 --> DONE
   N51[N51 HT-005 gold human] --> N52[N52 HT-011 soglie human]
   N36[N36 HT-027 human] -.-> DONE
   N41[N41 HT-023 human] -.-> DONE
-  N42[N42 HT-049 human/delegabile] -.-> DONE
+  N42[N42 HT-049 human] -.-> DONE
+  N47[N47 HT-036res eval trigger] -.-> DONE
   N50[N50 HT-042 human] -.-> DONE
 ```
 
-**Termination**: catena agent esaurita con gate a 0 e ToDo [x] a ogni nodo; human fuori catena non contano per la chiusura.
+**Termination**: i 12 nodi `agent` chiusi con gate verde e ToDo [x] (C0→N37→N38→N54→N40→N43→N44→N45→N46→N39→N53) o marcati skip/WAIVER; i 7 `human` sono hard stop usuali (pattern rv 2026-11-21) e non contano per la chiusura.
 
-**Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = conflitto su C0 in push (→ /sync, non forzare).
+**Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato nasconde la linea di base (C0 prima di tutto) e la presenza di una seconda sessione attiva sullo stesso checkout (allowlist rigorosa nei commit, mai `git checkout` su file non propri).
 
-**Handoff**: `product/state/handoff-graph.json` rigenerato (ts 2026-12-11, next C0).
+**Handoff**: `product/state/handoff-graph.json` rigenerato (ts 2026-12-11, next C0, 19 nodi); gate di consegna verificati post-fix err/warn.

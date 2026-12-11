@@ -1,12 +1,13 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.11.10
-extends-version: 1.18.0
+version: 1.12.0
+extends-version: 1.20.0
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
   Meta-Harness: TDD XP, Steward, DDD, Makefile gates, session progress, when-stuck, Plan→Act, L3.
-  Skill-layer sopra Zed/Claude. Not for product discovery or BDD authoring.
+  Skill-layer sopra Zed/Claude. Usare per: test-first con gate, session progress,
+  Plan→Act, when-stuck, ritmo sostenibile. Not for product discovery or BDD authoring.
 ---
 
 # a-harness — Meta-Harness (L1)
@@ -35,6 +36,12 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 - **Copertura gate (policy L1)** — uno scan che non matcha file produce un vacuous pass: `-path` non matcha fuori dalla radice di `find` (con ROOT=`agents/`, il pattern `$ROOT/.agents/skills/*` non ha mai matchato nulla e `frontmatter-all` restava verde saltando i L2 reali). Un gate deve provare la propria copertura: contare i file controllati e fallire a zero match. Evidenza: sessione 2026-10-31, 4 L2 con nomi underscore scartate in silenzio dal loader mentre il gate segnava OK.
 
 - **Costo del gate (policy L1)** — un gate lento è un gate bypassato: container effimeri che rieseguono sync impliciti di dipendenze a ogni invocazione (uv run senza `UV_NO_SYNC`, cache non volumizzata) costano 3–9 s × decine di chiamate per sessione; fixture di isolamento ricostruite per-test (migrate DB, build coorti) possono dominare l'intera suite; e i runner paralleli hanno un costo fisso di avvio che paga solo sulla suite completa, non sul ciclo RED→GREEN. Canone: sync implicito disattivato + cache volumizzata; `make sync` esplicito sul container **persistente** dei gate (in `run --rm` evapora); build dell'immagine pinnata al lockfile (COPY del lock, non risoluzione fresca); sessione-isolamento per worker con clone per-test (template) invece di ricostruzione per-test; lane di gate parallele con lock per-lane e exit reali letti da file `.ec`; target mirato su singolo test-file per il loop, suite completa solo come gate finale. Evidenza: brainbeez S131-bis/S132 (2026-11-16): `uv run` 11,0 s → 2,6 s; suite api 5'15" → 76" (template+clone per worker, xdist); `make test-unit` complessivo ≈7' → 1'18". Dettagli: `references/makefile-template.mk` §Note implementazione.
+
+- **Design dei tool MCP (policy L1)** — un MCP si giudica dai suoi tool: nome verbo-cosa, `when_to_use` in registry, ritorno compatto con artefatti su file (≤ soglia di contesto), read-only di default, errori azionabili, ≥3 eval di domanda (read-only, verificabili, stabili) e telemetria `purpose` con `make mcp-report` come contabilità. Filtro completo: `references/mcp-tool-design.md` (distillato da `anthropics/skills` mcp-builder, pin: `a-agentzero/references/anthropic-skills-source.md`).
+
+- **Verifica dell'output dei gate (policy L1)** — exit 0 non è prova del contratto: ogni comando che produce artefatti (PDF, immagini, archivi, rendering, export) nei gate DEVE essere verificato programmaticamente sull'output: magic bytes (`%PDF-`), struttura ZIP/OOXML, size>0, contenuto quando possibile (frames, pixel, RMS audio, durate), print dei path artefatto. Disciplina TEST.md two-phase (piano PRIMA del codice, con workflow multi-step realistici; risultati appendati DOPO); E2E contro comando installato (force-installed mode), non solo import sorgente. Reconciliazione di layer: runtime MCP = degrado leggibile (canone HAL invariato), gate che dichiarano backend obbligatorio = fail-loud, skip sempre dichiarati e contati (mai verdi silenziosi). Dettagli: `references/output-verification.md` (distillato HKUDS/CLI-Anything `HARNESS.md`, Apache-2.0).
+
+- **Bozze SKILL.md da CLI (policy L1)** — per ogni nuovo tool/CLI del canone, generare il draft di skill deterministico con `scripts/skill-draft.py --command <cli...> --out <SKILL.md>` (parse Click/argparse dell'`--help`; idempotente, zero timestamp), poi rifinire description (contratto del trigger), prerequisiti ed esempi verificati e promuovere solo dopo QA: mai partire da pagina bianca, mai pubblicare la bozza com'è.
 
 ## Output (Contratto)
 

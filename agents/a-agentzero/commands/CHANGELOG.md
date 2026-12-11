@@ -7,6 +7,14 @@ delle skill-comando è la globale `~/.agents/skills/`, pubblicata da
 storico git del canonico. Un bump va applicato al canonico e rigenerato
 subito (`/sync !`), mai sugli specchi.
 
+## document
+
+### [1.1.0] - 2026-12-10
+
+### Added
+
+- §Workflow di co-autoria per documenti nuovi (proposte, spec, decision doc): contesto a passi (2-4 domande mirate), raffinamento con curation/gap check/drafting per sezioni, reader testing con sub-agente senza contesto della sessione; limite: non sostituisce la ratifica PO. Check reader testing nella Checklist. Distillato da `anthropics/skills/doc-coauthoring` (pin `../references/anthropic-skills-source.md`). Bump 1.0.0→1.1.0 sul canonico.
+
 ## graph
 
 ### [1.0.5] - 2026-11-19

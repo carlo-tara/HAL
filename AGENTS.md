@@ -70,7 +70,7 @@ entranti nel gateway sono tracciati con caller/scopo da header `X-HAL-Caller` /
 errori e latenze p50/p95. Un MCP chiamato senza scopo dichiarato è un difetto da correggere,
 non un dettaglio: il report deve rispondere a «quando, quale, perché».
 
-<!-- BEGIN hal-contract: generato da a-agentzero 1.19.0 · tpl 3 — NON EDITARE TRA I FENCE -->
+<!-- BEGIN hal-contract: generato da a-agentzero 1.20.0 · tpl 3 — NON EDITARE TRA I FENCE -->
 ## HAL — contratto consumer
 
 - HAL canonico: `/var/www/hal_gateway` (repo `hal_gateway`). **Da questo progetto**: mai modificare
@@ -120,4 +120,5 @@ non un dettaglio: il report deve rispondere a «quando, quale, perché».
 - **gdrive-sync-safe** — Guide to safely manage local Google Drive mirrors and prevent IDE freezes or recursive index locking. `read /var/www/hal_gateway/agents/gdrive-sync-safe/SKILL.md`
 - **laya** — Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, no…. `read /var/www/hal_gateway/agents/project-skills/laya/SKILL.md`
 - **harness-hal** (solo gateway) — Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…. `read /var/www/hal_gateway/agents/project-skills/harness-hal/SKILL.md`
+- **hal-docs** — json e docs/mcp-http. `read /var/www/hal_gateway/agents/project-skills/hal-docs/SKILL.md`
 <!-- END hal-contract -->

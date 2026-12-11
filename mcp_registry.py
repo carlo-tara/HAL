@@ -47,6 +47,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -62,6 +63,9 @@ DEFAULT_PORT_BASE = "http://127.0.0.1"
 DEFAULT_TIMEOUT = float(os.environ.get("HAL_MCP_TIMEOUT", "30"))
 PURPOSE_MAX = 200
 ERROR_MAX = 300
+# Tracing causale: id propagati client→server via header X-HAL-Trace-* e
+# pass-through nei record di telemetria (assenti = chiamata non rintracciata).
+TRACE_KEYS = ("trace_id", "span_id", "parent_span_id")
 TOOLS_CALL_METHOD = "tools/call"
 TOOLS_LIST_METHOD = "tools/list"
 
@@ -186,6 +190,9 @@ def record(event: dict[str, Any]) -> dict[str, Any]:
     for key in ("latency_ms", "req_bytes", "resp_bytes"):
         if key in event and event[key] is not None:
             row[key] = event[key]
+    for key in TRACE_KEYS:
+        if event.get(key):
+            row[key] = str(event[key])[:64]
     if event.get("error"):
         row["error"] = str(event["error"])[:ERROR_MAX]
     try:
@@ -279,6 +286,8 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
     by_tool: dict[str, int] = {}
     by_purpose: dict[str, int] = {}
     by_caller: dict[str, int] = {}
+    by_trace: dict[str, int] = {}
+    no_trace = 0
     errors: dict[str, int] = {}
     latencies: dict[str, list[float]] = {}
     for ev in rows:
@@ -294,6 +303,11 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
         by_caller[str(ev.get("caller") or "?")] = (
             by_caller.get(str(ev.get("caller") or "?"), 0) + 1
         )
+        trace_id = str(ev.get("trace_id") or "")
+        if trace_id:
+            by_trace[trace_id] = by_trace.get(trace_id, 0) + 1
+        else:
+            no_trace += 1
         if status not in ("ok",):
             errors[key] = errors.get(key, 0) + 1
         lat = ev.get("latency_ms")
@@ -310,6 +324,8 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
         "by_tool": dict(sorted(by_tool.items(), key=lambda kv: -kv[1])),
         "by_purpose": dict(sorted(by_purpose.items(), key=lambda kv: -kv[1])),
         "by_caller": dict(sorted(by_caller.items(), key=lambda kv: -kv[1])),
+        "by_trace": dict(sorted(by_trace.items(), key=lambda kv: -kv[1])),
+        "no_trace": no_trace,
         "errors": dict(sorted(errors.items(), key=lambda kv: -kv[1])),
         "latency_ms_p50": lat_p50,
         "latency_ms_p95": lat_p95,
@@ -343,6 +359,44 @@ def _unwrap_tools_result(payload: dict[str, Any]) -> tuple[bool, Any, str]:
     return True, result, ""
 
 
+def _normalize_trace(trace: dict[str, Any] | str | None) -> dict[str, str]:
+    """Idempotente: genera ciò che manca, non rigenera gli id già presenti.
+
+    None → nuova trace (trace_id 16 hex, span_id 8 hex); dict → completa gli
+    id mancanti e passa through parent_span_id se dato; stringa esadecimale →
+    interpretata come trace_id. Ritorna solo le chiavi di TRACE_KEYS presenti.
+    """
+    if isinstance(trace, str):
+        trace = {"trace_id": trace}
+    out: dict[str, str] = {}
+    for key in TRACE_KEYS:
+        value = (trace or {}).get(key) if isinstance(trace, dict) else None
+        if value:
+            out[key] = str(value)[:64]
+    out.setdefault("trace_id", uuid.uuid4().hex[:16])
+    out.setdefault("span_id", uuid.uuid4().hex[:8])
+    return out
+
+
+def _hal_headers(
+    purpose: str, caller: str | None = None, trace: dict[str, str] | None = None
+) -> dict[str, str]:
+    """Header uscenti di tracciabilità: caller/scopo + id causali (solo se presenti)."""
+    headers = {
+        "X-HAL-Caller": (caller or caller_default())[:80],
+        "X-HAL-Purpose": purpose[:PURPOSE_MAX],
+    }
+    if trace:
+        for header, key in (
+            ("X-HAL-Trace-Id", "trace_id"),
+            ("X-HAL-Span-Id", "span_id"),
+            ("X-HAL-Parent-Span-Id", "parent_span_id"),
+        ):
+            if trace.get(key):
+                headers[header] = trace[key]
+    return headers
+
+
 def call(
     server_id: str,
     tool: str,
@@ -350,6 +404,7 @@ def call(
     *,
     purpose: str,
     caller: str | None = None,
+    trace: dict[str, Any] | str | None = None,
     timeout: float | None = None,
 ) -> dict[str, Any]:
     """JSON-RPC tools/call verso un MCP HAL via il registro. Telemetria SEMPRE."""
@@ -360,6 +415,7 @@ def call(
             "(vedi report: python3 mcp_registry.py report)"
         )
     service = get_service(server_id)
+    trace = _normalize_trace(trace)
     ok_guard, why = proxy_check(service, tool)
     if not ok_guard:
         record(
@@ -371,6 +427,7 @@ def call(
                 "purpose": purpose,
                 "caller": caller,
                 "error": why,
+                **trace,
             }
         )
         raise ValueError(why)
@@ -392,8 +449,7 @@ def call(
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Authorization": f"Bearer {token_for(service)}",
-            "X-HAL-Caller": (caller or caller_default())[:80],
-            "X-HAL-Purpose": purpose[:PURPOSE_MAX],
+            **_hal_headers(purpose, caller, trace),
         },
     )
     started = time.monotonic()
@@ -443,6 +499,7 @@ def call(
                 "latency_ms": latency_ms,
                 "req_bytes": len(body),
                 "resp_bytes": resp_bytes,
+                **trace,
                 "error": error or None,
             }
         )
@@ -454,6 +511,7 @@ def call(
         "latency_ms": latency_ms,
         "payload": payload if status == "ok" else None,
         "error": error or None,
+        "trace": trace,
     }
 
 
@@ -569,7 +627,12 @@ def _cmd_call(args: argparse.Namespace) -> int:
             return 2
     try:
         res = call(
-            args.server, args.tool, arguments, purpose=args.purpose, caller=args.caller
+            args.server,
+            args.tool,
+            arguments,
+            purpose=args.purpose,
+            caller=args.caller,
+            trace={"trace_id": args.trace_id, "parent_span_id": args.parent_span},
         )
     except ValueError as exc:
         print(f"rifutato: {exc}", file=sys.stderr)
@@ -857,6 +920,18 @@ def main(argv: list[str] | None = None) -> int:
         "--purpose", required=True, help="scopo della chiamata (telemetria)"
     )
     p_call.add_argument("--caller", default=None)
+    p_call.add_argument(
+        "--trace-id",
+        dest="trace_id",
+        default=None,
+        help="trace_id da propagare (X-HAL-Trace-Id); generato se omesso",
+    )
+    p_call.add_argument(
+        "--parent-span",
+        dest="parent_span",
+        default=None,
+        help="span_id del chiamante (X-HAL-Parent-Span-Id), per annidare la catena",
+    )
     p_call.set_defaults(fn=_cmd_call)
 
     p_rep = sub.add_parser(
