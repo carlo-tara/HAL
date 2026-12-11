@@ -12,7 +12,7 @@
   - **System 2 (Reasoning)**: Riservato al ragionamento profondo, pianificazione, generazione di codice e refactoring.
 - **Gateway Core Avanzato (v2.3.0) — [Verificato & Integrato in CI]**:
   - **Cache L1 Esatta (`07`)**: Chiave composita Redis con hashing SHA-256 dei contenuti reali dei file di contesto, TTL configurato per profilo d'uso e validazione dei tool boundary (**Verificato**).
-  - **Retention & Redaction (`05`)**: Oscuramento preventivo di segreti, API key e token nei log con placeholder tipizzati (`{{secret:...}}`) e scansione PII protetta in scrittura JSONL (**Verificato**).
+  - **Retention & Redaction (`05`)**: oscuramento preventivo di segreti, API key e token nei log con placeholder tipizzati (`{{secret:...}}`) e scansione PII protetta in scrittura JSONL (**Verificato**). Tabella unica `hal_secrets.py` (~40 tipi hard-token con azione redact|block — pattern a due esiti ispirati alla Memory Defense di Hindsight, MIT): `block` (chiave privata, URL con credenziali, service-account JSON) non trattiene mai il body; lo scanner CI usa la stessa fonte (gate sui soli hard-token, generic a forma libera restano runtime-only).
   - **Circuit Breaker & Session (`19`)**: Derivazione deterministica del `session_id`, State Machine del circuit breaker con controllo probe half-open concorrenti (`probe_in_flight`) e risoluzione con fallback automatico (**Verificato**).
   - **System 2 Provider & Routing Policy (`SystemTwoEngine`, `SystemRoutingPolicy`, `SystemEvaluationEngine`)**: Provider reali/mock configurabili, risoluzione per profilo e capability, policy di instradamento S1/S2 e motore di evaluation con replay, shadow mode e gate di rollback automatico (**Verificato**).
     - Il gate richiede rubriche con copertura sufficiente, qualità semantica indipendente e campioni di latenza serving; rifiuta output troncati o evidenza mancante. La durata end-to-end (`seconds`), che può includere il caricamento del modello, resta separata dalla latenza serving (`latency_ms`).
@@ -24,7 +24,7 @@
 ## 📁 Struttura del Workspace
 
 - `agents/`: Sorgenti canoniche di tutti gli agenti, skill, competenze e script.
-- `scripts/`: Script di utilità e gate CI (secret scanning, dependency audit, SAST audit, benchmark, scoring gold set System 1).
+- `scripts/`: Script di utilità e gate CI (secret scanning, dependency audit, SAST audit, benchmark, scoring gold set System 1, generatore skill-docs del registro MCP `generate_docs_skill.py` — `make docs-skill` / `make check-docs-skill`).
 - `Makefile`: Platform API locale — gate di review specchio CI (`make ready-for-review`), suite unit (`make test-unit`) e stato git aggregato dei repo HAL (`make status-all`, da `agents/consumers.list`; uscita ≠0 con `--strict`).
 - `tests/`: Suite completa dei test unitari e di integrazione (eseguita in CI da `.github/workflows/ready-for-review.yml`; dipendenze di sviluppo in `requirements-dev.txt`).
 - `benchmark/`: Runner, report e storico dei benchmark System 1/System 2; `hal_system2` è la sorgente canonica, vedi [benchmark/README.md](benchmark/README.md).

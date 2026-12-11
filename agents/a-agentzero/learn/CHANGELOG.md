@@ -1,5 +1,10 @@
 # Changelog — learn
 
+## [1.11.0] - 2026-12-10
+
+### Added
+
+- §Osservazioni (P1.3, modello Observations di Hindsight, MIT): dopo ogni `/learn !` il registro append-only viene consolidato in credenze con `proof_count`, fonti e `history` (refine-not-overwrite) via `agents/a-agentzero/scripts/learn_consolidate.py` (stdlib, deterministico, 0-LLM); `/learn ?` consulta prima `OBSERVATIONS.md` e riporta i duplicati come «già in osservazione». Output: `agents/observations.jsonl` + `agents/OBSERVATIONS.md`. Workflow `!` +1 passo (5. rigenera osservazioni). Test: `tests/test_learn_consolidate.py` (8).
 ## [1.10.0] - 2026-12-10
 
 ### Added

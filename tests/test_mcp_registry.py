@@ -38,6 +38,21 @@ class _StubHandler(BaseHTTPRequestHandler):
         mode = parts[0] if parts and parts[0] != "mcp" else "ok"
         StubServer.last_headers = {k.lower(): v for k, v in self.headers.items()}
         StubServer.last_request = msg
+        if msg.get("method") == "tools/list":
+            names = (
+                mode.split("toolslist-")[-1].split(",")
+                if mode.startswith("toolslist-")
+                else []
+            )
+            self._reply(
+                200,
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg["id"],
+                    "result": {"tools": [{"name": n} for n in names if n]},
+                },
+            )
+            return
         if mode == "toolerror":
             result = {"content": [{"type": "text", "text": "boom"}], "isError": True}
         elif mode == "jsonrpc":
@@ -320,6 +335,180 @@ class McpRegistryTestCase(unittest.TestCase):
         self.assertEqual(res["health"]["status"], "ok")
         # la sonda non è una chiamata MCP: nessuna riga di telemetria
         self.assertEqual(len(mcp_registry.read_events()), 0)
+
+
+class TestGate(McpRegistryTestCase):
+    """HT-029: `mcp_report` come gate — scope, drift registro↔tools/list,
+    esiti non ok, opt-out --no-drift, CLI con exit code reale."""
+
+    def _gate_ctx(self, mode: str, declared: list[str]):
+        """Stub con modalità `mode` + registro con `declared`; ritorna lo stub."""
+        reg = {
+            "kind": "mcp-endpoints.hal/v1",
+            "services": [
+                {
+                    "id": "hal_system1",
+                    "label": "System 1 (stub)",
+                    "tools": declared,
+                    "auth": {"env": ["HAL_SYSTEM1_TOKEN"]},
+                }
+            ],
+        }
+        fd, path = tempfile.mkstemp(suffix=".json")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(reg, fh)
+        self.addCleanup(os.unlink, path)
+        stub = self._use_stub(mode)
+        patcher = mock.patch.dict(os.environ, {"HAL_MCP_REGISTRY": path})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return stub
+
+    def test_gate_verde_se_allineato(self):
+        self._gate_ctx(
+            "toolslist-laya_routing,laya_choice", ["laya_routing", "laya_choice"]
+        )
+        res = mcp_registry.gate()
+        self.assertTrue(res["ok"], res["violations"])
+        self.assertEqual(res["violations"], [])
+
+    def test_gate_boccia_undeclared(self):
+        # il registro sottodichiara: un tool reale non è nel registro
+        self._gate_ctx("toolslist-laya_routing,rogue_tool", ["laya_routing"])
+        res = mcp_registry.gate()
+        self.assertFalse(res["ok"])
+        blob = " ".join(res["violations"])
+        self.assertIn("hal_system1", blob)
+        self.assertIn("rogue_tool", blob)
+
+    def test_gate_boccia_stale(self):
+        # il registro mente: tool dichiarato che il server non espone più
+        self._gate_ctx("toolslist-laya_routing", ["laya_routing", "fantasma"])
+        res = mcp_registry.gate()
+        self.assertFalse(res["ok"])
+        self.assertIn("fantasma", " ".join(res["violations"]))
+
+    def test_gate_boccia_esiti_non_ok(self):
+        mcp_registry.record(
+            {
+                "server": "hal_system1",
+                "tool": "laya_routing",
+                "status": "error",
+                "purpose": "test: guasto",
+            }
+        )
+        res = mcp_registry.gate(check_drift=False)
+        self.assertFalse(res["ok"])
+        self.assertIn("non ok", " ".join(res["violations"]).lower())
+
+    def test_gate_soglia_scopo(self):
+        for _ in range(3):
+            mcp_registry.record(
+                {"server": "hal_system1", "tool": "x", "status": "ok", "purpose": ""}
+            )
+        self.assertFalse(mcp_registry.gate(check_drift=False, max_unscoped=2)["ok"])
+        self.assertTrue(mcp_registry.gate(check_drift=False, max_unscoped=3)["ok"])
+
+    def test_offline_skip_non_e_drift_e_fail_lo_e(self):
+        # (c) un servizio non raggiungibile è un finding dichiarato, non drift
+        reg = {
+            "kind": "mcp-endpoints.hal/v1",
+            "services": [
+                {
+                    "id": "hal_ghost",
+                    "label": "Ghost",
+                    "tools": ["whatever"],
+                    "auth": {"env": []},
+                }
+            ],
+        }
+        fd, path = tempfile.mkstemp(suffix=".json")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(reg, fh)
+        self.addCleanup(os.unlink, path)
+        fd, tpath = tempfile.mkstemp(suffix=".jsonl")
+        os.close(fd)
+        self.addCleanup(os.unlink, tpath)
+        # finestra di telemetria vuota: il gate deve giudicare solo la deriva
+        patcher = mock.patch.dict(
+            os.environ,
+            {
+                "HAL_MCP_REGISTRY": path,
+                "HAL_MCP_URL_HAL_GHOST": "http://127.0.0.1:9/",
+                "HAL_MCP_TELEMETRY": tpath,
+            },
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        skip = mcp_registry.gate(offline="skip", timeout=1.0)
+        self.assertTrue(skip["ok"], skip["violations"])
+        self.assertIn("hal_ghost", skip["unchecked_offline"])
+        fail = mcp_registry.gate(offline="fail", timeout=1.0)
+        self.assertFalse(fail["ok"])
+        self.assertTrue(
+            any("hal_ghost" in v and "offline" in v for v in fail["violations"]),
+            fail["violations"],
+        )
+
+    def test_no_drift_non_tocca_i_server(self):
+        stub = self._gate_ctx("toolslist-laya_routing", ["laya_routing"])
+        StubServer.last_request = {}
+        res = mcp_registry.gate(check_drift=False)
+        self.assertTrue(res["ok"])
+        self.assertNotEqual(StubServer.last_request.get("method"), "tools/list")
+
+    def test_cli_report_gate_exit_code(self):
+        """Il gate CLI esiste e restituisce exit code 1 su violazione, 0 se verde."""
+        import subprocess
+
+        fd, tpath = tempfile.mkstemp(suffix=".jsonl")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(
+                json.dumps(
+                    {
+                        "ts": "2026-12-11T00:00:00.000+00:00",
+                        "server": "hal_x",
+                        "direction": "out",
+                        "tool": "t",
+                        "status": "error",
+                        "purpose": "test",
+                    }
+                )
+                + "\n"
+            )
+        self.addCleanup(os.unlink, tpath)
+        env = {**os.environ, "HAL_MCP_TELEMETRY": tpath}
+        bad = subprocess.run(
+            [sys.executable, "mcp_registry.py", "report", "--gate", "--no-drift"],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=30,
+        )
+        self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
+        # verde: stesso file ma status ok con scopo dichiarato
+        with open(tpath, "w", encoding="utf-8") as fh:
+            fh.write(
+                json.dumps(
+                    {
+                        "ts": "2026-12-11T00:00:00.000+00:00",
+                        "server": "hal_x",
+                        "direction": "out",
+                        "tool": "t",
+                        "status": "ok",
+                        "purpose": "test",
+                    }
+                )
+                + "\n"
+            )
+        good = subprocess.run(
+            [sys.executable, "mcp_registry.py", "report", "--gate", "--no-drift"],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=30,
+        )
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
 
 
 if __name__ == "__main__":

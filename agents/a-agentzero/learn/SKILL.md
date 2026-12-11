@@ -1,15 +1,16 @@
 ---
 name: learn
 parent: a-agentzero
-version: 1.10.0
+version: 1.11.0
 description: >-
   Slash /learn con quadrupla modalità: /learn ? illustra gli apprendimenti dalla
   conversazione o sessione corrente; /learn > preflight genera la checklist
   pre-sessione dal registro apprendimenti del consumer (schema SL-MMDD-NN, zero
   scritture); /learn ! consolida nelle skill attive del
-  progetto (L2, brand, rules), e — se necessario — Attività in ./ToDo.md e/o
+  progetto (L2, brand, rules), e — se necessario — apre Attività in ./ToDo.md e/o
   apprendimenti in docs locali; scrive changelog Progetto|HAL e bump
-  patch (/version patch) sulle skill toccate. /learn! redigi <file> per
+  patch (/version patch) sulle skill toccate; rigenera le osservazioni
+  consolidate (prove, fonti, refine-not-overwrite, 0-LLM). /learn! redigi <file> per
   <target> = redazione comunicativa di un documento (non apprendimento): nome
   e costi del fornitore interni mai nel testo, terzi anonimizzati, fedeltà al
   canone del documento, sweep CJK/mojibake a chiusura.
@@ -64,6 +65,31 @@ correttamente dal generatore. Test: `tests/test_learn_preflight.py` (14).
 
 ---
 
+## Osservazioni (consolidamento 0-LLM)
+
+Il registro (`session-learnings.md`) è append-only: senza consolidamento, la
+stessa credenza ricomparirebbe come voce nuova a ogni sessione. Dopo ogni
+`/learn !` rigenerare le **osservazioni** — credenze deduplicate con prove,
+fonti e storia, _raffinate non sovrascritte_ (modello Observations di
+Hindsight, MIT):
+
+```
+python3 agents/a-agentzero/scripts/learn_consolidate.py \
+    --log agents/session-learnings.md \
+    --out agents/observations.jsonl --render agents/OBSERVATIONS.md
+```
+
+- Deterministico e puro (stdlib): stesso registro → stesse osservazioni; Jaccard
+  sui token foldati ≥ 0.55 (per area) → stessa osservazione, `proof_count += 1`;
+  credenza diversa → la precedente migra in `history`, `revisions += 1`.
+- Priorità: vince la più alta (P1 < P2); tag: unione.
+- `/learn ?` consulta **prima** `agents/OBSERVATIONS.md` (o il render del
+  consumer): un apprendimento che rafforza un'osservazione esiste già → si
+  riporta come «già in osservazione OBS-NNN», non come voce nuova.
+- Il consumer passa il proprio registro via `--log` (default: registro canonico).
+
+---
+
 ## Workflow `?` (Riflessione)
 
 ```
@@ -109,8 +135,9 @@ Task Progress:
 - [ ] 2. Applica diff minimo sui target (vedi `consolidation-targets.md`).
 - [ ] 3. Se serve ToDo: `- [ ] Titolo #tag · P1` (non sovrascrivere `todo` tool).
 - [ ] 4. Changelog apprendimenti in `product/session-learnings.md` (obbligatorio).
-- [ ] 5. Bump patch version e agg. `CHANGELOG.md` delle `SKILL.md` toccate.
-- [ ] 6. Emetti report finale.
+- [ ] 5. Rigenera osservazioni: `learn_consolidate.py` (§Osservazioni; idempotente, zero LLM).
+- [ ] 6. Bump patch version e agg. `CHANGELOG.md` delle `SKILL.md` toccate.
+- [ ] 7. Emetti report finale.
 ```
 
 ### Formato Output `!`

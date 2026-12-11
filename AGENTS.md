@@ -50,16 +50,17 @@ per raggiungere un MCP non abilitato nel client, `mcp_call` del gateway (proxy c
 server/tool dichiarati nel registro, `proxy_deny` rispettato, attivo solo su loopback o con
 `MCP_PROXY_ENABLED=1`).
 
-| Serve…                                  | MCP           | Tool tipici                                                                 |
-| --------------------------------------- | ------------- | --------------------------------------------------------------------------- |
-| Skill/agente del canone                 | hal_gateway   | `skills_list`, `skill_read`                                                 |
-| Decisione preliminare (routing/choice…) | hal_system1   | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul` |
-| Documenti/libri → chunk e capitolo      | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                |
-| QA SEO on-page e import SeoZoom         | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`          |
-| Traduzione a costo zero                 | hal_translate | `translate`, `probe`, `select_backend`                                      |
-| Audio da testo                          | hal_tts       | `tts_synth`, `tts_status`                                                   |
-| Test/gate fuori contesto, scrape, sync  | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`       |
-| Generatione System 2 delegata           | hal_system2   | `system2_chat`, `system2_models`                                            |
+| Serve…                                     | MCP           | Tool tipici                                                                 |
+| ------------------------------------------ | ------------- | --------------------------------------------------------------------------- |
+| Skill/agente del canone                    | hal_gateway   | `skills_list`, `skill_read`                                                 |
+| Decisione preliminare (routing/choice…)    | hal_system1   | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul` |
+| Documenti/libri → chunk e capitolo         | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                |
+| QA SEO on-page e import SeoZoom            | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`          |
+| Traduzione a costo zero                    | hal_translate | `translate`, `probe`, `select_backend`                                      |
+| Audio da testo                             | hal_tts       | `tts_synth`, `tts_status`                                                   |
+| Test/gate fuori contesto, scrape, sync     | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`       |
+| Generazione System 2 delegata              | hal_system2   | `system2_chat`, `system2_models`                                            |
+| Memoria che apprende tra sessioni (opt-in) | hal_memory    | `retain`, `recall`, `reflect` (un endpoint MCP per bank)                    |
 
 **Telemetria (obbligo)**: ogni chiamata uscente porta `purpose` (lo scopo, una riga) —
 `python3 mcp_registry.py call <server> <tool> '<json>' --purpose "..."`; i `tools/call`
@@ -69,7 +70,7 @@ entranti nel gateway sono tracciati con caller/scopo da header `X-HAL-Caller` /
 errori e latenze p50/p95. Un MCP chiamato senza scopo dichiarato è un difetto da correggere,
 non un dettaglio: il report deve rispondere a «quando, quale, perché».
 
-<!-- BEGIN hal-contract: generato da a-agentzero 1.18.0 · tpl 3 — NON EDITARE TRA I FENCE -->
+<!-- BEGIN hal-contract: generato da a-agentzero 1.19.0 · tpl 3 — NON EDITARE TRA I FENCE -->
 ## HAL — contratto consumer
 
 - HAL canonico: `/var/www/hal_gateway` (repo `hal_gateway`). **Da questo progetto**: mai modificare
@@ -103,7 +104,7 @@ non un dettaglio: il report deve rispondere a «quando, quale, perché».
 - **a-harness** — Meta-Harness: TDD XP, Steward, DDD, Makefile gates, session progress, when-stuck, Plan→Act, L3. Istruzioni: `read /var/www/hal_gateway/agents/a-harness/SKILL.md`
 - **a-knowledge** — Agente L1 Knowledge / Context Engineering: trasforma libri e documentazione tecnica (PDF, EPUB, DOCX, HTML, Markdown) in skill interrogabili on-demand. Istruzioni: `read /var/www/hal_gateway/agents/a-knowledge/SKILL.md`
 - **a-product** — Agente L1 Product Management: discovery, PO (PRD, Lean Canvas, priorità, validazione), JTBD, Personas e BDD Spec. Istruzioni: `read /var/www/hal_gateway/agents/a-product/SKILL.md`
-- **a-seozoom** — Agente SEO/GEO multi-progetto: orchestra import dati, analisi metriche, on-page, GEO/AEO, audit, schema, pSEO, IA, hreflang, topic-cluster e Google A…. Istruzioni: `read /var/www/hal_gateway/agents/a-seozoom/SKILL.md`
+- **a-seozoom** — Agente SEO/GEO multi-progetto: orchestra import dati, analisi metriche, on-page, GEO/AEO, audit, schema, pSEO, IA, hreflang, topic-cluster, tabellati…. Istruzioni: `read /var/www/hal_gateway/agents/a-seozoom/SKILL.md`
 - **a-wordpress** — Analizza installazioni WordPress specifiche e sviluppa, mantiene e revisiona plugin (stabili e migrate). Istruzioni: `read /var/www/hal_gateway/agents/a-wordpress/SKILL.md`
 - **charts** (in a-design) — Data Visualization integrata in a-design: scelta del tipo, encoding visuale, implementazione (SVG/D3/canvas/HTML) e QA. `read /var/www/hal_gateway/agents/a-design/charts/SKILL.md`
 - **enrichment** (in a-b2b) — Contact/account enrichment B2B: dual entry (CRM cohort + domain-first), ICP/fit gates, HubSpot → Apollo → LeadMagic → SQLite master, lead-research ou…. `read /var/www/hal_gateway/agents/a-b2b/enrichment/SKILL.md`
@@ -111,7 +112,9 @@ non un dettaglio: il report deve rispondere a «quando, quale, perché».
 - **illustrator** (in a-design) — Genera illustrazioni coerenti orchestrando stile-visivo, prompt-composizione, preview-render e qa-artefatti. `read /var/www/hal_gateway/agents/a-design/illustrator/SKILL.md`
 - **jtbd** (in a-product) — Job Analyst / JTBD integrato in a-product: Jobs-To-Be-Done job-first, ODI needs/unmet, continuity di flusso, job stories e scenario seeds per BDD;. `read /var/www/hal_gateway/agents/a-product/jtbd/SKILL.md`
 - **learn** (in a-agentzero) — Slash /learn con quadrupla modalità: /learn ? illustra gli apprendimenti dalla conversazione o sessione corrente;. `read /var/www/hal_gateway/agents/a-agentzero/learn/SKILL.md`
+- **pdf-ops** (in a-knowledge) — pdf-ops: merge, split, estrazione pagine, filigrana, metadati, protezione AES-256, lettura/compilazione moduli — via `scripts/pdf_ops. `read /var/www/hal_gateway/agents/a-knowledge/pdf-ops/SKILL.md`
 - **personas** (in a-product) — User Researcher integrato in a-product: definisce personas da PRD/mockup con intervista PO, verifica journey coherence vs mockup/PRD, aggiunge person…. `read /var/www/hal_gateway/agents/a-product/personas/SKILL.md`
+- **skill-creator** (in a-agentzero) — Skill-creator HAL: protocollo authoring (intent→draft→fresh-eyes), QA deterministica (`scripts/skill_qa. `read /var/www/hal_gateway/agents/a-agentzero/skill-creator/SKILL.md`
 - **sync** (in a-agentzero) — Sincronizza agenti HAL L0/L1 (deploy) e comandi L0 ereditabili;. `read /var/www/hal_gateway/agents/a-agentzero/sync/SKILL.md`
 - **uiux** (in a-design) — UI/UX per siti statici e shell pagina integrato in a-design: stack M3/vanilla CSS, accessibilità WCAG, layout editoriale, pattern guida/chrome comuni…. `read /var/www/hal_gateway/agents/a-design/uiux/SKILL.md`
 - **gdrive-sync-safe** — Guide to safely manage local Google Drive mirrors and prevent IDE freezes or recursive index locking. `read /var/www/hal_gateway/agents/gdrive-sync-safe/SKILL.md`

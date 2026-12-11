@@ -1,13 +1,13 @@
 # Work Graph — Mappa residui 2026-10-28 (Kimi dynamic tools + QwenCloud multi-turn / cache / pooling / async / streaming)
 
-- source: file (ToDo.md — 36 voci: 1 P0, 13 P1, 22 P2; post-flush 2026-10-28: 8 aperte; re-run /graph -y 2026-10-29: 7 aperte = residuo N23-N28 + marker cache_control come N29; re-run /graph -y 2026-10-30 su ToDo.md: 0 voci aperte in P0/P1/P2, prose dei delta obsolete, buffer «Già fatto» vuoto, flush già in CHANGELOG; re-run /graph -y 2026-11-01: 0 voci aperte, backlog ancora esaurito; re-run /graph -y 2026-11-09 su ToDo.md: 5 voci aperte HT-003…HT-007 (delta /impersonate karpathy 2026-11-09), nuovi nodi N30-N34; re-run /graph -y 2026-11-16 su ToDo.md: 2 voci aperte (HT-005→N32, HT-007→N34, entrambe #human), P0/P1 vuoti, buffer «Già fatto» vuoto; HT-003/N31 chiusa 2026-11-10 con esito negativo al kill criterion, HT-009 defluita 2026-11-11; re-run /graph -y 2026-11-21 su ToDo.md: 3 voci aperte (HT-005→N32, HT-007→N34, HT-011→N35, tutte #human), P0/P1/P2 vuoti; HT-012 eseguita e chiusa in sessione (pour §1–§5+§7–§9 nei target canonici, learn 1.8.1)
+- source: file (ToDo.md + CHANGELOG.md; re-run /graph -y 2026-12-11: 17 voci aperte di cui 11 agent-executable e 6 human; post-flush 2026-12-10: 0 [x] residue; albeggiato 2026-10-28, rv 2026-11-09/2026-11-21)
 - auto_accept: true (-y)
 - multi_cycle: true
 - mode: graph
 - why_mode: rv 2026-11-09 — non è Loop: 3 BC con owner e write-set distinti (Benchmark, Observability & Retention, System 1 Laya), dipendenza interna (N30 prerequisito di N31) e fan-out indipendente con gate umani multi-ora da rendicontare; grafo = orchestrazione deterministica, non runtime (pin graph-loop-source: reference non risolta nel bundle 2026-11-09, segnalare a /sync). Storicizzato rv 2026-10-28/29: 5 BC, motivazione originaria nelle tabelle.
-- goal: rv 2026-11-21 — residuo: HT-005 (gold set etichettato ~200 casi/famiglia + ricalibrazione soglie `laya_gate` + regressione su make target), HT-007 (delta token/tempi/qualità assemblaggio locale vs modello in `history/`, bracci appaiati) e HT-011 (decisione adozione soglie System 1, dati A/B già acquisiti); HT-012 chiusa in-sessione 2026-11-21; HT-003/004/006/008/009 chiusi rv 2026-11-09/11; un nodo = uno slice (≤4 file o WAIVER), gate make test-unit a 0, voce ToDo marcata [x] a nodo concluso. Storicizzato rv 2026-11-16: residuo HT-005 e HT-007 (entrambi human)
-- bc: Benchmark, Observability & Retention, System 1 (Laya)
-- next: — — rv 2026-11-21 — multi-cycle `-y` interrotto su blocco umano (non bypassabile): tutte e 3 le voci aperte sono #human (N32, N34, N35); HT-012, unica agent-executable, eseguita e chiusa in sessione (pour §1–§5+§7–§9 nei target canonici, learn 1.8.0→1.8.1, 4 gate verdi); storicizzato rv 2026-11-16: N31 chiuso, residuo N32/N34; rv 2026-11-09: next N31, N30/N33 chiusi; rv 2026-10-28/29: DONE 7/7
+- goal: rv 2026-12-11 — chiudere l'adozione Anthropic (C0 commit+push → N48/N49 done, N45/N46/N47 residui espliciti), poi catena agent N37→N38→N39→N40→N43→N44→N45→N46 con gate make test-unit a 0; 6 human fuori catena. Un nodo = uno slice ≤4 file o WAIVER, voce ToDo [x] a nodo concluso. Storicizzato rv 2026-11-21: residuo 3 human, HT-012 chiusa in sessione
+- bc: System 1 (Laya), Adozione Anthropic (canone), Osservabilità MCP, Igiene repo, Docs esterne, Benchmark
+- next: C0 — rv 2026-12-11: `/commit`+push working tree adozione Anthropic (gate già verdi in-sessione) sblocca N48/N49; poi agent N37 (HT-032) in catena /cycle; human N36/N41/N42/N50/N51→N52 fuori catena. Storicizzato rv 2026-11-21: next — (residuo 3 human, HT-012 chiusa in sessione)
 
 Catene di esecuzione (vincolo = condivisione file oltre che dipendenza funzionale; si corre in ordine N0→N28):
 
@@ -191,3 +191,63 @@ graph TD
   N34[N34 open human: HT-007 bracci h07A/h07B] --> DONEV2
   N35[N35 open human: HT-011 adozione soglie] --> DONEV2
 ```
+
+---
+
+## rv 2026-12-11 — 17 voci aperte: adozione Anthropic in working tree (gate C0), catena agent, 6 human
+
+- next: C0 — `/commit` + push dell'working tree (5 item adottati: sheets, deck/docx-authoring, pdf-ops, mcp-tool-design, skill-creator+eval-protocol, discernment, distinctive-aesthetics, e2e-playwright-harness, pin vendor, toth/fence rigenerati; gate sessione: pre-commit, check-frontmatter-all, check-version-changelog, skill_qa 0 FAIL, sync --check). Non è una voce ToDo: è il prerequisito che rende HT-038/039 chiuse e fissa i delta di HT-036/040/041.
+
+**Delta ToDo.md** (vs rv 2026-11-21): 3→17 voci aperte. HT-029 (`mcp_report` gate) chiusa e flushata in CHANGELOG [Unreleased] prima di questo rv: gate `make mcp-gate` verde, 30 test registro. HT-007 (N34) chiusa post-rv; HT-005 (N32) e HT-011 (N35) invariate (#human). Nuove: blocco adozione Anthropic HT-036…HT-043, System 1 HT-029/032/033, igiene HT-027/049/052, ricerca HT-023/042. CHANGELOG.md [Unreleased] 2026-12-11 = evidenza di C0, nessuna azione autonoma aggiuntiva.
+
+**Nodi nuovi** (id precedenti conservati; HT-005=N32, HT-011=N35 restano):
+
+| id | tipo | owner | HT | bc | files (≤4) | acceptance (sintesi; body in ToDo.md) | stato |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| N36 | human | learn/canone | HT-027 | Igiene repo | `a-agentzero/learn/references/tool-pitfalls.md` | variante UI stateful promossa con evidenza SL | open #human P1 |
+| N37 | agent | gateway | HT-032 | System 1 | `agents/project-skills/laya/SKILL.md` | sezione Environment con knob | open — /document |
+| N38 | agent | gateway | HT-052 | Igiene repo | `agents/a-agentzero/scripts/agent-worktree.sh` | stash/pop + snap senza rumore git | open — /cycle |
+| N39 | agent | a-agentzero | HT-053 | `learn` promotion | `agents/a-agentzero/learn/references/tool-pitfalls.md` | variante «output illusorio/dedup tool» + `todo_flush` cwd promosse in `tool-pitfalls.md` con riga CHANGELOG e bump `learn` | open — /document |
+| N40 | agent | hal_system1 | HT-033 | System 1 | `laya_gate` + canone commit | glossa feat estesa + bound | open — /cycle |
+| N41 | human | knowledge | HT-023 | Docs | Terms ontology | certificati o potati | open #human |
+| N42 | human | gateway | HT-049 | Igiene repo | `.gitignore` | cache rigettata | open #human — banale, candidabile a delega |
+| N43 | agent | gateway | HT-043 | Docs | `a-agentzero/references/claude-api.md` + pin | vendoring con LICENSE per-skill | open — /document |
+| N44 | agent | a-copywriter | HT-037 | Adozione | `a-copywriter/SKILL.md` + references | workflow doc-coauthoring + guard-rail anti-slop | open — distillazione upstream |
+| N45 | agent | a-knowledge | HT-040res | Adozione | `doc_extract`, `a-knowledge/SKILL.md` | ingest OOXML (docx/xlsx/pptx) nell'estrazione | open — residuo consegna parziale |
+| N46 | agent | a-design | HT-041res | Adozione | `a-design` references | temi brand (theme-factory) | open — residuo (b) non fatto |
+| N47 | human | gateway | HT-036res | Adozione | skill trigger | accuratezza trigger skill-creator su L1/L2 | open dopo C0 |
+| N48 | agent | gateway | HT-038 | Adozione | — (consegna in tree) | reference MCP distillata | done-con-C0 |
+| N49 | agent | gateway | HT-039 | Adozione | — (consegna in tree) | discernment-nudge in canone | done-con-C0 |
+| N50 | human | harness | HT-042 | Canone | frontmatter canone | conformità agentskills.io | open #human |
+| N51 | human | System 1 | HT-005 | System 1 | gold set | ≥150 decision-family, curva margin→accuracy | open (=N32) |
+| N52 | human | System 1 | HT-011 | System 1 | soglie | adozione dopo N51 | open (=N35, dipende N51) |
+
+**Catene**: C0 → (N48, N49 chiuse) → /cycle gateway N37→N38→N39→N40 (write-set disgiunti: laya, worktree, mcp_registry+Makefile, hal_system1) → N43→N44→N45→N46 → DONE `make ready-for-review`. Human N36/N41/N42/N50/N51→N52 fuori catena, non bloccano.
+
+```mermaid
+graph TD
+  C0[C0 commit+push working tree] --> N48[N48 HT-038 chiusa]
+  C0 --> N49[N49 HT-039 chiusa]
+  C0 --> N37[N37 HT-032 laya env]
+  N37 --> N38[N38 HT-052 worktree]
+  N38 --> N39[HT-053 · learn promotion]
+  N39 --> N40[N40 HT-033 glossa commit]
+  N40 --> N43[N43 HT-043 claude-api]
+  N43 --> N44[N44 HT-037 co-authoring]
+  N44 --> N45[N45 HT-040res ingest OOXML]
+  N45 --> N46[N46 HT-041res temi brand]
+  N46 --> DONE([make ready-for-review verde])
+  C0 --> N47[N47 HT-036res eval trigger]
+  N47 --> DONE
+  N51[N51 HT-005 gold human] --> N52[N52 HT-011 soglie human]
+  N36[N36 HT-027 human] -.-> DONE
+  N41[N41 HT-023 human] -.-> DONE
+  N42[N42 HT-049 human/delegabile] -.-> DONE
+  N50[N50 HT-042 human] -.-> DONE
+```
+
+**Termination**: catena agent esaurita con gate a 0 e ToDo [x] a ogni nodo; human fuori catena non contano per la chiusura.
+
+**Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = conflitto su C0 in push (→ /sync, non forzare).
+
+**Handoff**: `product/state/handoff-graph.json` rigenerato (ts 2026-12-11, next C0).

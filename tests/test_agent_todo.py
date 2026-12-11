@@ -89,6 +89,57 @@ def test_flush_is_idempotent_and_deduplicates(tmp_path):
     assert log.count("Già presente.") == 1
 
 
+def test_flush_dedups_formatting_variants(tmp_path):
+    # HT-030: la stessa voce riscritta con backtick/spazi/casi diversi non va duplicata.
+    (tmp_path / "ToDo.md").write_text(
+        "## P1\n\n- [x] Integrazione hindsight `#infra` · P1\n", encoding="utf-8"
+    )
+    (tmp_path / "CHANGELOG.md").write_text(CHANGELOG, encoding="utf-8")
+    assert agent_todo.flush(tmp_path) == 0
+    (tmp_path / "ToDo.md").write_text(
+        "## P1\n\n- [x] Integrazione  hindsight #infra · P1\n", encoding="utf-8"
+    )
+    code = agent_todo.flush(tmp_path)
+    log = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert code == 0
+    assert log.count("ntegrazione") == 1
+
+
+def test_flush_skips_entry_already_in_a_release(tmp_path):
+    # HT-030: voce presente in [1.0.0] (con punto finale) non va riaggiunta a [Unreleased].
+    (tmp_path / "CHANGELOG.md").write_text(CHANGELOG, encoding="utf-8")
+    (tmp_path / "ToDo.md").write_text(
+        "## P1\n\n- [x] Guardia path assoluto verso l'esterno `#infra` · P1\n",
+        encoding="utf-8",
+    )
+    code = agent_todo.flush(tmp_path)
+    log = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert code == 0
+    assert log.count("Guardia path assoluto") == 1
+    assert (
+        "## [Unreleased]" in log.split("Guardia path assoluto")[0]
+    )  # l'unica occorrenza è la release
+
+
+def test_flush_dedups_entries_already_in_released_sections(tmp_path):
+    # HT-030: voce già finita in una release passata non va riaggiunta a [Unreleased].
+    released = CHANGELOG.replace(
+        "- Prima release.",
+        "- Prima release.\n- Guardia path assoluto verso l'esterno.",
+        1,
+    )
+    (tmp_path / "ToDo.md").write_text(
+        "## P1\n\n- [x] Guardia path assoluto verso l'esterno `#human` · P1\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "CHANGELOG.md").write_text(released, encoding="utf-8")
+    code = agent_todo.flush(tmp_path)
+    body = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    unreleased = body.split("## [Unreleased]", 1)[1].split("## [1.0.0]", 1)[0]
+    assert code == 0
+    assert "Guardia path assoluto" not in unreleased
+
+
 def _git(repo, *args):
     subprocess.run(
         ("git", *args),

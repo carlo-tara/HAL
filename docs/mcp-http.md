@@ -14,6 +14,7 @@
 | hal_system1 (Laya)       | `POST /mcp`                                      | **8092** | `MCP_API_KEY` o `LAYA_API_KEY` | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`     |
 | hal_translate            | `POST /mcp`                                      | **8087** | `MCP_API_KEY`                  | `translate`, `probe`, `system1_intent`, `select_backend`                                                                       |
 | hal_seo                  | `POST /mcp`                                      | **8088** | `MCP_API_KEY`                  | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`, `seozoom_scripts`, `seozoom_import_check`, `grammar_check` |
+| hal_memory               | `POST /mcp/<bank_id>/` (opt-in, §11)             | **8888** | opz. `HINDSIGHT_API_KEY`       | `retain`, `recall`, `reflect` — profilo compose `memory`                                                                       |
 | hal_tts                  | `POST /mcp` (stesso processo del service)        | **8093** | `MCP_API_KEY`                  | `tts_synth` (audio via URL `/audio/<sha256>.wav`), `tts_status`                                                                |
 | hal_system2              | `POST /mcp` (router su FastAPI)                  | **8910** | `SYSTEM2_API_KEY` (401 severo) | `system2_chat`, `system2_models`, `system2_health`                                                                             |
 | Laya inferenza (non-MCP) | `/predict`, `/systemone`, `/v1/chat/completions` | **8091** | `LAYA_API_KEY`                 | —                                                                                                                              |
@@ -157,16 +158,17 @@ cambia solo nel **Start Command**.
 | `LAYA_DEVICE`                   | system1                              | `cpu` su Railway; `cuda` su host GPU                   |
 | `HAL_S1_ENABLED`                | tools                                | `1` (gating System 1 interno)                          |
 
-## 5. System 1 senza GPU: `LAYA_BACKEND` a 3 modalità (Railway-friendly)
+## 5. System 1 senza GPU: `LAYA_BACKEND` a 4 modalità (Railway-friendly)
 
 Il servizio hal_system1 si configura con UNA variabile (segreta/di collegamento
 a seconda della modalità), senza toccare codice:
 
-| `LAYA_BACKEND`   | Motore                                                                                                      | Immagine                                                    | Secrets richiesti               |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
-| `laya` (default) | Router torch locale; `LAYA_DEVICE=cuda\|cpu`                                                                | `Dockerfile.cpu` (torch CPU) per Railway; CUDA per host GPU | nessuno                         |
-| `orcarouter`     | LLM economico via `POST {ORCAROUTER_API_URI}/chat/completions`, modello `LAYA_REMOTE_MODEL` (default `Jev`) | `Dockerfile.remote` (niente torch)                          | `ORCAROUTER_API_KEY`            |
-| `cloudflare`     | Cloudflare Workers AI `@cf/ibm-granite/granite-4.0-h-micro` (cf_fallback come primary)                      | `Dockerfile.remote`                                         | `CF_ACCOUNT_ID`, `CF_API_TOKEN` |
+| `LAYA_BACKEND`   | Motore                                                                                                                 | Immagine                                                    | Secrets richiesti               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| `laya` (default) | Router torch locale; `LAYA_DEVICE=cuda\|cpu`                                                                           | `Dockerfile.cpu` (torch CPU) per Railway; CUDA per host GPU | nessuno                         |
+| `orcarouter`     | LLM economico via `POST {ORCAROUTER_API_URI}/chat/completions`, modello `LAYA_REMOTE_MODEL` (default `Jev`)            | `Dockerfile.remote` (niente torch)                          | `ORCAROUTER_API_KEY`            |
+| `cloudflare`     | Cloudflare Workers AI `@cf/ibm-granite/granite-4.0-h-micro` (cf_fallback come primary)                                 | `Dockerfile.remote`                                         | `CF_ACCOUNT_ID`, `CF_API_TOKEN` |
+| `hindsight`      | modello decisionale `hs-decide-1-flash` (0.8B, Apache 2.0) sull'OpenAI-compat del sidecar memory (`HINDSIGHT_API_URL`) | `Dockerfile.remote`                                         | `HINDSIGHT_API_KEY` (opz.)      |
 
 Semantica dei backends remoti (`laya_remote.py`, verificata 2026-12-04):
 
@@ -285,5 +287,33 @@ python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
   Uscente: `purpose` obbligatorio (gate nel client); entrante nel gateway: da
   header `X-HAL-Caller` / `X-HAL-Purpose`. `mcp_report` (o `make mcp-report`)
   aggrega per server, server:tool, purpose, caller, errori e latenze p50/p95.
+- **Gate (HT-029)**: `python3 mcp_registry.py report --gate` (o `make mcp-gate`)
+  esce 1 se nella finestra ci sono chiamate senza `purpose` oltre la soglia
+  (`--max-unscoped N`), eventi con `status` non `ok`, o deriva
+  registro↔`tools/list` (tool `undeclared`/`stale` per servizio). I servizi
+  offline restano `unchecked` (`offline=fail` li rende violazioni): il gate ha
+  senso a rete locale attiva, altrimenti copre solo la telemetria. Non è target
+  CI (stub e servizi spenti lo renderebbero falso-positivo): è un gate umano o
+  di sessione, come `check-secrets`.
 - Gli entry-point stdio e gli URL diretti restano validi (§8): la registry è la
   via CONSIGLIATA, non l'unica — ma ciò che passa da lì è telemetrato.
+
+## 11. `hal_memory` — sidecar di memoria opt-in (hindsight)
+
+Servizio **esterno** (non stdlib-canone): `images.hindsight.ai/hindsight`
+(MIT, github.com/hindsightai/hindsight) — memoria retain/recall/reflect su
+bank isolati. Nel registro (`docs/mcp-endpoints.json`) con `status: opt-in` e
+`mcp_path: /mcp/{bank_id}/`; l'endpoint locale si risolve con
+`HAL_MCP_BANK` (default `hal`).
+
+- Attivazione: `docker compose -f mcp-http.compose.yml --profile memory up -d`
+  (serve un LLM provider attivo: `HINDSIGHT_API_LLM_*` in `.env`).
+- Regola di canone: **prima di ogni `retain` passa `redact_text` di
+  `hal_secrets.py`** (§05, 44 tipi redact|block) — in banca non vanno mai
+  segreti grezzi; la Memory Defense interna del sidecar è ridondanza, non gate.
+- Uso consigliato: `reflect` per domande che chiedono giudizio consolidato
+  (preferenze, rischi), `recall` per fattualità cross-sessione, `retain` ai
+  confini di sessione (`/learn !` osserva già in locale: il bank è il layer
+  semantico, le osservazioni il layer deterministico).
+- Telemetria: come ogni MCP, `mcp_registry.py call hal_memory <tool> ...
+--purpose "..."`; mai esporre 8888/9999 fuori da 127.0.0.1 (§7).

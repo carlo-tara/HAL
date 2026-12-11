@@ -10,7 +10,8 @@ QUIET ?= 1
 LOG_DIR := logs
 
 .PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast \
-	mcp-http mcp-catalog mcp-health mcp-report status-all \
+	mcp-http mcp-catalog mcp-health mcp-report mcp-gate status-all \
+	docs-skill check-docs-skill \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
 
 help: ## Mostra i target della Platform API
@@ -27,6 +28,12 @@ check-deps: ## Dependency audit (scripts/check_deps.py)
 check-sast: ## SAST low-noise (scripts/check_sast.py)
 	$(PYTHON) scripts/check_sast.py
 
+docs-skill: ## Rigenera la skill-docs del registro MCP (P1.5, pattern generate-docs-skill)
+	$(PYTHON) scripts/generate_docs_skill.py
+
+check-docs-skill: ## Guardia drift: skill generata vs registro (CI-ready)
+	$(PYTHON) scripts/generate_docs_skill.py --check
+
 # --- Test tier (unittest discover = insieme CI ready-for-review.yml) ---
 
 mcp-http: ## MCP over HTTP: canone HAL (skills_list/skill_read/hal_status + mcp_catalog/mcp_call/mcp_report) su POST /mcp (porta locale 8084)
@@ -40,6 +47,10 @@ mcp-health: ## Sonda GET /health di tutti gli MCP HTTP locali (exit 1 se uno è 
 
 mcp-report: ## Telemetria MCP: quando, quali server:tool, con quale scopo (events/mcp-calls.jsonl)
 	@python3 mcp_registry.py report
+
+mcp-gate: ## Gate telemetria MCP: exit 1 se chiamate senza scopo o drift registro↔tools/list
+	@set -a; [ -f .env ] && . ./.env; set +a; \
+	python3 mcp_registry.py report --gate --offline skip
 
 status-all: ## Stato git aggregato HAL: sporchi/ahead/AGENTS.md per repo (exit 1 = fence pendente)
 	@$(PYTHON) scripts/status_all.py
@@ -89,7 +100,7 @@ seed-data: ## N/A — vedi L2 harness-hal
 
 # --- Gate ---
 
-pre-commit: check-secrets check-deps check-sast ## DevSecOps (CI-first) + syntax gate (compileall)
+pre-commit: check-secrets check-deps check-sast check-docs-skill ## DevSecOps (CI-first) + syntax gate (compileall)
 	$(PYTHON) -m compileall -q *.py scripts
 
 check-standards: pre-commit ## Alias pre-commit

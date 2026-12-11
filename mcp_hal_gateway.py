@@ -75,6 +75,7 @@ UTILITY = [
     "project-skills/laya",
     "project-skills/harness-agentfactory",
     "project-skills/harness-hal",
+    "project-skills/hal-docs",
 ]
 DESC_MAX = 180
 

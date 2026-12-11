@@ -10,23 +10,20 @@ from collections.abc import Callable
 from threading import Lock
 from typing import Any, ClassVar
 
-from laya_service import LayaOutcome
-
 # ==========================================
 # 05 — RETENTION & REDACTION (P0)
 # ==========================================
-
-SECRET_PATTERNS: list[tuple[str, str]] = [
-    (r"sk-[a-zA-Z0-9\-_]{20,}", "{{secret:openai}}"),
-    (r"AKIA[0-9A-Z]{16}", "{{secret:aws_key}}"),
-    (r"ghp_[a-zA-Z0-9]{36}", "{{secret:github_token}}"),
-    (r"bearer\s+[a-zA-Z0-9_\-\.]{10,}", "bearer {{secret:bearer_token}}"),
-    (
-        r"-----BEGIN (?:RSA|PRIVATE) KEY-----[^-]*-----END (?:RSA|PRIVATE) KEY-----",
-        "{{secret:private_key}}",
-    ),
-    (r"password\s*[:=]\s*[^\s]+", "password={{secret:password}}"),
-]
+# Fonte unica dei pattern: hal_secrets.py (tabella tipizzata con azione
+# redact|block, ispirata alla Memory Defense di Hindsight — MIT).
+from hal_secrets import (
+    BLOCK_TYPES,  # noqa: F401  (riesportato: consumabile da test/report)
+    SECRET_DEFS,  # noqa: F401  (id.)
+    SECRET_PATTERNS,  # noqa: F401  (invariante storica: forma (pattern, placeholder))
+    count_types,
+    redact_text,
+    scan_secrets,
+)
+from laya_service import LayaOutcome
 
 PII_PATTERNS: list[tuple[str, str]] = [
     (r"(?<![\w.+%-])[\w.+%-]+@[\w.-]+\.[A-Za-z]{2,}(?![\w.-])", "{{pii:email}}"),
@@ -38,19 +35,18 @@ PII_PATTERNS: list[tuple[str, str]] = [
 ]
 
 
-def redact_text(text: str) -> str:
-    """Applica la denylist di regex per oscurare segreti e credenziali prima della scrittura in log."""
-    redacted = text
-    for pattern, placeholder in SECRET_PATTERNS:
-        redacted = re.sub(pattern, placeholder, redacted, flags=re.IGNORECASE)
-    return redacted
-
-
 def process_event_payload(
     payload: dict[str, Any], laya_pii_check_fn: Any = None
 ) -> dict[str, Any]:
-    """Redige i dati localmente e trattiene il body solo dopo una scansione valida."""
+    """Redige i dati localmente e trattiene il body solo dopo una scansione valida.
+
+    Due esiti (hal_secrets): i tipi `redact` si oscurano e il body sopravvive;
+    almeno un tipo `block` (credenziale grezza) trattenisce il body a prescindere
+    dall'esito PII — restano solo i metadati dell'evento.
+    """
     body = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    secret_info = scan_secrets(body)
+    secret_blocked = bool(secret_info["blocked"])
     pii_redacted = False
     for pattern, placeholder in PII_PATTERNS:
         body, replacements = re.subn(pattern, placeholder, body, flags=re.IGNORECASE)
@@ -79,13 +75,16 @@ def process_event_payload(
         except Exception:  # noqa: BLE001
             scan_status = "uncertain"
 
-    body_withheld = scan_status != "complete" or pii_detected is True
+    body_withheld = secret_blocked or scan_status != "complete" or pii_detected is True
     return {
         "redacted_body": None if body_withheld else redacted_body,
         "pii_detected": pii_detected,
         "pii_redacted": pii_redacted,
         "pii_scan_status": scan_status,
         "body_withheld": body_withheld,
+        "secret_hits": secret_info["hits"],
+        "secret_blocked": secret_blocked,
+        "secret_blocked_types": secret_info["blocked"],
     }
 
 

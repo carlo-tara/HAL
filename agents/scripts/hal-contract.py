@@ -52,6 +52,8 @@ L1 = [
 BUNDLED = {  # skill → owner
     "learn": "a-agentzero",
     "sync": "a-agentzero",
+    "skill-creator": "a-agentzero",
+    "pdf-ops": "a-knowledge",
     "enrichment": "a-b2b",
     "personas": "a-product",
     "jtbd": "a-product",
@@ -64,6 +66,7 @@ PROJECT_SKILLS = [
     "gdrive-sync-safe",
     "project-skills/laya",
     "project-skills/harness-hal",
+    "project-skills/hal-docs",
 ]
 COMMANDS = [
     "version",

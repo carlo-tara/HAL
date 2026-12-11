@@ -13,6 +13,8 @@
 #   docker compose -f mcp-http.compose.yml --profile s1-cpu up -d --build      # Laya CPU
 #   docker compose -f mcp-http.compose.yml --profile s1-orcarouter up -d --build # Jev via OrcaRouter
 #   docker compose -f mcp-http.compose.yml --profile s1-cloudflare up -d --build # granite CF
+#   docker compose -f mcp-http.compose.yml --profile s1-hindsight up -d --build # hs-decide-1-flash sul sidecar memory
+#   docker compose -f mcp-http.compose.yml --profile memory up -d               # sidecar hindsight (opt-in, §11 doc)
 #
 # Le compose per-repo restano per l'uso stdio/locale; questo file è il deploy HTTP.
 name: hal-mcp-http
@@ -32,6 +34,7 @@ volumes:
   lt_data:
   s2_events:
   seo_data:
+  hindsight_pg:    # sidecar memory (profile 'memory'): storage pg0 del bank
 
 services:
   # ---------------------------------------------------------- System 1 (alias "laya")
@@ -119,6 +122,34 @@ services:
       halnet:
         aliases: [laya]
 
+  laya-hindsight:
+    profiles: ["s1-hindsight"]
+    build:
+      context: ../../hal_system1
+      dockerfile: Dockerfile.remote
+    image: hal/laya-remote
+    environment:
+      LAYA_BACKEND: hindsight
+      LAYA_HOST: "0.0.0.0"
+      LAYA_PORT: "8091"
+      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
+      LAYA_DB_PATH: /data/log.sqlite
+      # sidecar memory (profile 'memory') — LLM locale/esterno su 8888
+      HINDSIGHT_API_URL: http://hindsight:8888/v1
+      HINDSIGHT_DECISION_MODEL: ${HINDSIGHT_DECISION_MODEL:-hs-decide-1-flash}
+      HINDSIGHT_API_KEY: ${HINDSIGHT_API_KEY:-}
+    volumes:
+      - laya_db:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8091/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      halnet:
+        aliases: [laya]
+
   # MCP laya_* → parla con laya via alias (invariante rispetto al profilo scelto)
   laya-mcp:
     build:
@@ -162,6 +193,7 @@ services:
       # HAL_MCP_URL_HAL_SEO: http://seo:8088/mcp
       # HAL_MCP_URL_HAL_TTS: http://tts:8093/mcp
       # HAL_MCP_URL_HAL_SYSTEM2: http://system2:8910/mcp
+      # HAL_MCP_URL_HAL_MEMORY: http://hindsight:8888/mcp/<bank>/  (profile memory; bank via HAL_MCP_BANK)
     restart: unless-stopped
     networks: [halnet]
 
@@ -318,5 +350,22 @@ services:
       timeout: 10s
       retries: 5
       start_period: 120s
+    restart: unless-stopped
+    networks: [halnet]
+
+  # ---------------------------------------------------------- memoria (opt-in, §11 doc)
+  hindsight:
+    profiles: ["memory"]
+    image: images.hindsight.ai/hindsight:latest
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9999:9999"
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: ${HINDSIGHT_API_LLM_PROVIDER:-ollama}
+      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-ollama}
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:-qwen3:8b}
+    volumes:
+      - hindsight_pg:/home/hindsight/.pg0
     restart: unless-stopped
     networks: [halnet]

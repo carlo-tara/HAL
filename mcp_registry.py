@@ -63,6 +63,7 @@ DEFAULT_TIMEOUT = float(os.environ.get("HAL_MCP_TIMEOUT", "30"))
 PURPOSE_MAX = 200
 ERROR_MAX = 300
 TOOLS_CALL_METHOD = "tools/call"
+TOOLS_LIST_METHOD = "tools/list"
 
 
 # ------------------------------------------------------------------ registry
@@ -100,20 +101,34 @@ def get_service(server_id: str, reg: dict[str, Any] | None = None) -> dict[str, 
     return svcs[key]
 
 
+def _mcp_path(service: dict[str, Any]) -> str:
+    """Path MCP del servizio: default `/mcp`; servizi per-bank (hindsight)
+    dichiarano `mcp_path` con `{bank_id}` risolto da env `HAL_MCP_BANK`."""
+    path = service.get("mcp_path") or "/mcp"
+    if "{bank_id}" in path:
+        bank = os.environ.get("HAL_MCP_BANK", "hal").strip("/") or "hal"
+        path = path.replace("{bank_id}", bank)
+    return "/" + path.strip("/")
+
+
 def endpoint_for(service: dict[str, Any]) -> str:
     key = _norm(service["id"]).upper()
     override = os.environ.get(f"HAL_MCP_URL_{key}") or os.environ.get(
         f"HAL_MCP_URL_{service['id']}"
     )
+    path = _mcp_path(service)
     if override:
         base = override.rstrip("/")
-        return base if base.endswith("/mcp") else base + "/mcp"
+        # override già completo di path MCP (anche per-bank) → intatto
+        if re.search(r"/mcp(/.*)?$", base):
+            return base
+        return base + path
     port = service.get("port_local")
     if not port:
         raise ValueError(
             f"servizio {service['id']}: nessun endpoint locale (porta non mappata)"
         )
-    return f"{DEFAULT_PORT_BASE}:{port}/mcp"
+    return f"{DEFAULT_PORT_BASE}:{port}{path}"
 
 
 def auth_names(service: dict[str, Any]) -> list[str]:
@@ -563,7 +578,220 @@ def _cmd_call(args: argparse.Namespace) -> int:
     return 0 if res["status"] == "ok" else 1
 
 
+def tools_list(
+    server_id: str,
+    timeout: float | None = None,
+    purpose: str = "gate: scoperta tools/list per deriva registro (HT-029)",
+) -> dict:
+    """JSON-RPC `tools/list` reale di un servizio: la verità del server, non la
+    dichiarazione nel registro. Telemetria come una chiamata normale (purpose
+    di gate). Esito: {"status": ok|offline|auth|error, "tools": [name...], "error": ...}.
+    """
+    service = get_service(server_id)
+    url = endpoint_for(service)
+    body = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000) % 1_000_000,
+            "method": TOOLS_LIST_METHOD,
+            "params": {},
+        },
+        ensure_ascii=False,
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token_for(service)}",
+            "X-HAL-Caller": caller_default()[:80],
+            "X-HAL-Purpose": purpose[:PURPOSE_MAX],
+        },
+    )
+    status, error, names = "ok", "", []
+    try:
+        with urllib.request.urlopen(req, timeout=timeout or DEFAULT_TIMEOUT) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        if isinstance(payload, dict) and payload.get("error"):
+            status, error = "error", str(payload["error"])[:ERROR_MAX]
+        else:
+            result = payload.get("result") if isinstance(payload, dict) else None
+            names = [
+                t["name"] for t in (result or {}).get("tools", []) if t.get("name")
+            ]
+    except urllib.error.HTTPError as exc:
+        status = "auth" if exc.code in (401, 403) else "error"
+        error = f"HTTP {exc.code}"
+    except urllib.error.URLError as exc:
+        status = "offline"
+        error = f"{getattr(exc, 'reason', exc)}"
+    except (json.JSONDecodeError, TimeoutError, OSError) as exc:
+        status, error = "error", f"{type(exc).__name__}: {exc}"
+    record(
+        {
+            "server": service["id"],
+            "direction": "out",
+            "tool": TOOLS_LIST_METHOD,
+            "status": status,
+            "purpose": purpose,
+            "error": error or None,
+        }
+    )
+    return {"status": status, "tools": names, "error": error or None}
+
+
+def registry_drift(
+    registry: dict | None = None,
+    timeout: float = 5.0,
+    offline: str = "skip",
+    only: list[str] | None = None,
+) -> dict:
+    """Guardia registro↔realtà: per ogni servizio, `tools/list` reale contro i
+    tool dichiarati in docs/mcp-endpoints.json.
+
+    Esito per servizio: status ok | drift | offline | auth | error; `undeclared`
+    = tool esposti ma non nel registro (il registro SOTTODICHIARA — i client
+    non li scoprono), `stale` = dichiarati ma non più presenti (il registro
+    MENTISCE — `mcp_call` li lascerebbe passare). `offline="skip"` (default):
+    servizio non raggiungibile ⇒ avvertenza, non violazione; `"fail"` ⇒ il
+    servizio deve rispondere (uso: gate sulla macchina che ospita gli MCP).
+    """
+    reg = registry or load_registry()
+    out: dict[str, dict] = {}
+    for svc in reg["services"]:
+        sid = svc["id"]
+        if only and sid not in only:
+            continue
+        declared = [
+            t["name"] if isinstance(t, dict) else str(t)
+            for t in (svc.get("tools") or [])
+        ]
+        res = tools_list(sid, timeout=timeout)
+        if res["status"] != "ok":
+            out[sid] = {
+                "status": res["status"],
+                "error": res["error"],
+                "declared": declared,
+            }
+            continue
+        actual = res["tools"]
+        undeclared = sorted(set(actual) - set(declared))
+        stale = sorted(set(declared) - set(actual))
+        out[sid] = {
+            "status": "drift" if (undeclared or stale) else "ok",
+            "declared": declared,
+            "actual": actual,
+            "undeclared": undeclared,
+            "stale": stale,
+        }
+    return out
+
+
+def gate(
+    last: int | None = None,
+    since_days: float | None = None,
+    max_unscoped: int = 0,
+    check_drift: bool = True,
+    offline: str = "skip",
+    timeout: float = 5.0,
+) -> dict:
+    """`mcp_report` come gate, non contabilità (HT-029): verdi solo se
+    (a) le chiamate senza purpose dichiarato sono ≤ `max_unscoped` e
+    (b) nessun drift registro↔`tools/list` sui servizi raggiungibili.
+    Ritorna {ok, violations, unscoped{count, sample}, failed{count, sample},
+    drift, report}. Violazione anche per chiamate con status != ok (error,
+    blocked, down) nella finestra."""
+    rep = report(last=last, since_days=since_days)
+    events = read_events(last=last, since_days=since_days)
+    unscoped = [
+        ev
+        for ev in events
+        if str(ev.get("purpose") or "n/d").strip().lower() in ("", "n/d")
+        and ev.get("tool") not in (None, "?")
+    ]
+    failed = [
+        ev for ev in events if str(ev.get("status")) in ("error", "blocked", "down")
+    ]
+    violations: list[str] = []
+    if failed:
+        esempi = ", ".join(
+            f"{ev.get('server','?')}:{ev.get('tool','?')}={ev.get('status')}"
+            for ev in failed[:5]
+        )
+        violations.append(f"{len(failed)} chiamate non ok nella finestra: {esempi}")
+    if len(unscoped) > max_unscoped:
+        esempi = ", ".join(
+            f"{ev.get('server','?')}:{ev.get('tool','?')}" for ev in unscoped[:5]
+        )
+        violations.append(
+            f"{len(unscoped)} chiamate senza purpose dichiarato (soglia "
+            f"{max_unscoped}): {esempi}"
+        )
+    drift = registry_drift(timeout=timeout, offline=offline) if check_drift else None
+    unchecked: list[str] = []
+    for sid, d in (drift or {}).items():
+        if d["status"] == "drift":
+            parti = []
+            if d["undeclared"]:
+                parti.append(f"non dichiarati {d['undeclared']}")
+            if d["stale"]:
+                parti.append(f"dichiarati ma assenti {d['stale']}")
+            violations.append(f"drift {sid}: {'; '.join(parti)}")
+        elif d["status"] == "offline":
+            if offline == "fail":
+                violations.append(f"{sid} non raggiungibile (offline=fail)")
+            else:
+                unchecked.append(sid)
+        elif d["status"] in ("auth", "error"):
+            violations.append(f"{sid}: tools/list {d['status']} — {d.get('error')}")
+    return {
+        "ok": not violations,
+        "violations": violations,
+        "unscoped": {
+            "count": len(unscoped),
+            "max": max_unscoped,
+            "sample": [
+                {
+                    "ts": ev.get("ts"),
+                    "server": ev.get("server"),
+                    "tool": ev.get("tool"),
+                    "caller": ev.get("caller"),
+                }
+                for ev in unscoped[:5]
+            ],
+        },
+        "failed": {"count": len(failed)},
+        "unchecked_offline": unchecked,
+        "drift": drift,
+        "report": rep,
+    }
+
+
 def _cmd_report(args: argparse.Namespace) -> int:
+    if getattr(args, "gate", False):
+        g = gate(
+            last=args.last,
+            since_days=args.since_days,
+            max_unscoped=args.max_unscoped,
+            check_drift=not args.no_drift,
+            offline=args.offline,
+        )
+        if args.json:
+            print(json.dumps(g, ensure_ascii=False, indent=2))
+        else:
+            print(f"mcp-gate: {'OK' if g['ok'] else 'FAIL'}")
+            print(
+                f"  chiamate senza scopo: {g['unscoped']['count']} (soglia {g['unscoped']['max']})"
+            )
+            for v in g["violations"]:
+                print(f"  ✗ {v}")
+            if g["unchecked_offline"]:
+                print(
+                    f"  · offline non verificati: {', '.join(g['unchecked_offline'])}"
+                )
+        return 0 if g["ok"] else 1
     rep = report(last=args.last, since_days=args.since_days)
     if args.json:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
@@ -637,6 +865,28 @@ def main(argv: list[str] | None = None) -> int:
     p_rep.add_argument("--last", type=int, default=None)
     p_rep.add_argument("--since-days", type=float, default=None)
     p_rep.add_argument("--json", action="store_true")
+    p_rep.add_argument(
+        "--gate",
+        action="store_true",
+        help="exit 1 se ci sono chiamate senza scopo oltre la soglia o deriva registro↔tools/list",
+    )
+    p_rep.add_argument(
+        "--max-unscoped",
+        type=int,
+        default=0,
+        help="tolleranza chiamate uscenti senza purpose dichiarato per --gate",
+    )
+    p_rep.add_argument(
+        "--no-drift",
+        action="store_true",
+        help="con --gate, salta la verifica registro↔tools/list (solo telemetria)",
+    )
+    p_rep.add_argument(
+        "--offline",
+        choices=["skip", "fail"],
+        default="skip",
+        help="con --gate: servizio non raggiungibile ⇒ avvertenza (skip) o violazione (fail)",
+    )
     p_rep.set_defaults(fn=_cmd_report)
 
     p_rec = sub.add_parser("recent", help="ultime N righe del JSONL di telemetria")

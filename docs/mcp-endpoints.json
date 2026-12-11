@@ -19,7 +19,8 @@
     "laya_profiles": {
       "s1-cpu": "laya-cpu (Dockerfile.cpu, torch CPU, LAYA_BACKEND=laya LAYA_DEVICE=cpu)",
       "s1-orcarouter": "laya-orcarouter (Dockerfile.remote, LAYA_BACKEND=orcarouter, LAYA_REMOTE_MODEL=Jev, secret ORCAROUTER_API_KEY)",
-      "s1-cloudflare": "laya-cloudflare (Dockerfile.remote, LAYA_BACKEND=cloudflare, secrets CF_ACCOUNT_ID/CF_API_TOKEN)"
+      "s1-cloudflare": "laya-cloudflare (Dockerfile.remote, LAYA_BACKEND=cloudflare, secrets CF_ACCOUNT_ID/CF_API_TOKEN)",
+      "s1-hindsight": "laya-hindsight (Dockerfile.remote, LAYA_BACKEND=hindsight, modello decisionale hs-decide-1-flash su sidecar memory; secret HINDSIGHT_API_KEY opzionale, niente calibrazione — come gli altri remote)"
     },
     "laya_alias": "il nome di servizio 'laya' è un alias di rete: i chiamanti non cambiano al variare del profilo"
   },
@@ -93,14 +94,14 @@
     {
       "id": "hal_mcp_docs",
       "repo": "/var/www/hal_mcp_docs",
-      "purpose": "Knowledge base locale: PDF/EPUB → chunk su disco, routing al capitolo minimo, report corpus.",
-      "when_to_use": "Domande su libri/documentazione tecnica già estratti (o da estrarre): doc_extract → doc_search/chapter_route → lettura finestra; zero LLM in estrazione.",
+      "purpose": "Knowledge base locale: PDF/EPUB → chunk su disco, routing al capitolo minimo, mental models a risposta materializzata, report corpus.",
+      "when_to_use": "Domande su libri/documentazione tecnica già estratti (o da estrarre): doc_extract → doc_search (RRF)/mental_model_recall → chapter_route → lettura finestra; zero LLM in estrazione e in lettura dei model.",
       "entry_http": "python -m app.http_server",
       "port_local": 8086,
       "auth_env": "MCP_API_KEY",
       "host_env": "MCP_HOST",
       "health": "GET /health",
-      "tools": ["doc_extract", "doc_search", "docs_list", "docs_report", "chapter_route", "chapter_outcome"],
+      "tools": ["doc_extract", "doc_search", "docs_list", "docs_report", "chapter_route", "chapter_outcome", "mental_model_store", "mental_model_recall", "mental_model_list"],
       "secrets": [],
       "env": { "HAL_CHUNKS_DIR": "/data/chunks (volume Railway)", "HAL_GATEWAY_ROOT": "canone (lettura)", "HAL_LAYA": "privata → hal_system1 (routing capitoli)" },
       "public_policy": "doc_extract accetta path SOLO dentro il container: montare una cartella documenti dedicata; niente path utente remoti",
@@ -150,6 +151,25 @@
       "tools": ["meta_check", "readability_gate", "keyterm_extract", "dedup_check", "seozoom_scripts", "seozoom_import_check", "grammar_check"],
       "secrets": ["SEOZOOM_COOKIE — NON pubblicare: cookie di account; tenere il servizio privato o per-utente"],
       "env": { "HAL_LT_URL": "privata → hal_translate/libretranslate", "HAL_CHUNKS_DIR": "condiviso con hal_mcp_docs" },
+      "railway": { "public": false }
+    },
+    {
+      "id": "hal_memory",
+      "repo": "opt-in — sidecar esterno (hindsightai/hindsight, MIT; non è un repo hal_*)",
+      "purpose": "Memoria cross-sessione che apprende: retain/recall/reflect su bank isolati (osservazioni con prove, mental models, defense opt-in).",
+      "when_to_use": "Il progetto deve ricordare credenze/apprendimenti TRA sessioni con retrieval semantico; mai per documenti (hal_mcp_docs) né per telemetria (hal_mcp_tools). Pattern redact|block già replicati nel canone §05 (hal_secrets.py): la defense del sidecar è ridondanza in profondità, non il gate.",
+      "entry_http": "docker run images.hindsight.ai/hindsight (API 8888, UI 9999) — profile 'memory' di deploy/mcp-http.compose.yml",
+      "mcp_path": "/mcp/{bank_id}/",
+      "port_local": 8888,
+      "auth_env": "HINDSIGHT_API_KEY (opz. sul server; LLM key lato server: HINDSIGHT_API_LLM_API_KEY)",
+      "host_env": "n/a (binding in container)",
+      "health": "GET /health",
+      "tools": ["retain", "recall", "reflect"],
+      "depends_on": ["un LLM provider attivo (HINDSIGHT_API_LLM_*)"],
+      "secrets": ["HINDSIGHT_API_LLM_API_KEY", "HINDSIGHT_DB_PASSWORD (compose locale)"],
+      "env": { "HAL_MCP_BANK": "bank MCP richiesto da mcp_path (default hal)", "HINDSIGHT_API_LLM_PROVIDER": "ollama|openai|...", "HINDSIGHT_API_LLM_MODEL": "modello System 2 locale" },
+      "status": "opt-in: profilo compose 'memory', NON attivo di default; mcp_call del gateway lo raggiunge solo con registro + proxy attivo",
+      "public_policy": "NON pubblicare: i bank contengono la memoria del progetto; tenere su loopback. Prima di ogni retain passa redact_text di hal_secrets (mai mandare in banca segreti grezzi)",
       "railway": { "public": false }
     }
   ]
