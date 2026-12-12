@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.3.0
+version: 2.4.0
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI python3 router.py, modulo Python router o come tool MCP in Zed (mcp_laya.py).
 ---
@@ -197,6 +197,20 @@ Liste lunghe di allegati o file vengono riassunte (es. "15x .JPG") per ridurre i
 - Mantenire solo i nomi rilevanti per la decisione corrente.
 
 **Telemetria:** `python3 scripts/token_budget.py log attachment_filter <original_count> <summary_length>`.
+
+### Strategy E — Pre-calcolo dello stato (lato chiamante)
+
+I contratti `laya_routing`, `laya_choice` e `laya_noul` pretendono che date, età e conteggi arrivino **già risolti in campi strutturati** (`criteria`/`notes`/`params`), non come testo grezzo nel prompt: a System 1 si chiede di decidere, non di fare i conti.
+
+**Regole:**
+
+- Lo stato si calcola nell'harness prima della chiamata (data corrente, età da timestamp, conteggi, giorno/orario): il prompt deve contenere il valore, mai l'istruzione a ricavarlo.
+- Forma canonica: `notes`/`params` con etichette stabili (`data: 2026-12-12`, `eta_card: 2gg`, `n_file: 4`) e testo concentrato sulla decisione; il `text` non deve più contenere frasi come «oggi è…», «da oltre N giorni», «la prossima settimana cade…».
+- Valori già risolti = prompt più corti e verdetti ripetibili: lo stato grezzo costringe il modello a estrarre numeri dal testo, il modo più economico per farlo sbagliare.
+
+**Evidenza:** hal_system1 rv17 (`raw_state_audit` in `make telemetry-report`): stato grezzo nell'18% dei prompt `noul` (13258/73903), 7% nelle decision-family (107/1487), 3% sulle altre chiamate (9/348).
+
+**Ref consumer:** hal_system1 `T-2C7D5` — audit chiuso, regola: nessuna modifica al server, il fix vive nel chiamante (questa skill). Fonte: «do not use a model to compute state you could pre-compute in the harness».
 
 ---
 

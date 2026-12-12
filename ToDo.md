@@ -12,6 +12,11 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
 
 ## P1
 
+- [ ] `HT-059` [bug][cross-progetto] Classificatore System 1 `laya_intake_class`: mai `writing` —
+  127/127 eventi `coding_tdd` in `hal_system2/events`, `writing` assente dal vocabolario delle classi
+  (o soglia/prompt che non lo emettono mai). Impatto: il routing dei casi d'uso "writing" degrada sempre
+  a coding. Origine: ereditata dal ToDo di hal_seo (ciclo 2026-12-12); hal_seo non può fixare da qui (guardia
+  HAL). Verificare: distribuzione classi negli eventi, prompt/taxonomy del classificatore, soglia fallback.
 - [ ] `HT-027` — Promuovere in `a-agentzero/learn/references/tool-pitfalls.md` la variante «UI stateful e tool paralleli» (trasferita da InnerCircle 09/12, prove SL-1207-04/05 + SL-1209-05/06) `#human` · P1
   - Perché utile: le regole attuali coprono file/indici condivisi tra sessioni parallele, ma non DUE tool call nella STESSA risposta che agiscono sullo stesso stato live (browser/Editor). Occorrenze misurate: (a) ghost-send — due runner Gemini emessi insieme → «ready-no-bubble» doppio, E4 duplicata + E3 persa in un deck Google Slides; (b) click-approve fantasma — il bubble chiuso da Esc dà «approved» senza applicare, e viceversa una generazione può applicarsi da sola senza mai mostrare il bubble: l'unico judge è l'export (`pdftotext`/`pdfinfo`), non il segnale UI; (c) undo/redo asincrono — 4 Ctrl+Z «sembrati» nulli nello screenshot hanno ripristinato il pack MINUTI dopo, ri-sporcando un deck appena ripulito (poi re-prune e verify via export).
   - Acceptance: nuova voce nel §Tool call paralleli (o §stato condiviso, come il maintainer decide) con le 3 varianti + evidenze InnerCircle (deck `1DrdzY6iCQj4KmpCONato7VYehCPSSrHFCQCGeweatbY`, registro `product/session-learnings.md` InnerCircle SL-1207-05/1209-05/1209-06) e puntatore alle skill consumer che già applicano la regola (hal_mcp_docs `gemini-slides` v1.0.6 §5, «Regola ZERO: mai due chiamate browser nella stessa risposta»). Chiusura con /version patch su `learn`.
@@ -112,6 +117,9 @@ _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`
 
 - [ ] `HT-058` — Appendere in `a-agentzero/learn/references/tool-pitfalls.md` le lezioni hal_system1 di `/learn #29` (ref consumer `T-8D3B1`, registro chiuso come mossa): (a) output fabricato da batch paralleli di chiamate mutative — commit fantasma senza oggetto (index condiviso); (b) `/tmp` non persistente tra chiamate tool — file-ponte dentro il progetto; (c) commit cross-repo solo con index isolato (`GIT_INDEX_FILE` seminato da HEAD; il canone di agent-commit.sh non espone `--repo`). Complementare a HT-057 (varianti diverse della stessa promozione). `#learn`
 
-- [ ] `HT-060` — Codificare il pre-calcolo dello stato nella skill laya canonica: i contratti laya_routing/laya_choice/laya_noul devono guidare il chiamante a passare date/eta/conteggi risolti in campi strutturati (criteria/notes/params), non come testo grezzo nel prompt.
-  - Evidenza hal_system1 rv17 (raw_state_audit in make telemetry-report): noul 13258/73903 (18%) prompt con stato grezzo; decision-family 107/1487 (7%); other 9/348 (3%).
-  - Ref consumer: hal_system1 `T-2C7D5` (audit chiuso, regola: nessuna modifica al server — il fix vive nel chiamante). Fonte liliruli: "do not use a model to compute state you could pre-compute in the harness". `#skill-laya` `#canone`
+- [x] `HT-060` — Pre-calcolo dello stato nella skill laya canonica: Strategy E in
+  `agents/project-skills/laya/SKILL.md` — contratti `laya_routing`/`laya_choice`/`laya_noul`
+  con date/età/conteggi risolti in `criteria`/`notes`/`params`, non testo grezzo nel prompt.
+  Eseguita su indicazione umana 2026-12-12: la carta aperta di `805cc7c` è sostituita da
+  questa chiusura; bump laya 2.4.0 + CHANGELOG; nessuna modifica al server
+  (ref hal_system1 `T-2C7D5`). `#skill-laya` `#canone`

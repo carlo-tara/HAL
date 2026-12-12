@@ -255,3 +255,67 @@ graph TD
 **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato nasconde la linea di base (C0 prima di tutto) e la presenza di una seconda sessione attiva sullo stesso checkout (allowlist rigorosa nei commit, mai `git checkout` su file non propri).
 
 **Handoff**: `product/state/handoff-graph.json` rigenerato (ts 2026-12-11, next C0, 19 nodi); gate di consegna verificati post-fix err/warn.
+
+---
+
+## rv 2026-12-12 — 21 voci aperte (15 agent + 6 human): eredità HT-059 + sblocco HT-038; adozione in 0366ae0, carte in 805cc7c (HEAD, pushato)
+
+- Sorgente: `ToDo.md` (checkbox aperti P1/P2 = 21; + HT-057/HT-058 in «Già fatto» da flush).
+- Delta vs rv 2026-12-11: **+HT-059** (eredità dal cycle hal_seo 2026-12-12: classificatore System 1 mai `writing`, evidenza 127/127 eventi `corrections=0` → nodo N55, P1); **+HT-056** (recupero: era in ToDo P2 dal 2026-12-10 ma non adottata in rv 2026-12-11 — 19 voci; ora nodo N48, spec MCP hal_mcp_tools); **HT-053 riaperta come N39** (la carta è ancora checkbox aperto P2 nel working tree: la promozione in `tool-pitfalls.md` non è mai stata committata — in `805cc7c` solo la carta HT-060); **HT-060 eseguita (indicazione umana 2026-12-12)**: Strategy E codificata nella skill laya (`SKILL.md` 2.4.0 + CHANGELOG); la carta `805cc7c` — rimossa staged e non consegnata — è stata riapposta come `- [x]` in «Già fatto» in attesa di flush `/todo`; nessuna modifica al server (ref hal_system1 `T-2C7D5`); **HT-039 consegnata in `0366ae0`** (discernment-nudge presente in `agents/a-agentzero/SKILL.md:70`, già su `origin/master`) → N49 resta solo verifica/chiusura; **`992d068` non esiste**: l'hash `992d068` citato nella prima stesura di questa sezione non esiste in git (rv 2026-12-11 non lo nomina) — l'adozione Anthropic è entrata con `0366ae0` (tracing + pattern dai repo Anthropic/vendor), le carte `805cc7c`; nel working tree restano solo ToDo.md (card HT-059, righe Verifica/Consegna, rimozione HT-060) e work-graph.md.
+- Rigenerato: `python3 agents/a-agentzero/scripts/graph_work_graph.py --json -o product/state/_work-graph.json` → exit 1 (no `## Loop`/`## Nodi` plan; coerente con rv precedenti, la tabella nodi qui è la fonte).
+
+| id | tipo | owner | HT | bc | files (≤4) | acceptance (sintesi; body in ToDo.md) | stato |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| N36 | human | learn/canone | HT-027 | Igiene apprendimenti | `a-agentzero/learn/references/tool-pitfalls.md`, `product/session-learnings.md` | promozione pitfall con variante rv17 | open |
+| N37 | agent | gateway | HT-032 | Env Laya | `agents/project-skills/laya/SKILL.md` | riga Environment (verificato: assente) | open |
+| N38 | agent | gateway | HT-052 | Igiene repo | `agents/scripts/agent-worktree.sh` | stash/pop + snap (verificato: 0 occorrenze stash) | open |
+| N39 | human | a-agentzero | HT-053 | Igiene apprendimenti | `agents/a-agentzero/learn/references/tool-pitfalls.md` | variante «troncamento multibyte + asserzioni ereditate post-compattazione» promossa: ricetta anti-troncamento + regola di riderivazione | open — /document |
+| N40 | agent | hal_system1 | HT-033 | Gateway Core | `global_config.py`, `gateway_core.py`, `tests/` | soglia/kill criterion n≥150 | open, human gate |
+| N41 | human | a-knowledge | HT-023 | Conoscenza/Office | `a-knowledge/deck-authoring/SKILL.md` | decisione import pptx | open |
+| N42 | human | gateway | HT-049 | Guardia /commit | `inbound_commit_guard.py`, `config/`, `tests/` | cache guards | open |
+| N43 | agent | gateway | HT-043 | Igiene | `Makefile`, `.github/workflows/ci.yml` | gate spec ↔ pytest allineati | open |
+| N44 | agent | gateway | HT-037 | Skill-creator | `a-agentzero/skill-creator/SKILL.md`, `scripts/skill_qa.py` | package_skill (+.zip versionato), gate 7 | open |
+| N45 | agent | a-knowledge | HT-040res | Adozione | `doc_extract`, `a-knowledge/SKILL.md` | ingest OOXML | open |
+| N46 | agent | gateway | HT-041res | Valutazione skill | `scripts/eval-protocol.md`, `skill-creator/` | soglie + 1 eval scenario | open |
+| N47 | agent | a-knowledge | HT-036res | Conoscenza/PDF | `pdf-ops/SKILL.md`, `scripts/pdf_ops.py` | coverage PDF → gate 4 | open |
+| N48 | agent | hal_mcp_tools | HT-056 | Igiene consumer | `docs/architecture.md`, `docs/features.md` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | open |
+| N49 | agent | gateway | HT-039 | Discipline output | `agents/a-agentzero/SKILL.md` (discernment-nudge) | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | done-con-0366ae0 (verifica) |
+| N50 | agent | gateway | HT-042 | Contract test | `tests/`, `docs/` | contract test MCP | open |
+| N51 | human | gateway | HT-005 | System 1 | `laya_intake_class` (consumer) | gold set | open, human |
+| N52 | human | gateway | HT-011 | System 1 | `config/modelli/*.json` | binding soglie + changelog | open |
+| N53 | agent | L0 tool | HT-054 | Skill lifecycle | `scripts/skill_lifecycle.py` | lock/rollback/reconcile op2 | open |
+| N54 | agent | L0 tool | HT-055 | Igiene repo | `agent-todo.py`, `tests/test_agent_todo.py` | flush merge `### Changed` (occorrenze presenti, test mancante) | open-verifica |
+| N55 | agent | gateway + hal_seo | HT-059 | System 1 intake | `laya_intake_class` (consumer hal_seo), prompt/taxonomy gateway | ≥1/127 `writing` o esito documentato; allineare classificazione a `qwen3-30b` (già in test) | open, P1 nuovo |
+| N56 | agent | gateway | HT-038 | Adozione vendor | `a-agentzero/references/mcp_best_practices.md`, `evaluation.md` | reference Anthropic vendorate + licenza + puntatore da `docs/mcp-http.md` | open (gate HT-029 risolto in 74bd7da) |
+
+```mermaid
+flowchart TD
+  C0v[0366ae0 adozioni+tracing · 805cc7c carte in origin; working tree: ToDo+wg] --> G1
+  subgraph G1[commit del working tree ToDo — gate duro]
+    N55[N55 HT-059 intake writing — P1]
+    N56[N56 HT-038 mcp-builder]
+    N37[N37 HT-032 laya env]
+    N38[N38 HT-052 worktree stash]
+    N54[N54 HT-055 flush merge]
+  end
+  G1 --> N53[N53 HT-054 skill lifecycle] --> N44[N44 HT-037 package_skill] --> N46[N46 HT-041 eval]
+  G1 --> N49v[N49 HT-039 done-con-0366ae0 → verifica + close /todo]
+  G1 --> N43[N43 HT-043 gate CI]
+  G1 --> N50[N50 HT-042 contract test]
+  G1 --> N45[N45 HT-040res OOXML] --> N47[N47 HT-036res PDF]
+  N48[N48 HT-056 spec hal_mcp_tools] -. gate human /cycle .-> H2
+  subgraph H2[nodi umani]
+    N36[N36 HT-027 pitfall variante]
+    N41[N41 HT-023 import pptx]
+    N42[N42 HT-049 cache guards]
+    N51[N51 HT-005 gold set]
+    N52[N52 HT-011 binding soglie]
+    N40[N40 HT-033 kill criterion n≥150]
+    N39[N39 HT-053 promo tool-pitfalls]
+  end
+```
+
+- next: **C0-bis** — `/commit` + push del working tree (ToDo.md: +card HT-059 in P1, righe `**Verifica:**`/`**Consegna:**`, chiusura HT-060 `- [x]` in «Già fatto» (sostituisce la carta aperta di `805cc7c`); work-graph.md: questa sezione rv 2026-12-12 con correzioni dei claim `992d068`). Hard blocker: niente commit = niente ground truth per i nodi N39/N55.
+- poi: `/cycle` multi-slice — N55 (P1, l'unico bug attivo con evidenza 127/127), N56, N37, N38, N54; N49 solo verifica/chiusura con `/todo` (flush HT-057/HT-058 in «Già fatto»).
+- Exit criteria: 15 nodi agent chiusi o esplicitamente rinviati a rv successiva (N49 solo verifica); 6 human (N36/N39/N41/N42/N51/N52) restano aperti per costruzione (decisione umana); N54 verificato in tree dopo C0-bis.
+- **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato nasce di nuovo dopo C0-bis (nuovo ciclo /commit).

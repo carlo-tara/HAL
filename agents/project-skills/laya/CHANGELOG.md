@@ -1,5 +1,11 @@
 # Changelog — laya (System 1 Service)
 
+## [2.4.0] - 2026-12-12
+
+### Added
+
+- **Strategy E — Pre-calcolo dello stato (lato chiamante)** (HT-060): i contratti `laya_routing`/`laya_choice`/`laya_noul` richiedono date/età/conteggi già risolti in campi strutturati (`criteria`/`notes`/`params`), mai testo grezzo nel prompt. Evidenza hal_system1 rv17 (`raw_state_audit`): 18% dei prompt `noul` con stato grezzo (13258/73903), 7% decision-family (107/1487), 3% altre (9/348). Regola consumer `T-2C7D5`: nessun fix server-side — la correzione vive nella skill.
+
 ## [2.3.0] - 2026-12-09
 
 ### Added

@@ -1,16 +1,15 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-11T01:09:04Z",
+  "ts": "2026-12-12T09:00:59Z",
   "flags": {
     "y": true
   },
-  "acceptance": "make -C agents pre-commit rc=0 (include skill-qa, check-versions, check-registry); version-chains senza STALE; toth-index senza drift; fence AGENTS.md a 1.20.0; commit C0 con allowlist dei soli file di questa sessione (53 sporchi totali, alcuni di sessione parallela).",
-  "files": "product/state/work-graph.md",
-  "node_id": "",
-  "next": "C0",
-  "summary": "rv 2026-12-11 aggiornato: 19 voci aperte in ToDo.md (tabella N36–N54 = 19 righe verificate, pipe a 9 costanti), C0 = commit+push working tree adozione Anthropic con gate post-fix verdi (skill_qa 0 FAIL/0 WARN su 72 file, version-chains pulite, toth 36 voci drift 0, make -C agents pre-commit e test-unit rc=0, flush: nulla pendente). HT-053/054/055 aggiunte dal lavoro parallelo. N48/N49 done-con-C0; catena agent 12 nodi, human 7 fuori catena.",
-  "brief": "Fonte ToDo.md 19 aperte. C0 = commit via /commit (allowlist slice + trailer [sync:safe]). Poi agent chain: N37 laya env → N38 worktree → N54 flush merge → N40 glossa commit → N43 claude-api → N44 co-authoring → N45 OOXML → N46 temi; ramo N39 promo → N53 audio; umani N36/N41/N42/N47/N50/N51→N52.",
-  "token_budget": 200,
-  "date": "2026-12-11"
+  "acceptance": "rv 2026-12-12 in work-graph.md con tabella 21 righe = checkbox aperti ToDo.md; handoff via handoff-write graph; make -C agents pre-commit rc=0; poi C0-bis = /commit + push del working tree",
+  "files": "product/state/work-graph.md, ToDo.md",
+  "node_id": "N55",
+  "next": "C0-bis",
+  "summary": "rv 2026-12-12: 21 nodi aperti (N36-N56, N39 reintrodotto per HT-053) = 21 checkbox ToDo.md; delta vs rv1211: +HT-059 eredita hal_seo, +HT-056; HT-039 delivered con 0366ae0 (claim 992d068 inesistente, corretto nella sezione); gate C0-bis = commit+push working tree; HT-060 ESEGUITA 2026-12-12 su indicazione umana: Strategy E in laya SKILL.md 2.4.0 (caller-side, nessun fix server, ref T-2C7D5).",
+  "brief": "Fonte ToDo.md 21 aperte (P1 HT-059 HT-027, P2 19) + HT-057/058 in Gia fatto da flush. C0-bis = /commit + push (ToDo.md: +HT-059, righe Verifica/Consegna; wg rv1212). Poi agent chain: N55 HT-059 intake writing (P1) -> N37 laya env -> N38 worktree stash -> N54 flush merge -> N40 glossa commit -> N43 gate CI -> N56 HT-038 mcp-builder. Nodi umani: N36 HT-027, N39 HT-053, N41 HT-023, N42 HT-049, N51 HT-005, N52 HT-011.",
+  "token_budget": 200
 }
