@@ -1,13 +1,19 @@
 {
   "kind": "cycle",
   "cmd": "/cycle",
-  "ts": "2026-12-10T23:57:41Z",
-  "flags": {"y": false},
-  "acceptance": "",
-  "files": "",
-  "node_id": "",
-  "next": "/commit",
-  "summary": "",
+  "ts": "2026-12-12T10:01:46Z",
+  "flags": {
+    "y": false
+  },
+  "acceptance": "HT-027: variante UI stateful in §Tool call paralleli (ghost-send, click-approve fantasma, undo/redo asincrono) con deck+registri+puntatore gemini-slides v1.0.6; bump learn 1.11.1+CHANGELOG. HT-059: esito documentato (route writing esiste; T1-03 a monte 0ec2fcc; residuo tupla events handoffato)",
+  "files": "tests/test_l0_command_canonical.py; agents/a-agentzero/learn/references/tool-pitfalls.md; agents/a-agentzero/learn/SKILL.md; agents/a-agentzero/learn/CHANGELOG.md; ToDo.md; product/state/work-graph.md",
+  "node_id": "N36,N55",
+  "next": "/commit (carburante: 7 file, gate osservati); /todo flush [x]→CHANGELOG",
+  "summary": "phase=ready; gate=make test-unit+make pre-commit; run: TESTUNIT_EXIT=0 (568 OK) + PRECOMMIT_EXIT=0 osservati sul contenuto finale 2026-12-12 (dopo normalization); ready=1. RED witness: PYTEST_EXIT=1 ('UI stateful' assente) → 7/7 green.",
   "brief": "",
-  "token_budget": 200
+  "token_budget": 200,
+  "gate": "make test-unit; make pre-commit",
+  "run": "TESTUNIT_EXIT=0 (568 OK, 14.8s); PRECOMMIT_EXIT=0 (osservati 2026-12-12 su contenuto finale, post-normalization)",
+  "ready": 1,
+  "notes": "RED witness PYTEST_EXIT=1 (UI stateful assente) -> 7/7 green. Laya: placement bullets-in-coda margin .828 direct; HT-059 escalate margin .049 -> decisione S2 esito documentato. Collaterale: edit_file normalizza enfasi md -> diff ridotto a +2 righe pure."
 }

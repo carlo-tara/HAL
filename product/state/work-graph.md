@@ -266,7 +266,7 @@ graph TD
 
 | id | tipo | owner | HT | bc | files (≤4) | acceptance (sintesi; body in ToDo.md) | stato |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| N36 | human | learn/canone | HT-027 | Igiene apprendimenti | `a-agentzero/learn/references/tool-pitfalls.md`, `product/session-learnings.md` | promozione pitfall con variante rv17 | open |
+| N36 | human | learn/canone | HT-027 | Igiene apprendimenti | `a-agentzero/learn/references/tool-pitfalls.md`, `product/session-learnings.md` | promozione pitfall con variante rv17 | closed 2026-12-12 /cycle: variante in §Tool call paralleli, learn 1.11.1, contratto verde |
 | N37 | agent | gateway | HT-032 | Env Laya | `agents/project-skills/laya/SKILL.md` | riga Environment (verificato: assente) | open |
 | N38 | agent | gateway | HT-052 | Igiene repo | `agents/scripts/agent-worktree.sh` | stash/pop + snap (verificato: 0 occorrenze stash) | open |
 | N39 | human | a-agentzero | HT-053 | Igiene apprendimenti | `agents/a-agentzero/learn/references/tool-pitfalls.md` | variante «troncamento multibyte + asserzioni ereditate post-compattazione» promossa: ricetta anti-troncamento + regola di riderivazione | open — /document |
@@ -285,7 +285,7 @@ graph TD
 | N52 | human | gateway | HT-011 | System 1 | `config/modelli/*.json` | binding soglie + changelog | open |
 | N53 | agent | L0 tool | HT-054 | Skill lifecycle | `scripts/skill_lifecycle.py` | lock/rollback/reconcile op2 | open |
 | N54 | agent | L0 tool | HT-055 | Igiene repo | `agent-todo.py`, `tests/test_agent_todo.py` | flush merge `### Changed` (occorrenze presenti, test mancante) | open-verifica |
-| N55 | agent | gateway + hal_seo | HT-059 | System 1 intake | `laya_intake_class` (consumer hal_seo), prompt/taxonomy gateway | ≥1/127 `writing` o esito documentato; allineare classificazione a `qwen3-30b` (già in test) | open, P1 nuovo |
+| N55 | agent | gateway + hal_seo | HT-059 | System 1 intake | `laya_intake_class` (consumer hal_seo), prompt/taxonomy gateway | ≥1/127 `writing` o esito documentato; allineare classificazione a `qwen3-30b` (già in test) | closed 2026-12-12 /cycle esito documentato: T1-03 fissato a monte (0ec2fcc); residuo tupla events handoffato hal_system2 |
 | N56 | agent | gateway | HT-038 | Adozione vendor | `a-agentzero/references/mcp_best_practices.md`, `evaluation.md` | reference Anthropic vendorate + licenza + puntatore da `docs/mcp-http.md` | open (gate HT-029 risolto in 74bd7da) |
 
 ```mermaid

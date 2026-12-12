@@ -1,10 +1,17 @@
 # Changelog — learn
 
+## [1.11.1] - 2026-12-12
+
+### Added
+
+- `references/tool-pitfalls.md` §Tool call paralleli: variante «UI stateful e tool paralleli» (ghost-send, click-approve fantasma, undo/redo asincrono) con evidenze InnerCircle (deck `1DrdzY6i…`, registri SL-1207-04/05, SL-1209-05/06) e puntatore alla skill consumer `gemini-slides` v1.0.6 «Regola ZERO» — promozione HT-027 (carburante HT-053, protocollo a sonde).
+
 ## [1.11.0] - 2026-12-10
 
 ### Added
 
 - §Osservazioni (P1.3, modello Observations di Hindsight, MIT): dopo ogni `/learn !` il registro append-only viene consolidato in credenze con `proof_count`, fonti e `history` (refine-not-overwrite) via `agents/a-agentzero/scripts/learn_consolidate.py` (stdlib, deterministico, 0-LLM); `/learn ?` consulta prima `OBSERVATIONS.md` e riporta i duplicati come «già in osservazione». Output: `agents/observations.jsonl` + `agents/OBSERVATIONS.md`. Workflow `!` +1 passo (5. rigenera osservazioni). Test: `tests/test_learn_consolidate.py` (8).
+
 ## [1.10.0] - 2026-12-10
 
 ### Added

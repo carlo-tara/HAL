@@ -79,6 +79,26 @@ class TestLearnPitfallPath(unittest.TestCase):
         )
         self.assertIn(f"[{m.group(1)}]", LEARN_CL.read_text(encoding="utf-8"))
 
+    def test_pitfalls_variante_ui_stateful(self) -> None:
+        # HT-027 (2026-12-12): contratto — le tre varianti InnerCircle su UI
+        # stateful (ghost-send, click-approve fantasma, undo/redo asincrono)
+        # stanno dentro §Tool call paralleli, con le evidenze (deck, registri)
+        # e il puntatore alla regola consumer che le applica già.
+        text = PITFALLS.read_text(encoding="utf-8")
+        start = text.index("## Tool call paralleli")
+        end = text.find("\n## ", start + 10)
+        sezione = text[start : end if end != -1 else len(text)]
+        for marker in (
+            "UI stateful",
+            "ghost-send",
+            "click-approve fantasma",
+            "undo/redo",
+            "1DrdzY6iCQj4KmpCONato7VYehCPSSrHFCQCGeweatbY",
+            "SL-1207-04",
+            "gemini-slides",
+        ):
+            self.assertIn(marker, sezione, marker)
+
 
 if __name__ == "__main__":
     unittest.main()
