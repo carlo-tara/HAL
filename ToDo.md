@@ -107,3 +107,7 @@ Delta 2026-11-18 (sessione HT-005): consegnati strumento e draft oro — `benchm
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
+
+- [ ] `HT-057` — Riversare in `a-agentzero/learn/references/tool-pitfalls.md` due varianti hal_system2 (delega da `T2-23`): (1) canale risultati replay/stale: sotto output intermittente vuoto, la scrittura va comprovata per count (`grep -c` su markers, `wc -l`) e mai re-read del contenuto; (2) ghost-file: un hit grep su path X non diventa claim su path Y — escalation `test -f` → grep mirato → `find` bounded. Contratto: `agents/` non toccabile dai consumer; la sessione promotrice prepara il testo, hal_gateway lo verifica e promuove. `#policy` · P2
+
+- [ ] `HT-058` — Appendere in `a-agentzero/learn/references/tool-pitfalls.md` le lezioni hal_system1 di `/learn #29` (ref consumer `T-8D3B1`, registro chiuso come mossa): (a) output fabricato da batch paralleli di chiamate mutative — commit fantasma senza oggetto (index condiviso); (b) `/tmp` non persistente tra chiamate tool — file-ponte dentro il progetto; (c) commit cross-repo solo con index isolato (`GIT_INDEX_FILE` seminato da HEAD; il canone di agent-commit.sh non espone `--repo`). Complementare a HT-057 (varianti diverse della stessa promozione). `#learn`
