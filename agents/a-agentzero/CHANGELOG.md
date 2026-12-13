@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.23.0] - 2026-12-13
+
+### Added
+
+- Learn (HT-057, delega hal_system2 `docs/27` T2-23): variante «ghost-file» in `references/tool-pitfalls.md` §Strumenti risultati replay/stale — un hit grep su path X non fonda claim su path Y; oracolo = verifica mirata + secondo canale. Variante (1) della delega già coperta dai bullet 2026-12-10 (prove per count, no re-read).
+
 ## [1.22.0] - 2026-12-13
 
 ### Added

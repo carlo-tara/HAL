@@ -1,15 +1,13 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-12T09:00:59Z",
-  "flags": {
-    "y": true
-  },
-  "acceptance": "rv 2026-12-12 in work-graph.md con tabella 21 righe = checkbox aperti ToDo.md; handoff via handoff-write graph; make -C agents pre-commit rc=0; poi C0-bis = /commit + push del working tree",
+  "ts": "2026-12-13T18:00:19Z",
+  "flags": {"y": true},
+  "acceptance": "rv 2026-12-13 in work-graph.md con tabella 35 righe = 33 checkbox aperti ToDo.md + 2 chiusure in-cycle (HT-055, HT-057); handoff via handoff-write graph; make -C agents pre-commit rc=0; gate C0-ter: commit delle artefatti di graph in questo stesso turno",
   "files": "product/state/work-graph.md, ToDo.md",
-  "node_id": "N55",
-  "next": "C0-bis",
-  "summary": "rv 2026-12-12: 21 nodi aperti (N36-N56, N39 reintrodotto per HT-053) = 21 checkbox ToDo.md; delta vs rv1211: +HT-059 eredita hal_seo, +HT-056; HT-039 delivered con 0366ae0 (claim 992d068 inesistente, corretto nella sezione); gate C0-bis = commit+push working tree; HT-060 ESEGUITA 2026-12-12 su indicazione umana: Strategy E in laya SKILL.md 2.4.0 (caller-side, nessun fix server, ref T-2C7D5).",
-  "brief": "Fonte ToDo.md 21 aperte (P1 HT-059 HT-027, P2 19) + HT-057/058 in Gia fatto da flush. C0-bis = /commit + push (ToDo.md: +HT-059, righe Verifica/Consegna; wg rv1212). Poi agent chain: N55 HT-059 intake writing (P1) -> N37 laya env -> N38 worktree stash -> N54 flush merge -> N40 glossa commit -> N43 gate CI -> N56 HT-038 mcp-builder. Nodi umani: N36 HT-027, N39 HT-053, N41 HT-023, N42 HT-049, N51 HT-005, N52 HT-011.",
+  "node_id": "N57",
+  "next": "/cycle N57",
+  "summary": "rv 2026-12-13: 35 righe = 33 aperte (HT-055/HT-057 chiuse in-cycle) + 2 chiusi da rv1212 (HT-027, HT-059); 19 carry rv1212 (ID stabili), 16 nuovi (N57-N72). P1: HT-062 (N57 agent-todo tag), HT-063 (N58 lane), HT-077 (N59 gate bake). HT-057 riversata: variante ghost-file in tool-pitfalls §replay/stale (a-agentzero 1.23.0); variante replay già dal 2026-12-10. HT-055 chiusa con prova 0606f6c+test.",
+  "brief": "Primo nodo N57 HT-062 P1: fix agent-todo.py per tag a squadrella, test-first; poi N58 HT-063 e N59 HT-077 (bake). Chain P2 agent per dipendenze in ToDo.md; 16 nodi #human fuori lane. C0-ter = commit di questopera via agent-commit.sh (--push) nello stesso turno; poi /cycle N57.",
   "token_budget": 200
 }

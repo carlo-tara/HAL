@@ -8,7 +8,7 @@
       "parent": null,
       "path": "agents/a-agentzero/SKILL.md",
       "present": true,
-      "version": "1.22.0"
+      "version": "1.23.0"
     },
     {
       "description": "Agente L1 per piloti B2B e contact/account research: orchestra il profilo B2B e include la skill enrichment per ricerca ICP, CRM cascade e lead valid…",
@@ -372,7 +372,7 @@
     }
   ],
   "metadata": {
-    "agentzero_version": "1.22.0",
+    "agentzero_version": "1.23.0",
     "counts": {
       "agent": 9,
       "bundled": 11,

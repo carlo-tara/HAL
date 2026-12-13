@@ -213,9 +213,9 @@ graph TD
 | N42 | human | gateway | HT-049 | Igiene repo | `.gitignore` | cache rigettata | open #human — banale, candidabile a delega |
 | N43 | agent | gateway | HT-043 | Docs | `a-agentzero/references/claude-api.md` + pin | vendoring con LICENSE per-skill | open — /document |
 | N44 | agent | a-copywriter | HT-037 | Adozione | `a-copywriter/SKILL.md` + references | workflow doc-coauthoring + guard-rail anti-slop | open — distillazione upstream |
-| N45 | agent | a-knowledge | HT-040res | Adozione | `doc_extract`, `a-knowledge/SKILL.md` | ingest OOXML (docx/xlsx/pptx) nell'estrazione | open — residuo consegna parziale |
-| N46 | agent | a-design | HT-041res | Adozione | `a-design` references | temi brand (theme-factory) | open — residuo (b) non fatto |
-| N47 | human | gateway | HT-036res | Adozione | skill trigger | accuratezza trigger skill-creator su L1/L2 | open dopo C0 |
+| N45 | agent | a-knowledge | HT-040 | Adozione | `doc_extract`, `a-knowledge/SKILL.md` | ingest OOXML (docx/xlsx/pptx) nell'estrazione | open — residuo consegna parziale |
+| N46 | agent | a-design | HT-041 | Adozione | `a-design` references | temi brand (theme-factory) | open — residuo (b) non fatto |
+| N47 | human | gateway | HT-036 | Adozione | skill trigger | accuratezza trigger skill-creator su L1/L2 | open dopo C0 |
 | N48 | agent | gateway | HT-038 | Adozione | — (consegna in tree) | reference MCP distillata | done-con-C0 |
 | N49 | agent | gateway | HT-039 | Adozione | — (consegna in tree) | discernment-nudge in canone | done-con-C0 |
 | N50 | human | harness | HT-042 | Canone | frontmatter canone | conformità agentskills.io | open #human |
@@ -275,9 +275,9 @@ graph TD
 | N42 | human | gateway | HT-049 | Guardia /commit | `inbound_commit_guard.py`, `config/`, `tests/` | cache guards | open |
 | N43 | agent | gateway | HT-043 | Igiene | `Makefile`, `.github/workflows/ci.yml` | gate spec ↔ pytest allineati | open |
 | N44 | agent | gateway | HT-037 | Skill-creator | `a-agentzero/skill-creator/SKILL.md`, `scripts/skill_qa.py` | package_skill (+.zip versionato), gate 7 | open |
-| N45 | agent | a-knowledge | HT-040res | Adozione | `doc_extract`, `a-knowledge/SKILL.md` | ingest OOXML | open |
-| N46 | agent | gateway | HT-041res | Valutazione skill | `scripts/eval-protocol.md`, `skill-creator/` | soglie + 1 eval scenario | open |
-| N47 | agent | a-knowledge | HT-036res | Conoscenza/PDF | `pdf-ops/SKILL.md`, `scripts/pdf_ops.py` | coverage PDF → gate 4 | open |
+| N45 | agent | a-knowledge | HT-040 | Adozione | `doc_extract`, `a-knowledge/SKILL.md` | ingest OOXML | open |
+| N46 | agent | gateway | HT-041 | Valutazione skill | `scripts/eval-protocol.md`, `skill-creator/` | soglie + 1 eval scenario | open |
+| N47 | agent | a-knowledge | HT-036 | Conoscenza/PDF | `pdf-ops/SKILL.md`, `scripts/pdf_ops.py` | coverage PDF → gate 4 | open |
 | N48 | agent | hal_mcp_tools | HT-056 | Igiene consumer | `docs/architecture.md`, `docs/features.md` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | open |
 | N49 | agent | gateway | HT-039 | Discipline output | `agents/a-agentzero/SKILL.md` (discernment-nudge) | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | done-con-0366ae0 (verifica) |
 | N50 | agent | gateway | HT-042 | Contract test | `tests/`, `docs/` | contract test MCP | open |
@@ -302,7 +302,7 @@ flowchart TD
   G1 --> N49v[N49 HT-039 done-con-0366ae0 → verifica + close /todo]
   G1 --> N43[N43 HT-043 gate CI]
   G1 --> N50[N50 HT-042 contract test]
-  G1 --> N45[N45 HT-040res OOXML] --> N47[N47 HT-036res PDF]
+  G1 --> N45[N45 HT-040 OOXML] --> N47[N47 HT-036 PDF]
   N48[N48 HT-056 spec hal_mcp_tools] -. gate human /cycle .-> H2
   subgraph H2[nodi umani]
     N36[N36 HT-027 pitfall variante]
@@ -319,3 +319,107 @@ flowchart TD
 - poi: `/cycle` multi-slice — N55 (P1, l'unico bug attivo con evidenza 127/127), N56, N37, N38, N54; N49 solo verifica/chiusura con `/todo` (flush HT-057/HT-058 in «Già fatto»).
 - Exit criteria: 15 nodi agent chiusi o esplicitamente rinviati a rv successiva (N49 solo verifica); 6 human (N36/N39/N41/N42/N51/N52) restano aperti per costruzione (decisione umana); N54 verificato in tree dopo C0-bis.
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato nasce di nuovo dopo C0-bis (nuovo ciclo /commit).
+
+---
+
+## rv 2026-12-13 — 35 voci aperte (17 agent + 18 human): refresh da ToDo.md; 19 carry rv1212, 16 nuovi, chiusi da rv1212: HT-027, HT-059 — HT-055/HT-057 chiuse in-cycle 2026-12-13 (33 aperte)
+
+- **Sorgente**: `ToDo.md` (md5 07c88c2f) — 33 card `- [ ]` aperte + HT-055/HT-057 chiuse in-cycle dopo le flush [Unreleased] 2026-12-13
+- **Metodo**: `/graph -y` — rigenerato da `.gen_rv1213.py`; nomenclatura H/M/T invariata
+- **Delta vs rv 2026-12-12**: −2 chiusi (HT-027, HT-059), +16 nuovi (HT-062/063/077/064/065/070/071/072/075/076/078/081/082/083 e riaperte HT-057/058)
+- **Blocchi**: HT-062, HT-063, HT-077 (G1) = prerequisiti del ciclo; HT-065 ha dipendenza esterna (host GPU ≥40GB)
+- **Rischio**: basso—medio; le carte umane (18) non sono schedulabili dall'agente
+- **Prossimo**: `/cycle` su G1, poi `/slice` per Nodi chain
+- **Acceptance**: righe tabella = 35; `handoff-graph.json` `next = N57`; `make -C agents pre-commit` verde
+
+| id | tipo | owner | HT | titolo | files (≤3) | acceptance (sintesi; body in ToDo.md) | stato |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| N57 | agent | L0 tool | HT-062 | `agent-todo.py` (L0) non conosce i tag a squadrella delle ca | `agent-todo.py`, `make_entry`, `re.findall(r"` | `agent-todo | open, new |
+| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e or | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | open, new |
+| N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embedding.in 2026-11-10 « | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, new |
+| N38 | agent | gateway | HT-052 | Presa worktree a zero rumore: autostash da recuperare/purge, | `.wt/snap` | stash/pop + snap (verificato: 0 occorrenze stash) | carry rv1212 |
+| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: glossa `feat` da es | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | carry rv1212 |
+| N43 | agent | gateway | HT-043 | Vendorizzare la libreria reference `claude-api/shared/` (ant | `claude-api/shared/`, `#docs` | gate spec ↔ pytest allineati | carry rv1212 |
+| N45 | agent | a-knowledge | HT-040 | pack documenti ufficio (pdf/docx/xlsx/pptx di anthropics/ski | `#cycle` | ingest OOXML | carry rv1212 |
+| N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-design: (a) regole anti | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | carry rv1212 |
+| N48 | agent | hal_mcp_tools | HT-056 | Residui umani dell’integrazione CLI-Anything spostati dal co | `hal_mcp_tools`, `MT-09`, `a-agentzero-1.20.0` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | carry rv1212 |
+| N54 | agent | L0 tool | HT-055 | Flush del ToDo (agent-todo.py): le sezioni chiuse vanno **fu | `### Added`, `### Changed`, `### Added` | flush merge `### Changed` (occorrenze presenti, test mancante) | closed 2026-12-13 (0606f6c, test + check-changelog) |
+| N56 | agent | gateway | HT-038 | mcp-builder nel canone: portare `reference/mcp_best_practice | `reference/mcp_best_practices.md`, `reference/evaluation.md`, `mcp_registry` | reference Anthropic vendorate + licenza + puntatore da `docs/mcp-http. | carry rv1212 |
+| N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_models.py --apply` risc | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/.config/zed/settings.json`, `json.dumps` | `/var/www/hal_system2/scripts/update_models | open, new |
+| N62 | agent | a-agentzero | HT-057 | Riversare in `a-agentzero/learn/references/tool-pitfalls.md` | `a-agentzero/learn/references/tool-pitfalls.md`, `T2-23`, `grep -c` | Riversare in `a-agentzero/learn/references/tool-pitfalls | closed 2026-12-13 (HT-057 → §246, a-agentzero 1.23.0) |
+| N63 | agent | a-agentzero | HT-058 | Appendere in `a-agentzero/learn/references/tool-pitfalls.md` | `a-agentzero/learn/references/tool-pitfalls.md`, `/learn #29`, `T-8D3B1` | Appendere in `a-agentzero/learn/references/tool-pitfalls | open, new |
+| N67 | agent | hal_system1 | HT-075 | Osservazione continua della scala System 1.5 (integrazione v | `make mcp-report`, `telemetry-report`, `hal_vegaml` | Osservazione continua della scala System 1 | open, new |
+| N69 | agent | hal_system1 | HT-078 | Allineare il contratto dell'artefatto di calibrazione tra ge | `fit_calibrate.py`, `sha256`, `laya_gate.calibration_sha` | Allineare il contratto dell'artefatto di calibrazione tra generatore e | open, new |
+| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E`: `lay | `laya_bake_*`, `T-7C15E`, `laya_bake_status` | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E` | open, new |
+| N37 | human | gateway | HT-032 | Sezione Environment nella skill laya canonica: documentare i | `agents/project-skills/laya/SKILL.md`, `LAYA_CACHE_HIT_SLIM`, `LAYA_SINGLE_FLIGHT` | riga Environment (verificato: assente) | carry rv1212 |
+| N39 | human | a-agentzero | HT-053 | Promuovere in `a-agentzero/learn/references/tool-pitfalls.md | `a-agentzero/learn/references/tool-pitfalls.md`, `product/session-learnings.md`, `harness-hal-translate` | variante «troncamento multibyte + asserzioni ereditate post-compattazi | carry rv1212 |
+| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certificati dei datasourc | `demo`, `knowledge`, `#human` | decisione import pptx | carry rv1212 |
+| N42 | human | gateway | HT-049 | `/commit` senza guardia cache: `.gitignore` del gateway non | `/commit`, `.gitignore`, `logs/` | cache guards | carry rv1212 |
+| N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (Anthropic: Context → | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | carry rv1212 |
+| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator` (Anthropic skill | `skill-creator`, `quick_validate`, `#human` | coverage PDF → gate 4 | carry rv1212 |
+| N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di riesame (2-3 doman | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | carry rv1212 |
+| N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agentskills.io): regole | `#human` | contract test MCP | carry rv1212 |
+| N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Laya (~200 casi/famig | `#human` | gold set | carry rv1212 |
+| N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da `HT-010` (ricalib | `laya_gate`, `#human` | binding soglie + changelog | carry rv1212 |
+| N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" per il canone (orig | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | carry rv1212 |
+| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`): | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE_URL` | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | open, new |
+| N64 | human | hal_system1 | HT-070 | [docs] Canone: sezione «Fit + Calibrate» nella skill `laya` | `laya`, `calibrated_set`, `noul` | [docs] Canone | open, new |
+| N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/35 §3.5): PCA+logr | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | open, new |
+| N66 | human | hal_memory | HT-072 | hal_memory — calibrazione recall lato caller (docs/35 §3.6): | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3 | open, new |
+| N68 | human | hal_vegaml | HT-076 | Fence consumer dopo la skill canonica `vegaml` 1.0.0: il dry | `vegaml`, `python3 agents/scripts/hal-contract.py`, `fence refresh` | Fence consumer dopo la skill canonica `vegaml` 1 | open, new |
+| N71 | human | hal_system1 | HT-082 | [docs] `docs/37` + tassonomia canonica «dove scrivere una sk | `docs/37`, `laya`, `/version` | [docs] `docs/37` + tassonomia canonica «dove scrivere una skill» | open, new |
+| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake (`laya_gate.py`): r | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | open, new |
+
+```mermaid
+flowchart TD
+  ROOT[rv 2026-12-13 · 35 nodi · sorgente ToDo.md c4c4f229] --> G1
+  subgraph G1[P0/P1 — 3 nodi, primo gate]
+    N57[HT-062 `agent-todo.py` (L0) non conos]
+    N58[HT-063 Riesaminare disponibilità `qwe]
+    N59[HT-077 Gate della bake nei pesi (arti]
+  end
+  G1 --> G2
+  subgraph G2[agent P2 — 14 nodi]
+    N38[HT-052]
+    N40[HT-033]
+    N43[HT-043]
+    N45[HT-040]
+    N46[HT-041]
+    N48[HT-056]
+    N54[HT-055]
+    N56[HT-038]
+    N60[HT-064]
+    N62[HT-057]
+    N63[HT-058]
+    N67[HT-075]
+    N69[HT-078]
+    N70[HT-081]
+  end
+  G2 -. gate umano .-> G3
+  subgraph G3[human P2 — 18 nodi]
+    N37[HT-032]
+    N39[HT-053]
+    N41[HT-023]
+    N42[HT-049]
+    N44[HT-037]
+    N47[HT-036]
+    N49[HT-039]
+    N50[HT-042]
+    N51[HT-005]
+    N52[HT-011]
+    N53[HT-054]
+    N61[HT-065]
+    N64[HT-070]
+    N65[HT-071]
+    N66[HT-072]
+    N68[HT-076]
+    N71[HT-082]
+    N72[HT-083]
+  end
+```
+
+- **next**: **N57** — `/cycle` su G1 (HT-062, HT-063, HT-077)
+- **poi**: chain agent P2 in G2 (bake→gate HT-077, allineamento HT-078, registro laya_bake HT-081, osservabilità HT-075, fence HT-076…)
+- **Termination**: rigenerare il graph a ogni flush di ToDo.md o chiusura di ≥3 nodi; stop quando G1 vuoto
+- **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree sporco non committato na il graph (→ `/commit` prima)
+
