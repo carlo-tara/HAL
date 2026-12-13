@@ -67,6 +67,7 @@ PROJECT_SKILLS = [
     "project-skills/laya",
     "project-skills/harness-hal",
     "project-skills/hal-docs",
+    "project-skills/vegaml",
 ]
 COMMANDS = [
     "version",

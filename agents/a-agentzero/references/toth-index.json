@@ -241,6 +241,16 @@
       "version": "1.0.1"
     },
     {
+      "description": "Interfaccia per Vega (hal_vegaml): decisioni non-autogressive su alternative discrete con probabilità calibrate, astensione semantica, rischio numeri…",
+      "host": null,
+      "kind": "project",
+      "name": "vegaml",
+      "parent": null,
+      "path": "agents/project-skills/vegaml/SKILL.md",
+      "present": true,
+      "version": "1.0.0"
+    },
+    {
       "description": "",
       "host": null,
       "kind": "command",
@@ -367,7 +377,7 @@
       "agent": 9,
       "bundled": 11,
       "command": 12,
-      "project": 4
+      "project": 5
     },
     "drift": [],
     "note": "present=false = drift del canone: voce listata ma sorgente assente; correggere la lista o aggiungere il bundle, poi rigenerare",
