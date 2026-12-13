@@ -43,7 +43,7 @@
     {
       "id": "hal_system1",
       "repo": "/var/www/hal_system1",
-      "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo.",
+      "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto|review|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale (HT-068/069).",
       "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1.",
       "entry_http": "python3 mcp_http.py",
       "port_local": 8092,

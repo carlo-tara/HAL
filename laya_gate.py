@@ -152,3 +152,188 @@ def decision_recommendation(
     if margin >= unclear:
         return "accept_with_caution"
     return "escalate_system2"
+# ---------------------------------------------------------------------------
+# HT-068 — Il loop di calibrazione come consumatore normativo (docs/35 §3.1–3.2).
+# L'artefatto `calibration-vN.json` (prodotto da fit_calibrate, T-CF110) è la
+# versione NORMATIVA delle bande; `LAYA_CALIBRATION_TABLE` resta descrittiva
+# (telemetria). Qui solo lettura/validazione: integrità sha256, freschezza,
+# guardia Wilson (auto mai con n basso o LB sotto target), temperatura, set
+# conformal, applicazione banda. Un artefatto rotto = artefatto assente: il
+# gate degrada sulla scala margin, mai eccezioni.
+# ---------------------------------------------------------------------------
+
+import hashlib
+import json
+import math
+import re
+
+CALIBRATION_MAX_AGE_DAYS_DEFAULT = 14
+CALIBRATION_N_MIN_DEFAULT = 30
+CALIBRATION_TARGET_DEFAULT = 0.90
+_CALIB_NAME_RE = re.compile(r"^calibration-v(\d+)\.json$")
+
+
+def calibration_sha(payload: dict) -> str:
+    """sha256 canonico dell'artefatto (senza il campo `sha256` stesso)."""
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def _calibration_latest(directory: str):
+    """Il file `calibration-v<N>.json` con N massimo (bump = atto deliberato)."""
+    best, best_n = None, -1
+    try:
+        names = os.listdir(directory)
+    except OSError:
+        return None
+    for name in names:
+        m = _CALIB_NAME_RE.match(name)
+        if m and int(m.group(1)) > best_n:
+            best, best_n = os.path.join(directory, name), int(m.group(1))
+    return best
+
+
+def load_calibration(artifact_path=None, directory=None, now=None, max_age_days=None):
+    """Carica l'artefatto normativo: (doc | None, reason | None).
+
+    Motivi: `sha-mismatch` | `stale` | `malformed`. `(None, None)` = assente:
+    non è un errore, è la condizione naturale di shadow prima del primo bump
+    (T-CF110). Envar: LAYA_CALIBRATION_ARTIFACT, LAYA_CALIBRATION_DIR,
+    LAYA_CALIBRATION_MAX_AGE_DAYS (default 14).
+    """
+    from datetime import datetime, timedelta, timezone
+
+    if artifact_path is None:
+        artifact_path = (
+            os.environ.get("LAYA_CALIBRATION_ARTIFACT") or ""
+        ).strip() or None
+    if directory is None:
+        directory = (
+            os.environ.get("LAYA_CALIBRATION_DIR") or ""
+        ).strip() or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "benchmarks"
+        )
+    if max_age_days is None:
+        try:
+            max_age_days = float(
+                os.environ.get("LAYA_CALIBRATION_MAX_AGE_DAYS")
+                or CALIBRATION_MAX_AGE_DAYS_DEFAULT
+            )
+        except ValueError:
+            max_age_days = CALIBRATION_MAX_AGE_DAYS_DEFAULT
+    path = artifact_path or _calibration_latest(directory)
+    if not path or not os.path.isfile(path):
+        return None, None
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError):
+        return None, "malformed"
+    if not isinstance(doc, dict) or any(
+        k not in doc for k in ("version", "generated_at", "sha256", "families")
+    ):
+        return None, "malformed"
+    body = {k: doc[k] for k in ("version", "generated_at", "families")}
+    if calibration_sha(body) != doc["sha256"]:
+        return None, "sha-mismatch"
+    try:
+        generated = datetime.fromisoformat(str(doc["generated_at"]))
+        if generated.tzinfo is None:
+            generated = generated.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None, "malformed"
+    if (now or datetime.now(timezone.utc)) - generated > timedelta(days=max_age_days):
+        return None, "stale"
+    return doc, None
+
+
+def calibration_band(artifact, family: str, margin):
+    """Banda d'arte per (famiglia, margin), con guardia anti-regressione.
+
+    Auto solo se la famiglia è KEPT e la banda lo dichiara, con n >= n_min e
+    Wilson LB >= target_precision: un bug del generatore non concede mai
+    automisura al consumer (docs/35 §5: pavimento n, mai auto per decreto).
+    """
+    fam = (artifact.get("families") or {}).get(family) or {}
+    if fam.get("status") != "KEPT" or margin is None:
+        return None
+    try:
+        n_min = int(fam.get("n_min", CALIBRATION_N_MIN_DEFAULT))
+        target = float(fam.get("target_precision", CALIBRATION_TARGET_DEFAULT))
+    except (TypeError, ValueError):
+        return None
+    for band in fam.get("bands") or []:
+        lo = band.get("lo")
+        hi = band.get("hi")
+        lo = float("-inf") if lo is None else float(lo)
+        if hi is None or lo <= float(margin) < float(hi):
+            verdict = band.get("verdict")
+            if verdict not in ("auto", "review", "escalate"):
+                verdict = "review"
+            if verdict == "auto" and (
+                int(band.get("n", 0)) < n_min
+                or float(band.get("wilson_lb", 0.0)) < target
+            ):
+                verdict = "review"  # guardia: mai auto con prove insufficienti
+            return dict(band, verdict=verdict)
+    return None
+
+
+def calibrated_probabilities(probs, temperature):
+    """Temperature scaling: softmax(log p / T). T assente/<=0 = identità."""
+    if not probs:
+        return probs
+    try:
+        t = float(temperature)
+    except (TypeError, ValueError):
+        return dict(probs)
+    if t <= 0:
+        return dict(probs)
+    logits = {k: math.log(max(float(p), 1e-12)) / t for k, p in probs.items()}
+    top = max(logits.values())
+    exps = {k: math.exp(v - top) for k, v in logits.items()}
+    s = sum(exps.values()) or 1.0
+    return {k: v / s for k, v in exps.items()}
+
+
+def calibration_conformal_set(cal_probs, coverage: float = CALIBRATION_TARGET_DEFAULT):
+    """Insieme conformal minimale: prefisso ordinato per probabilità calibrata
+    la cui cumulata raggiunge la copertura. Quando sbaglia, sbaglia onestamente:
+    la label vera c'è con probabilità >= copertura (docs/35 §3.1).
+    """
+    if not cal_probs:
+        return []
+    try:
+        cov = float(coverage)
+    except (TypeError, ValueError):
+        cov = CALIBRATION_TARGET_DEFAULT
+    ordered = sorted(cal_probs, key=lambda k: -float(cal_probs[k]))
+    acc, out = 0.0, []
+    for label in ordered:
+        out.append(label)
+        acc += float(cal_probs[label])
+        if acc >= cov or len(out) == len(ordered):
+            break
+    return out
+
+
+def apply_calibration_band(recommendation: str, verdict, k_forced: bool = False) -> str:
+    """Banda → raccomandazione. La banda NON scavalca mai il gate k>=4
+    (T-73140: a k>=4 System 1 only ranks) e non promuove mai oltre auto
+    certificato: review declassa direct, escalate oscura direct.
+    """
+    if verdict is None:
+        return recommendation
+    if k_forced:
+        return "escalate_system2"
+    if verdict == "auto":
+        return "system1_direct"
+    if verdict == "review":
+        return (
+            "accept_with_caution"
+            if recommendation == "system1_direct"
+            else recommendation
+        )
+    if verdict == "escalate":
+        return "escalate_system2"
+    return recommendation

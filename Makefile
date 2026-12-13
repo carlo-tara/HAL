@@ -9,7 +9,7 @@ PYTHON := python3
 QUIET ?= 1
 LOG_DIR := logs
 
-.PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast \
+.PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast check-calibration \
 	mcp-http mcp-catalog mcp-health mcp-report mcp-gate status-all \
 	docs-skill check-docs-skill \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
@@ -21,6 +21,9 @@ help: ## Mostra i target della Platform API
 
 check-secrets: ## Secret scanner (scripts/check_secrets.py)
 	$(PYTHON) scripts/check_secrets.py
+
+check-calibration: ## Gate artefatto calibrazione (integrita+freshness; N/A se assente)
+	$(PYTHON) scripts/check_calibration.py
 
 check-deps: ## Dependency audit (scripts/check_deps.py)
 	$(PYTHON) scripts/check_deps.py
@@ -100,7 +103,7 @@ seed-data: ## N/A — vedi L2 harness-hal
 
 # --- Gate ---
 
-pre-commit: check-secrets check-deps check-sast check-docs-skill ## DevSecOps (CI-first) + syntax gate (compileall)
+pre-commit: check-secrets check-deps check-sast check-docs-skill check-calibration ## DevSecOps (CI-first) + syntax gate (compileall)
 	$(PYTHON) -m compileall -q *.py scripts
 
 check-standards: pre-commit ## Alias pre-commit
