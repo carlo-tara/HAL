@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.6] - 2026-12-14
+
+### Changed
+
+- `references/tool-pitfalls.md`: accodata ricorrenza hal_vegaml (/learn ! + /graph + /todo, 2026-12-13/14) in §Strumenti — collasso replay cross-file (riga CHANGELOG replayata come ToDo) e edit_file con diff verosimile ma non richiesto; nessuna regola nuova, predittore novità riconfermato.
+
 ## [1.11.5] - 2026-12-13
 
 ### Added
