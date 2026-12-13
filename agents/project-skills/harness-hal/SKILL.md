@@ -1,7 +1,7 @@
 ---
 name: harness-hal
 extends: a-harness
-version: 1.1.9
+version: 1.1.10
 extends-version: 1.12.0
 description: >-
   Reason why: senza specchio CI e bootstrap, ogni sessione sul gateway re-inventa i gate.
@@ -82,7 +82,21 @@ version-chains/sync). `/steward` root non tocca `agents/Makefile` e viceversa.
    runtime.env). I cataloghi `./models/*.json` (un file per lane; header
    `active` = master switch famiglia condiviso con `app/providers/registry.py`)
    sono il riferimento per rigenerare il blocco `System2.available_models` di
-   Zed via `/update-models` (`scripts/update_models.py --check/--apply`).
+   Zed via `/update-models`
+   (`/var/www/hal_system2/scripts/update_models.py --check/--apply` — cataloghi e
+   script vivono in hal_system2, non qui; evidenza sessione selettore Qwen4
+   2026-12-12). Regole del flusso: l'entry entra nel blocco solo con
+   `gateway_config.zed.enabled: true`; capacità e `max_tokens` si leggono dal
+   `gateway_config` del **catalogo** — flag assente ⇒ entry generata
+   `tools:false` (modello inerte per gli agenti); `--apply` riscrive tutto
+   `settings.json` perdendo i commenti JSONC (backup
+   `settings.json.bak-update-models-*`; bug → ToDo HT-064); `providers.yaml` è
+   montato ro e caricato all'avvio ⇒ dopo edit degli ids
+   `docker restart hal_system2-orchestrator` (health ~2 s); mai esporre un id non
+   armato o non servito: lane dormiente risponde `404 provider_not_armed` e Zed
+   la mostra come «unexpected error» (pulsante morto). Probe prima del flag:
+   `/v1/models` + chat reale sull'id, nudo e prefissato (token plan nudi, PAYG
+   `[FT]`, orcarouter `qwen/...`).
    Default cambiati → aggiornare i test contratto (`test_compose_ollama`,
    `test_models_catalog`). Dettagli: `docs/operativo.md` § «.env = soli secret»
    e § «Cataloghi modelli».
@@ -90,7 +104,7 @@ version-chains/sync). `/steward` root non tocca `agents/Makefile` e viceversa.
    built da `/var/www/hal_system1` (Dockerfile `COPY *.py .`: include il mirror gateway
    `global_config.py`/`router.py`), l'orchestratore uvicorn:8910 da `/var/www/hal_system2`. Modificare
    un `.py` in `hal_gateway` **non** raggiunge il container vivo: `cd /var/www/<repo-build> &&
-   docker compose up -d --build`, poi verifica `GET /health` (`laya_health`: `ok`, `device=cuda`,
+docker compose up -d --build`, poi verifica `GET /health` (`laya_health`: `ok`, `device=cuda`,
    VRAM). `providers.yaml`/`docker-compose.yml` vivono nell'immagine; `runtime.env` host non è letto
    (coerente con la regola 6). Evidenza: sessione `/version patch`→`/learn` 2026-11-18.
 

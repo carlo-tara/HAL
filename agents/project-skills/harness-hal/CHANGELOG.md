@@ -2,6 +2,20 @@
 
 Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync:review]`, `[sync:breaking]`.
 
+## [1.1.10] - 2026-12-13
+
+### Changed
+
+- §Regola 6: il flusso canonico del selettore Zed (cataloghi `models/*.json` +
+  `update_models.py`) è esplicitato come residente in hal_system2; gate
+  `gateway_config.zed.enabled`; capacità/`max_tokens` lette dal `gateway_config`
+  del catalogo (flag assente ⇒ `tools:false` misurato); `--apply` riscrive tutto
+  `settings.json` perdendo i commenti JSONC (→ ToDo HT-064); `providers.yaml`
+  montato ro e caricato all'avvio ⇒ restart orchestrator dopo edit ids; vieta
+  l'esposizione di id non armati/serviti (`provider_not_armed` 404 = «unexpected
+  error» in Zed) con probe obbligatorio (lista + chat reale, id nudo e prefissato).
+  Fonte: `/learn !` sessione selettore Qwen4 2026-12-12/13.
+
 ## [1.1.9] - 2026-12-11
 
 ### Changed

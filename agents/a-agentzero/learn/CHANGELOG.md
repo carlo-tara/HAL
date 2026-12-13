@@ -1,5 +1,19 @@
 # Changelog — learn
 
+## [1.11.2] - 2026-12-13
+
+### Added
+
+- `tool-pitfalls.md` §Path dei comandi L0: promossa la famiglia «path fuori
+  radice» (2ª occorrenza, come promesso dal registro 2026-11-23): `read_file`
+  rifiuta PNG esterni → copia in workspace (`inbox/`) e lettura nativa
+  dell'immagine; `terminal` rifiuta `cd` su repo sibling → script con path
+  assoluto; edit esterni → `python3` heredoc + `pathlib` con
+  `assert raw.count(anchor)==1` prima della sostituzione e ricognizione
+  `grep -n`/`cat -A` dello stile reale (anchor inline vs multiline falliti 2/3
+  senza l'assert, nessuna scrittura parziale); $VAR nel `command` è interdetto:
+  una variabile inesistente diventa stringa vuota silenziosa.
+
 ## [1.11.1] - 2026-12-12
 
 ### Added
