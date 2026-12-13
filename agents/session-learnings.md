@@ -37,3 +37,19 @@ Storico append-only generato da `/learn !`.
 - Famiglia «path fuori radice» promossa in `tool-pitfalls.md` (2ª occorrenza): read_file PNG → copia in workspace; cd sibling → path assoluti; edit esterni → python heredoc con `assert raw.count(anchor)==1` + ricognizione `cat -A` · P2 · `#harness` `#learn`
 - `learn_consolidate.py` parsea SOLO il log strutturato `agents/session-learnings.md` (sezioni `## [data]`): passargli il registro prose `product/session-learnings.md` azzera `observations.jsonl` senza errore — controllare il diff git dopo il run · P1 · `#harness`
 
+
+## [2026-12-13] sessione-bake-decision-skill — /learn !
+
+### Progetto
+
+- nessuno — lavoro multi-repo HAL (hal_gateway + hal_system1/hal_system2/hal_vegaml, carte versate nei ToDo proprietari)
+
+### HAL
+
+- Conoscenza embedding.in 2026-11-10 (decision skill baked nei pesi: solve chiusa ΔW, teacher vegaml→student 0.8B) versata in 13 carte `#continuos-fit`: gateway `HT-077`…`HT-080`, hal_system1 `T-B4C0D`/`T-F04DB`/`T-3E1A5`/`T-7C15E`/`T-C4B17`, hal_system2 `T1-08`/`T2-31`, hal_vegaml `VG-01`/`VG-02` (ToDo.md creato); docs/37 (`HT-079`) designato fonte unica dei numeri — anti-bloat. · P1 · `#feature`
+- Regola 7 applicata a posteriori: batch ToDo da doc esterno → riga `Delta … da <fonte> (<URL>)` in testa a ogni file + vincoli/non-applicabili; aggiunta nei 4 ToDo. · P1 · `#learn`
+- Review `impersonate` kentbeck+karpathy → correzioni confermate e inglobate nelle carte: eval-before-solve (`T-3E1A5`+`T-F04DB` infrastruttura di feedback prima della solve), power gate n≥1000 alla promote, canario a tre braccia base/baked/baked+vega con metrica accuracy-per-ms/VRAM, defer MCP-tools/export (`T-7C15E`/`HT-078`/`VG-02`) dopo la seconda esecuzione manuale, esperimento iniziale in worktree. · P1 · `#harness`
+- Pitfall edit_file: old_text non verbatim (placeholder `{G[...]}` di f-string) passa col fuzzy e scrive la spazzatura — «Edited successfully» ≠ contenuto; canone grep-del-token dopo ogni edit. Riversato in tool-pitfalls §Batch edit_file. · P1 · `#harness`
+- ID di ToDo in gara (4 repo): `HT-071` rinumerata tra letture, `T2-29`/`T2-30` occupati durante la scrittura, `T-CF110` chiuso tra scan e patch → alloca max+1 nello stesso processo read-modify-write; dopo la scrittura grep+uniq -d. Riversato in tool-pitfalls §Sessioni parallele. · P1 · `#harness`
+- Cascata estrattori su pagina JS: fetch-ripulito + scrape(91)+render(60)+html_path(60) → parser stdlib sull'HTML grezzo (88 KB) salva la lettura; regola «due fallimenti, poi parser». Riversato in tool-pitfalls §nuova + §Output lunghi. · P1 · `#harness`
+- read_file rifiuta path fuori progetto (assoluto e non), terminal no: edit dei ToDo sibling via python heredoc con anchor count==1 assertiti — riconferma della famiglia «path fuori radice» già promossa in 1.11.2, nessuna nuova riga. · P2 · `#harness`

@@ -1,5 +1,12 @@
 # Changelog — learn
 
+## [1.11.5] - 2026-12-13
+
+### Added
+
+- tool-pitfalls: nuova § «Estrazione testo da pagine JS: cascata estrattori e fallback» (fetch ripulito → scrape 91 → render 60 → html_path 60 → parser stdlib sull'HTML grezzo salva la lettura; regola: due fallimenti e stop; `scrape mode=page` accetta una sola sorgente); bullet fetch-ripulito in §Output lunghi; bullet «fuzzy accetta old_text non nel file e scrive new_text tal quale» in §Batch edit_file (2ª occorrenza famiglia esito≠contenuto); bullet «ID di ToDo in gara tra sessioni parallele» in §Sessioni parallele (HT-071 rinumerata tra letture, T2-29/30 presi durante la scrittura; canone: alloca max+1 nello stesso processo read-modify-write, grep+uniq -d dopo, rinumeri la tua carta e le sue referenze).
+- Appresa dalla sessione «analisi articolo embedding.in 2026-11-10 + carte bake»: 13 carte `#continuos-fit` versate in 4 ToDo (gateway HT-077…080, hal_system1 T-B4C0D/F04DB/3E1A5/7C15E/C4B17, hal_system2 T1-08/T2-31, hal_vegaml VG-01/02 + nuovo ToDo.md); applicata regola 7 (header Delta + citazione fonte) a posteriori sui 4 file; review kentbeck+karpathy inglobata nelle carte (eval-before-solve, power gate n≥1000, canario a tre braccia accuracy-per-ms/VRAM, defer strumenti MCP/export dopo seconda esecuzione manuale, worktree per l'esperimento).
+
 ## [1.11.4] - 2026-12-13
 
 ### Added

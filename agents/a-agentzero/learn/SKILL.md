@@ -1,7 +1,7 @@
 ---
 name: learn
 parent: a-agentzero
-version: 1.11.4
+version: 1.11.5
 description: >-
   Slash /learn con quadrupla modalità: /learn ? illustra gli apprendimenti dalla
   conversazione o sessione corrente; /learn > preflight genera la checklist
