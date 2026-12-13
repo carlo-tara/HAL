@@ -140,13 +140,15 @@ per documento: il feed del bake è pronto senza pipeline nuove. Proposta:
    riformulazioni che il retrieval testuale non fa;
 4. fatti in collisione o troppo lunghi → restano nel layer M4 (ibrido pulito,
    deciso da `Learned.switched_off` e dalle validazioni del server);
-5. **gate di qualita' misurato (E2B, 2026-12-13)**: `written=14/14` NON significa
-   recall — l'eval su domande verbatim da' OK 6 / PARTIAL 3 / MISS 5. I soggetti
-   distinti (≥1 token raro, senza zone d'ombra tra loro) rispondono 1.00; coppie
-   simili ("leva MEF"/"colloquio MEF") si scambiano la risposta; valori numerici
-   ("30 giorni", "90 giorni") degradano. Regola operativa: soggetti lessicalmente
-   distanti fra loro + `eval_recall.py` obbligatorio prima di considerare un
-   bake "servibile"; il resto resta nel layer testuale.
+5. **gate di qualita' misurato (E2B+E2C, 2026-12-13)**: `written=40/40` NON significa
+   recall — l'eval su domande verbatim da' OK 17 / PARTIAL 11 / MISS 5+12 (E2C,
+   soggetti tutti distinti). Promuovere SOLO gli OK (`facts/parametric-ok-202612.jsonl`),
+   `sthiti_forget` del resto (verificato: dimenticato → domanda degrada a
+   allucinazione base, promosso → risposta esatta 1.00). Classi di fallimento:
+   valori numerici/percentuali, risposte brevissime, soggetti con token
+   in comune, risposte contenenti codice. Regola operativa: soggetti
+   lessicalmente distanti + `eval_recall.py` obbligatorio prima di considerare
+   un bake "servibile"; il resto resta nel layer testuale.
 
 ### 4.2 `hal_system1` (Laya) — corsia sperimentale con gate, mai default
 
@@ -195,14 +197,14 @@ bake. Il checkpoint cotto è un artefatto con provenienza, come un bundle.
 
 ## 6. Fasi
 
-| Fase | Contenuto                                                                                              | Stato                                                                                                                                                                                                                                |
-| ---- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0    | PoC upstream (clone + suite CPU nell'immagine del stack)                                               | **fatta, 30/30**                                                                                                                                                                                                                     |
-| 1    | Scaffold servizio + smoke + registrazione canone                                                       | **fatta (in review)**                                                                                                                                                                                                                |
-| 2    | Migrazione `/var/www/hal_sthiti`, `git init`, build immagine, `make mcp-gate` verde con profilo attivo | **migrato 2026-12-13** (probe health/bake via `mcp_registry call`, journal e idempotenza verificati; commit e up del profilo restantes)                                                                                              |
-| 3    | Pilot M5 su un documento reale con M4 già popolato (≤200 fatti), report recall vs retrieval            | **completo 2026-12-13 (E2B)**: 14 fatti da `registro_learnings_202611` cotti su **Qwen2-0.5B fp16 GPU** (14 written/0 failed, bake ~4 min con laya attivo, + ~15 min download). Report recall su domande verbatim (`tools/eval_recall.py`): **OK 6 / PARTIAL 3 / MISS 5**. Distinti→100%, collisioni e numeri degradano → il gate di qualita e' l'eval, non il `written` |
-| 4    | Corsia 1a su shadow checkpoint Laya + gate telemetria; 1b solo se 1a verde                             | sperimentale                                                                                                                                                                                                                         |
-| 5    | Sink `/learn` + bake-candidates da `reflect`                                                           | futuro                                                                                                                                                                                                                               |
+| Fase | Contenuto                                                                                              | Stato                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | PoC upstream (clone + suite CPU nell'immagine del stack)                                               | **fatta, 30/30**                                                                                                                                                                                                                                                                                                                                                                             |
+| 1    | Scaffold servizio + smoke + registrazione canone                                                       | **fatta (in review)**                                                                                                                                                                                                                                                                                                                                                                        |
+| 2    | Migrazione `/var/www/hal_sthiti`, `git init`, build immagine, `make mcp-gate` verde con profilo attivo | **migrato 2026-12-13** (probe health/bake via `mcp_registry call`, journal e idempotenza verificati; commit e up del profilo restantes)                                                                                                                                                                                                                                                      |
+| 3    | Pilot M5 su un documento reale con M4 già popolato (≤200 fatti), report recall vs retrieval            | **completo 2026-12-13 (E2B+E2C)**: E2B 14 fatti Qwen2-0.5B fp16 (14/14 written) → eval OK 6/PARTIAL 3/MISS 5; E2C 40 fatti a soggetti distinti → **OK 17 / PARTIAL 11 / MISS 12**, gate applicato: `sthiti_forget` dei 23 non promossi → **17 fatti fidati nel modello**, sanity: promossi = risposta esatta, dimenticati = degradati a base. Promossi in `facts/parametric-ok-202612.jsonl` |
+| 4    | Corsia 1a su shadow checkpoint Laya + gate telemetria; 1b solo se 1a verde                             | sperimentale                                                                                                                                                                                                                                                                                                                                                                                 |
+| 5    | Sink `/learn` + bake-candidates da `reflect`                                                           | futuro                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ## 7. Follow-up di canone (quando si esce dalla review)
 
