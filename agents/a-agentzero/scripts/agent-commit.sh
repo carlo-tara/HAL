@@ -146,6 +146,29 @@ unexpected="$(fuori_lista "$TMP/staged" "$TMP/allow")"
 [[ -z "$unexpected" ]] || die "GUARDIA PRE: staged fuori allow-list:
 $unexpected"
 
+# cintura toth (HT-066): se lo staged tocca una FONTE dell'indice del canone,
+# toth-index.json deve gia' rispecchiarla — stessa invarianta del gate
+# check-toth-index nel make pre-commit (HT-021/24), che pero' i commit diretti
+# su master non attraversano. Limitazione nota e voluta: il check valuta il
+# work tree, non i soli blob staged — su albero sporco di fonti altrui abortire
+# e' il comportamento giusto (coordinare/rigenerare, non committare meta').
+# Fail-open documentato: generatore o python3 assenti -> warn, non stop
+# (un repo non governato da Toth non puo' bloccare qui).
+TOTH_TRIGGERS='^(agents/scripts/hal-contract\.py|agents/a-agentzero/scripts/toth_index\.py|agents/[^/]+/SKILL\.md|agents/[^/]+/[^/]+/SKILL\.md|agents/[^/]+/commands/[^/]+\.md|agents/project-skills/[^/]+/commands/[^/]+\.md)$'
+if grep -Eq "$TOTH_TRIGGERS" "$TMP/staged"; then
+  GEN="$ROOT/agents/a-agentzero/scripts/toth_index.py"
+  if [[ -f "$GEN" ]] && command -v python3 >/dev/null 2>&1; then
+    TOTH_OUT="$(python3 "$GEN" --check 2>&1)" \
+      || die "CINTURA TOTH: fonti dell'indice staged ma toth-index.json non coerente:
+$TOTH_OUT
+Recupero: python3 agents/a-agentzero/scripts/toth_index.py   # rigenera
+  e aggiungi agents/a-agentzero/references/toth-index.json al commit (o aspetta
+  che il WIP altrui sulle fonti atterri, poi riprova)"
+  else
+    echo "agent-commit: WARN cintura toth saltata (generatore o python3 assenti)" >&2
+  fi
+fi
+
 GIT_EDITOR=true git commit -F "$MSG"
 
 # Audit POST: il committato deve stare in allow ∪ extra (extra = rigenerati dagli hook).

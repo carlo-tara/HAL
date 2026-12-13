@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.21.0] - 2026-12-13
+
+### Added
+
+- HT-066 — cintura toth in `scripts/agent-commit.sh`: se lo staged include una fonte dell'indice (`SKILL.md` di agenti/bundle, comandi, `hal-contract.py`, `toth_index.py`) il json rigenerato DEVE essere coerente già all'commit — abort `CINTURA TOTH` con riga DRIFT e recupero, prima di `git commit`. Chiude il loop dei commit diretti su master, che non attraversano `make -C agents pre-commit` (gate HT-021). `tests/test_agent_commit_toth.py`: mini repo git temporaneo + hc stub (3 casi: abort su stale, passa con rigenerazione, silente su non-fonti). Fail-open su repo senza generatore/python3 (warn); limitazione documentata: il check valuta il work tree (su albero sporco di fonti altrui l'abort è il comportamento giusto).
+
 ## [1.20.1] - 2026-12-12
 
 ### Fixed

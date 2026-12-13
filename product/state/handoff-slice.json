@@ -1,13 +1,13 @@
 {
   "kind": "slice",
   "cmd": "/slice",
-  "ts": "2026-12-10T23:57:41Z",
+  "ts": "2026-12-13T01:01:59Z",
   "flags": {"y": false},
-  "acceptance": "A1 scripts/evals_check.py con matchers meccanici E1/E2/E11 + exit!=0 su divergenza, test negative-control verdi; A2 live pass host tools/call su E9/E10/E12/E13/E14/E16 → esito vs answer registrato, divergenze→fix description (mai schema); A3 ToDo: MT-03 chiusa, MT-04 chiusa con stop-condition documentata, MT-09 aperta con prova git; A4 gate: test-unit+test-int+test-e2e verdi, ruff pulito sui file nuovi",
+  "acceptance": "",
   "files": "",
-  "node_id": "",
-  "next": "/cycle",
-  "summary": "",
-  "brief": "P2: MT-03 loop evals (runner + pass host), probe MT-09, skip MT-04, MT-10 out",
+  "node_id": "ready",
+  "next": "/land (agent-commit dogfood + agent-worktree land)",
+  "summary": "HT-066 pronta nel worktree slice/ht-066: cintura toth in agent-commit.sh (trigger su fonti indexate, abort con DRIFT, fail-open documentato), 3 test mini-repo verdi, suite 602 passed, check verde (36 voci), transazione 1.20.1->1.21.0, rules aggiornate.",
+  "brief": "",
   "token_budget": 200
 }

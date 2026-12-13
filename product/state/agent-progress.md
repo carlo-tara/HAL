@@ -516,3 +516,9 @@
 | 2026-11-30 | red   | test-first      | `tests/test_agent_commit.py` (14 casi: rename/git-rm/subdir/mixed + regressioni sweep/guardie + contratto) e contratto esteso con 3b → 8 FAILED «128 != 0» su path sorgente rinomina (RED osservato) | 1 |
 | 2026-11-30 | green | git-add-tolerant | `git_add_tolerant` per-path (bersaglio work-tree∨index, `--shared` toglie GIT_INDEX_FILE; warning+skip sorgenti già coerenti, errori reali fatali; realineamento non salta il push) in `agent-commit.sh` L114/L149 → 14/14 OK, contratto GREEN, suite 457 OK, pre-commit 0 | 0 |
 | 2026-11-30 | ready | close-out       | ToDo HT-024 [x]+Esito, CHANGELOG [Unreleased] Fixed, commit.md 1.4.1 + mirror .zed/prompts + commands/CHANGELOG `## commit`, `toth-index.json` rigenerato (drift ereditato). Land in coda su origin/master (sessione parallela attiva sui bump L1). | 0 |
+
+## Sessione 2026-12-13 ht-066 (cintura toth su agent-commit)
+- /cycle ht-066 accept umano. RED-first: tests/test_agent_commit_toth.py (mini repo git + hc stub): T1 abort-su-stale fallito = cintura assente, T2/T3 triviali. 
+- GREEN: cintura in agents/a-agentzero/scripts/agent-commit.sh prima di git commit: trigger regex su staged (hal-contract.py, toth_index.py, SKILL.md ad ogni profondità, comandi canonico+project-skills) -> toth_index.py --check sul work tree; CINTURA TOTH + DRIFT + recupero; fail-open documentato (no generatore/python3). 3/3 verdi; shellcheck pulito; suite 602 passed 1 skipped; --check verde (36 voci, rigenerato dopo bump).
+- Transazione: a-agentzero 1.20.1->1.21.0 + CHANGELOG; rules §Uso aggiornata (gate + cintura); artifact rigenerato stesso commit.
+- Note: limitazione documentata (check valuta work tree -> su fonti altrui sporche l'abort è corretto); T3 dimostra che commit non-fonte restano liberi anche con json stale.

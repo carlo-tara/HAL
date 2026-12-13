@@ -27,7 +27,10 @@ python3 agents/a-agentzero/scripts/toth_index.py --check    # exit 1 su drift
 - L'artefatto si rigenera, **non si edita a mano** (sort_keys + liste
   d'ordine = byte-deterministico).
 - Guardie: `tests/test_toth_index.py` (fake tree + canone reale +
-  freshness); `--check` pronto per il gate CI (slice successivo).
+  freshness). `--check` è attiva su due livelli: gate
+  `make -C agents pre-commit` (`check-toth-index`, HT-021) e cintura su
+  `agent-commit.sh` (HT-066) — un commit che staged-tocca una fonte
+  dell'indice senza il json rigenerato abortisce prima della creazione.
 - Il gate del canone (check-registry) pretende la transazione
   versione+CHANGELOG di `a-agentzero` quando cambia questo bundle.
 
