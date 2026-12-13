@@ -14,6 +14,8 @@
 #   docker compose -f mcp-http.compose.yml --profile s1-orcarouter up -d --build # Jev via OrcaRouter
 #   docker compose -f mcp-http.compose.yml --profile s1-cloudflare up -d --build # granite CF
 #   docker compose -f mcp-http.compose.yml --profile s1-hindsight up -d --build # hs-decide-1-flash sul sidecar memory
+#   docker compose -f mcp-http.compose.yml --profile sthiti up -d              # server memoria parametrica (:8096)
+#   docker compose -f mcp-http.compose.yml --profile sthiti-worker up -d       # worker torch: SOLO finestra di bake (docs/36)
 #   docker compose -f mcp-http.compose.yml --profile memory up -d               # sidecar hindsight (opt-in, §11 doc)
 #
 # Le compose per-repo restano per l'uso stdio/locale; questo file è il deploy HTTP.
@@ -27,6 +29,8 @@ networks:
 volumes:
   laya_hf:          # cache HF del profilo s1-cpu
   laya_db:          # log.sqlite (telemetria + calibrazione)
+  vega_hf:          # cache HF dell'engine Vega (reader congelato, profilo 'vega')
+  vega_policies:    # policy decisioniste firmate (.zip Ed25519 + manifest), fit batch
   hal_chunks:       # hal_mcp_docs /data/chunks
   tts_voices:
   tts_cache:
@@ -35,6 +39,7 @@ volumes:
   s2_events:
   seo_data:
   hindsight_pg:    # sidecar memory (profile 'memory'): storage pg0 del bank
+  sthiti_store:    # profilo 'sthiti': spool, manifest, facts.jsonl, checkpoints
 
 services:
   # ---------------------------------------------------------- System 1 (alias "laya")
@@ -166,8 +171,57 @@ services:
       LAYA_URL: http://laya:8091
       LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
       LAYA_TIMEOUT: ${LAYA_TIMEOUT:-10}
+      # Scala System 1.5 (hal_vegaml): off by default; quando vale 1, su
+      # escalate_system2 decisionale mcp_laya allega il verdetto Vega (REST
+      # /v1/decide) senza toccare recommendation — l'escalation resta del chiamante.
+      VEGA_LADDER: ${VEGA_LADDER:-0}
+      VEGA_URL: ${VEGA_URL:-http://hal-vegaml:8094/v1/decide}
+      VEGA_LADDER_TIMEOUT: ${VEGA_LADDER_TIMEOUT:-8}
     restart: unless-stopped
     networks: [halnet]
+
+  # ---------------------------------------------------------- System 1.5 (Vega/vegaml)
+  hal-vegaml:
+    profiles: ["vega"]
+    build:
+      context: ../../hal_vegaml
+    image: hal/vegaml-mcp
+    container_name: hal-vegaml
+    ports:
+      - "127.0.0.1:8094:8094"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8094"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      VEGA_MODEL: ${VEGA_MODEL:-}
+      VEGA_REVISION: ${VEGA_REVISION:-}
+      VEGA_DEVICE: ${VEGA_DEVICE:-cpu}
+      VEGA_THREADS: ${VEGA_THREADS:-1}
+      VEGA_BAND: ${VEGA_BAND:-0.55}
+      VEGA_WARM: ${VEGA_WARM:-1}
+      VEGA_TRUSTED_KEYS: /data/keys/ed25519.pub
+      VEGA_POLICY_DIR: /data/policies
+      VEGA_VERIFY: hash
+      # xet stall: dietro questa rete il backend CAS di huggingface_hub
+      # blocca il download del backbone Qwen (CPU 0%, zero byte). Classic CDN ok.
+      HF_HUB_DISABLE_XET: "1"
+    volumes:
+      - vega_hf:/data/hf
+      - vega_policies:/data/policies
+      # telemetria laya in sola lettura: il fit batch (script, non MCP) legge
+      # le vote outcome da log.sqlite
+      - ../../hal_system1/data:/data/laya:ro
+      # chiave Ed25519 (pub per verify, priv per il fit) — creata da update-vega.sh
+      - ../../hal_vegaml/keys:/data/keys:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8094/health',timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      halnet:
+        aliases: [hal-vegaml, vega]
 
   # ---------------------------------------------------------- canone + MCP pubblici
   gateway:
@@ -182,18 +236,19 @@ services:
       MCP_PORT: "8084"
       MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
       HAL_ROOT: /opt/hal_gateway
-      # Proxy mcp_call: spento per policy su host non-loopback (§7 doc). Per
-      # attivarlo su stack fidato scommenta; dentro halnet gli endpoint vanno
-      # indirizzati agli hostname di rete, non a 127.0.0.1:
-      # MCP_PROXY_ENABLED: "1"
-      # HAL_MCP_URL_HAL_SYSTEM1: http://laya-mcp:8092/mcp
-      # HAL_MCP_URL_HAL_MCP_TOOLS: http://tools:8085/mcp
-      # HAL_MCP_URL_HAL_MCP_DOCS: http://docs:8086/mcp
-      # HAL_MCP_URL_HAL_TRANSLATE: http://translate:8087/mcp
-      # HAL_MCP_URL_HAL_SEO: http://seo:8088/mcp
-      # HAL_MCP_URL_HAL_TTS: http://tts:8093/mcp
-      # HAL_MCP_URL_HAL_SYSTEM2: http://system2:8910/mcp
-      # HAL_MCP_URL_HAL_MEMORY: http://hindsight:8888/mcp/<bank>/  (profile memory; bank via HAL_MCP_BANK)
+    # Proxy mcp_call: spento per policy su host non-loopback (§7 doc). Per
+    # attivarlo su stack fidato scommenta; dentro halnet gli endpoint vanno
+    # indirizzati agli hostname di rete, non a 127.0.0.1:
+    # MCP_PROXY_ENABLED: "1"
+    # HAL_MCP_URL_HAL_SYSTEM1: http://laya-mcp:8092/mcp
+    # HAL_MCP_URL_HAL_MCP_TOOLS: http://tools:8085/mcp
+    # HAL_MCP_URL_HAL_MCP_DOCS: http://docs:8086/mcp
+    # HAL_MCP_URL_HAL_TRANSLATE: http://translate:8087/mcp
+    # HAL_MCP_URL_HAL_SEO: http://seo:8088/mcp
+    # HAL_MCP_URL_HAL_TTS: http://tts:8093/mcp
+    # HAL_MCP_URL_HAL_SYSTEM2: http://system2:8910/mcp
+    # HAL_MCP_URL_HAL_MEMORY: http://hindsight:8888/mcp/<bank>/  (profile memory; bank via HAL_MCP_BANK)
+    # HAL_MCP_URL_HAL_STHITI: http://sthiti:8096/mcp  (profile sthiti; docs/36)
     restart: unless-stopped
     networks: [halnet]
 
@@ -340,7 +395,7 @@ services:
     image: libretranslate/libretranslate:latest
     environment:
       LT_LOAD_ONLY: "en,it,es"
-      # GT_API_KEY opzionale per provider hosted (altrimenti motore locale)
+    # GT_API_KEY opzionale per provider hosted (altrimenti motore locale)
     volumes:
       - lt_models:/home/appuser/.local/share/argos-translate
       - lt_data:/home/appuser/.local/share/libretranslate
@@ -368,4 +423,54 @@ services:
     volumes:
       - hindsight_pg:/home/hindsight/.pg0
     restart: unless-stopped
+    networks: [halnet]
+
+  # ---------------------------------------------------------- memoria parametrica (docs/36)
+  sthiti:
+    profiles: ["sthiti", "full"]
+    build:
+      context: ../../hal_sthiti
+    image: hal/sthiti
+    command: ["python3", "server.py"]
+    ports:
+      - "127.0.0.1:8096:8096"
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8096"
+      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
+      STHITI_STORE: /store
+      STHITI_WORKER_URL: http://sthiti-worker:8097
+      STHITI_BASE_MODEL: ${STHITI_BASE_MODEL:-}
+      STHITI_PIN: ${STHITI_PIN:-2.1.1}
+    volumes:
+      - sthiti_store:/store
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8096/health',timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+    restart: unless-stopped
+    networks: [halnet]
+
+  # Il worker è l'unico processo con torch/sthiti: ON-DEMAND, mai always-on.
+  # La GPU locale (M2200 4 GB) è già di Laya: bake CPU o finestra offline.
+  sthiti-worker:
+    profiles: ["sthiti-worker"]
+    build:
+      context: ../../hal_sthiti
+      dockerfile: Dockerfile.gpu
+    image: hal/sthiti-gpu
+    pull_policy: never
+    command: ["python3", "worker.py"]
+    environment:
+      STHITI_STORE: /store
+      STHITI_BASE_MODEL: ${STHITI_BASE_MODEL:-}
+      STHITI_WORKER_PORT: "8097"
+      STHITI_NEGATIVES: ${STHITI_NEGATIVES:-}   # vuoto = calibrazione default (corpus HF, in cache nel volume)
+      STHITI_STEPS: ${STHITI_STEPS:-}           # fit steps per fatto (default pacchetto)
+      HF_HOME: /store/hf                        # cache modelli/dataset: persistente, poi offline
+    gpus: "all"                                 # pattern laya; senza GPU il worker degrada su CPU (float32)
+    volumes:
+      - sthiti_store:/store
+    restart: "no"
     networks: [halnet]

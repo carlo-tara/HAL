@@ -55,6 +55,26 @@ mcp-gate: ## Gate telemetria MCP: exit 1 se chiamate senza scopo o drift registr
 	@set -a; [ -f .env ] && . ./.env; set +a; \
 	python3 mcp_registry.py report --gate --offline skip
 
+# --- System 1.5 (hal_vegaml / Vega) — profilo compose 'vega', porta locale 8094 ---
+
+vega-up: ## hal_vegaml: build+up del profilo 'vega' (MCP :8094 + /v1/decide per la scala)
+	cd deploy && docker compose -f mcp-http.compose.yml --env-file .env --profile vega up -d --build hal-vegaml
+
+vega-down: ## Fermare hal_vegaml
+	cd deploy && docker compose -f mcp-http.compose.yml --env-file .env --profile vega stop hal-vegaml
+
+vega-status: ## Stato container hal-vegaml
+	@docker ps -a --filter name=hal-vegaml --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+
+vega-health: ## GET /health di hal_vegaml (mode, model_loaded, policy cariche)
+	@python3 -c "import json,urllib.request;print(json.dumps(json.load(urllib.request.urlopen('http://127.0.0.1:8094/health',timeout=6)),ensure_ascii=False,indent=1))"
+
+vega-smoke: ## Smoke protocollo MCP + REST /v1/decide su hal_vegaml
+	@python3 ../hal_vegaml/scripts/smoke.py
+
+vega-policy: ## Fit batch policy Vega dalle vote outcome (come la cron delle 06:00)
+	@bash /var/www/hal_system1/scripts/update-vega-policy.sh
+
 status-all: ## Stato git aggregato HAL: sporchi/ahead/AGENTS.md per repo (exit 1 = fence pendente)
 	@$(PYTHON) scripts/status_all.py
 

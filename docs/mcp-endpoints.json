@@ -1,6 +1,6 @@
 {
   "kind": "mcp-endpoints.hal/v1",
-  "generated": "2026-12-10",
+  "generated": "2026-12-13",
   "canonical": "/var/www/hal_gateway",
   "doc": "docs/mcp-http.md",
   "client": {
@@ -43,7 +43,7 @@
     {
       "id": "hal_system1",
       "repo": "/var/www/hal_system1",
-      "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto|review|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale (HT-068/069).",
+      "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto|review|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale.",
       "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1.",
       "entry_http": "python3 mcp_http.py",
       "port_local": 8092,
@@ -51,10 +51,26 @@
       "host_env": "MCP_HOST",
       "health": "GET /health",
       "tools": ["laya_routing", "laya_choice", "laya_score", "laya_confidence", "laya_context", "laya_noul", "laya_health", "laya_outcome"],
-      "depends_on": ["inference HTTP 8091 (stesso container/rete; in Railway stesso servizio o alias laya)"],
+      "depends_on": ["inference HTTP 8091 (stesso container/rete; in Railway stesso servizio o alias laya)", "hal_vegaml opzionale: scala System 1.5 su escalate_system2 (VEGA_LADDER=1, VEGA_URL)"],
       "secrets": ["LAYA_API_KEY", "CF_ACCOUNT_ID (opz. fallback)", "CF_API_TOKEN (opz.)"],
-      "env": { "LAYA_URL": "http://laya:8091", "LAYA_BACKEND": "laya|orcarouter|cloudflare", "LAYA_DEVICE": "cpu per il profilo s1-cpu", "LAYA_MODEL": "multilingual", "LAYA_REVISION": "reviewed", "LAYA_DB_PATH": "su volume", "LAYA_REMOTE_MODEL": "Jev (orcarouter)", "LAYA_REMOTE_TIMEOUT": "10" },
+      "env": { "LAYA_URL": "http://laya:8091", "LAYA_BACKEND": "laya|orcarouter|cloudflare", "LAYA_DEVICE": "cpu per il profilo s1-cpu", "LAYA_MODEL": "multilingual", "LAYA_REVISION": "reviewed", "LAYA_DB_PATH": "su volume", "LAYA_REMOTE_MODEL": "Jev (orcarouter)", "LAYA_REMOTE_TIMEOUT": "10", "VEGA_LADDER": "0|1 (scala System 1.5, default off)", "VEGA_URL": "http://hal-vegaml:8094/v1/decide", "VEGA_LADDER_TIMEOUT": "8" },
       "railway": { "public": true, "gpu": false, "modes": "LAYA_BACKEND a 3 valori via Railway variables: laya+Dockerfile.cpu (CPU), orcarouter+Dockerfile.remote (Jev via OrcaRouter), cloudflare+Dockerfile.remote (granite Workers AI); /outcome è skipped nei backends remoti (calibrazione non inquinata)" }
+    },
+    {
+      "id": "hal_vegaml",
+      "repo": "/var/www/hal_vegaml",
+      "purpose": "System 1.5 (Vega/vegaml==0.20.8): decisioni non-autogressive su alternative discrete con probabilità calibrate, astensione semantica, rischio numerico e trace; wrapper stdlib, zero token generativi.",
+      "when_to_use": "Serve un verdetto calibrato su opzioni enumerabili (triage, commit type, gate di rischio) con l'astensione come uscita esplicita; testo→label veloce resta a laya. La scala di mcp_laya allega già il parere vega su escalate_system2 quando VEGA_LADDER=1. Redigere i segreti dallo state prima della chiamata.",
+      "entry_http": "python3 mcp_http.py",
+      "port_local": 8094,
+      "auth_env": "MCP_API_KEY (fallback: VEGA_API_KEY)",
+      "host_env": "MCP_HOST",
+      "health": "GET /health",
+      "tools": ["vega_decide", "vega_risk", "vega_policy", "vega_health"],
+      "depends_on": ["checkpoint HF reader (volume hal_vega_hf, download al primo avvio — come laya-cpu)", "telemetria laya (bind ro su /data/laya) solo per il fit batch degli script"],
+      "secrets": [],
+      "env": { "VEGA_MODEL": "default del pacchetto (reader 0.8b)", "VEGA_REVISION": "pinnare il checkpoint", "VEGA_DEVICE": "cpu", "VEGA_THREADS": "1 (4.9x sul reader)", "VEGA_BAND": "0.55", "VEGA_POLICY_DIR": "/data/policies (volume hal_vega_policies)", "VEGA_TRUSTED_KEYS": "/data/keys/ed25519.pub (ro)", "VEGA_WARM": "1 nel profilo docker" },
+      "railway": { "public": false, "gpu": false, "modes": "solo halnet; fit policy batch via hal_system1/scripts/update-vega-policy.sh (non MCP)" }
     },
     {
       "id": "hal_system2",
@@ -170,6 +186,32 @@
       "env": { "HAL_MCP_BANK": "bank MCP richiesto da mcp_path (default hal)", "HINDSIGHT_API_LLM_PROVIDER": "ollama|openai|...", "HINDSIGHT_API_LLM_MODEL": "modello System 2 locale" },
       "status": "opt-in: profilo compose 'memory', NON attivo di default; mcp_call del gateway lo raggiunge solo con registro + proxy attivo",
       "public_policy": "NON pubblicare: i bank contengono la memoria del progetto; tenere su loopback. Prima di ogni retain passa redact_text di hal_secrets (mai mandare in banca segreti grezzi)",
+      "railway": { "public": false }
+    },
+    {
+      "id": "hal_sthiti",
+      "repo": "/var/www/hal_sthiti",
+      "purpose": "Memoria parametrica opt-in: cuoce fatti (subject/question/answer) nei pesi di un modello causale con il pacchetto sthiti (Apache-2.0, pin 2.1.1) senza toccare i pesi esistenti e senza retraining.",
+      "when_to_use": "Fatti stabili a risposta corta che devono vivere nel modello (lessico di brand/progetto, sintesi materializzate dai mental model M4): ask = generate ordinaria, zero retrieval, zero token. Non per documenti (hal_mcp_docs), non per credenze cross-sessione (hal_memory/hindsight), non per telemetria (hal_mcp_tools). Il bake è un job batch offline (worker torch, profilo opt-in): mai un runtime parallelo (vincolo AGENTS.md del canone).",
+      "entry_http": "python3 server.py (stdlib, :8096); worker.py torch on-demand (:8097, profilo 'sthiti-worker')",
+      "port_local": 8096,
+      "auth_env": "MCP_API_KEY",
+      "host_env": "MCP_HOST",
+      "health": "GET /health",
+      "tools": ["sthiti_health", "sthiti_bake", "sthiti_jobs", "sthiti_facts", "sthiti_stats", "sthiti_ask", "sthiti_forget"],
+      "depends_on": [
+        "un modello causale HF a FFN densa (llama/qwen2 sì; MoE e linear-attention rigettati da sthiti: NotImplementedError nei test upstream)",
+        "worker attivo (profilo 'sthiti-worker') per l'esecuzione del bake e per ask/stats/forget; la coda e le letture funzionano anche spento"
+      ],
+      "secrets": ["MCP_API_KEY"],
+      "env": {
+        "STHITI_STORE": "volume sthiti_store:/store — spool/{inbox,done,failed}, manifest.json, facts.jsonl (ledger append-only), checkpoints/, events/",
+        "STHITI_BASE_MODEL": "checkpoint HF base pinnato per revisione (come LAYA_MODEL)",
+        "STHITI_WORKER_URL": "http://sthiti-worker:8097",
+        "STHITI_MAX_FACTS": "cap fatti per job (default 1000: è il range testato upstream)"
+      },
+      "status": "opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello attivo in /var/www/hal_sthiti (migrazione e probe registro 2026-12-13)",
+      "public_policy": "NON pubblicare: scrive conoscenza nei pesi; tenere su loopback. Ogni fatto è ispezionabile (sthiti_facts) e annullabile (sthiti_forget, tombstone nel ledger).",
       "railway": { "public": false }
     }
   ]

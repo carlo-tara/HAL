@@ -7,17 +7,19 @@
 
 ## 1. Mappa endpoint (porte locali di sviluppo)
 
-| Servizio                 | Endpoint HTTP                                    | Porta    | Auth env                       | Tool esposti                                                                                                                   |
-| ------------------------ | ------------------------------------------------ | -------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| hal_gateway              | `POST /mcp`                                      | **8084** | `MCP_API_KEY`                  | `skills_list`, `skill_read`, `hal_status`                                                                                      |
-| hal_mcp_tools            | `POST /mcp`                                      | **8085** | `MCP_API_KEY`                  | 14 tool (vedi §6 prima di esporre)                                                                                             |
-| hal_system1 (Laya)       | `POST /mcp`                                      | **8092** | `MCP_API_KEY` o `LAYA_API_KEY` | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`     |
-| hal_translate            | `POST /mcp`                                      | **8087** | `MCP_API_KEY`                  | `translate`, `probe`, `system1_intent`, `select_backend`                                                                       |
-| hal_seo                  | `POST /mcp`                                      | **8088** | `MCP_API_KEY`                  | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`, `seozoom_scripts`, `seozoom_import_check`, `grammar_check` |
-| hal_memory               | `POST /mcp/<bank_id>/` (opt-in, §11)             | **8888** | opz. `HINDSIGHT_API_KEY`       | `retain`, `recall`, `reflect` — profilo compose `memory`                                                                       |
-| hal_tts                  | `POST /mcp` (stesso processo del service)        | **8093** | `MCP_API_KEY`                  | `tts_synth` (audio via URL `/audio/<sha256>.wav`), `tts_status`                                                                |
-| hal_system2              | `POST /mcp` (router su FastAPI)                  | **8910** | `SYSTEM2_API_KEY` (401 severo) | `system2_chat`, `system2_models`, `system2_health`                                                                             |
-| Laya inferenza (non-MCP) | `/predict`, `/systemone`, `/v1/chat/completions` | **8091** | `LAYA_API_KEY`                 | —                                                                                                                              |
+| Servizio                 | Endpoint HTTP                                    | Porta    | Auth env                       | Tool esposti                                                                                                                                      |
+| ------------------------ | ------------------------------------------------ | -------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| hal_gateway              | `POST /mcp`                                      | **8084** | `MCP_API_KEY`                  | `skills_list`, `skill_read`, `hal_status`                                                                                                         |
+| hal_mcp_tools            | `POST /mcp`                                      | **8085** | `MCP_API_KEY`                  | 14 tool (vedi §6 prima di esporre)                                                                                                                |
+| hal_system1 (Laya)       | `POST /mcp`                                      | **8092** | `MCP_API_KEY` o `LAYA_API_KEY` | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`                        |
+| hal_vegaml (Vega)        | `POST /mcp` + `POST /v1/decide` (REST, §13)      | **8094** | `MCP_API_KEY` o `VEGA_API_KEY` | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health` — profilo compose `vega`                                                                 |
+| hal_translate            | `POST /mcp`                                      | **8087** | `MCP_API_KEY`                  | `translate`, `probe`, `system1_intent`, `select_backend`                                                                                          |
+| hal_seo                  | `POST /mcp`                                      | **8088** | `MCP_API_KEY`                  | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`, `seozoom_scripts`, `seozoom_import_check`, `grammar_check`                    |
+| hal_memory               | `POST /mcp/<bank_id>/` (opt-in, §11)             | **8888** | opz. `HINDSIGHT_API_KEY`       | `retain`, `recall`, `reflect` — profilo compose `memory`                                                                                          |
+| hal_sthiti               | `POST /mcp` (opt-in, §12)                        | **8096** | `MCP_API_KEY`                  | `sthiti_bake`, `sthiti_ask`, `sthiti_facts`, `sthiti_stats`, `sthiti_forget`, `sthiti_jobs`, `sthiti_health` — profili `sthiti` + `sthiti-worker` |
+| hal_tts                  | `POST /mcp` (stesso processo del service)        | **8093** | `MCP_API_KEY`                  | `tts_synth` (audio via URL `/audio/<sha256>.wav`), `tts_status`                                                                                   |
+| hal_system2              | `POST /mcp` (router su FastAPI)                  | **8910** | `SYSTEM2_API_KEY` (401 severo) | `system2_chat`, `system2_models`, `system2_health`                                                                                                |
+| Laya inferenza (non-MCP) | `/predict`, `/systemone`, `/v1/chat/completions` | **8091** | `LAYA_API_KEY`                 | —                                                                                                                                                 |
 
 Ogni servizio espone anche `GET /health` (hal_system2: `GET /mcp/health`).
 
@@ -333,3 +335,74 @@ bank isolati. Nel registro (`docs/mcp-endpoints.json`) con `status: opt-in` e
   semantico, le osservazioni il layer deterministico).
 - Telemetria: come ogni MCP, `mcp_registry.py call hal_memory <tool> ...
 --purpose "..."`; mai esporre 8888/9999 fuori da 127.0.0.1 (§7).
+
+---
+
+## 12. hal_sthiti — memoria parametrica (opt-in)
+
+Il livello che mancava: conoscenza che vive **nei pesi** invece che in un indice
+esterno. Il pacchetto [`sthiti`](https://github.com/NandhaKishorM/sthiti)
+(Apache-2.0, pin `2.1.1`) cuoce fatti `subject → question → answer` aggiungendo
+due neuroni per soggetto a un layer feed-forward: nessun peso esistente viene
+toccato (niente forgetting, niente retraining) e il risultato è un checkpoint HF
+standard, ispezionabile (`sthiti_facts`) e annullabile (`sthiti_forget`).
+
+- **Server**: `python3 server.py`, porta **8096** (profilo `sthiti`),
+  stdlib-only: coda job (`spool/`), manifest e ledger (`facts.jsonl`,
+  append-only con tombstone), journal (`events/sthiti-calls.jsonl`).
+- **Worker**: `python3 worker.py` torch+sthiti, porta interna **8097**
+  (profilo `sthiti-worker`): ON-DEMAND, solo nella finestra di bake (la GPU è
+  già di Laya; su CPU il job è lento ma l'output è identico).
+
+| Tool                                             | Worker           | Note                                |
+| ------------------------------------------------ | ---------------- | ----------------------------------- |
+| `sthiti_health` / `sthiti_jobs` / `sthiti_facts` | no               | letture dallo store                 |
+| `sthiti_bake`                                    | per l'esecuzione | idempotente: `job_id = sha256(model | facts_sha)[:12]` |
+| `sthiti_stats`                                   | degradato senza  | neuroni/width del modello cotto     |
+| `sthiti_ask`                                     | sì               | generate ordinaria, zero retrieval  |
+| `sthiti_forget`                                  | sì               | rigenera checkpoint + tombstone     |
+
+Limiti di natura (dai test upstream, §1 PoC di docs/36): fatti brevi a soggetto
+singolo, FFN **densa** (llama/qwen2 sì; MoE e linear-attention →
+`NotImplementedError`), base model pinnato come `LAYA_MODEL`. Non è un runtime
+alternativo (AGENTS.md del canone): il bake produce artefatti, non aggiunge
+modelli d'inferenza ai subagent.
+
+```bash
+cd /var/www/hal_sthiti && python3 tests/test_smoke.py          # senza GPU
+python3 mcp_registry.py call hal_sthiti sthiti_facts '{}' --purpose "audit memoria parametrica"
+```
+
+Piano completo (PoC verde, corsie su Laya, pipeline M4→bake, rischi e gate):
+`docs/36_sthiti_memory_parametrica.md`.
+
+## 13. hal_vegaml — System 1.5 (Vega, profilo `vega`)
+
+Wrapper stdlib-only di [vegaml](https://github.com/NandhaKishorM/vegaml)
+(Apache-2.0, pin `vegaml==0.20.8`), lo studente-successore di Laya nello
+stesso laboratorio: un modello di decisione **non-autogressivo** che non
+genera testo — date alternative discrete restituisce scelta, probabilità
+calibrate, set conformal, **astensione**, rischio numerico e trace. È il
+gradino tra Laya (System 1, economico ma margini piatti sulle famiglie
+decisionali — telemetria 36-41%) e System 2 (generativo, caro).
+
+| Pezzo         | Dove                                                                                                                                                                                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repo/servizio | `/var/www/hal_vegaml` (porta locale **8094**, alias `hal-vegaml`/`vega` su halnet, bind ro di `hal_system1/data` e chiave policy `hal_vegaml/keys`)                                                                                                            |
+| MCP           | `POST /mcp` — `vega_decide` (schema vegaml `questions` o grafia laya `options`+`criteria`), `vega_risk`, `vega_policy` (list/info), `vega_health` (mode, model_loaded, policy)                                                                                 |
+| REST interno  | `POST /v1/decide` — stessa auth, usato **solo** dalla scala System 1.5 di `mcp_laya.py` (evita l'handshake MCP per hook)                                                                                                                                       |
+| Scala         | `VEGA_LADDER=1` nel laya-mcp: su `escalate_system2` decisionale allega nel payload il campo `vega` (`selected/confidence/route/abstain/risk`) **senza toccare recommendation**; `abstain`/`route=review` = l'escalation a System 2 è confermata, ora informata |
+| Apprendimento | batch, mai online (il pacchetto aperto non lo prevede): le vote `laya_outcome` → `fit_policy.py` (split 70/30, guard accuracy ≥ 0.60 su holdout) → policy-cartella in volume → `vega_decide` la matcha per firma delle domande                                 |
+| Operatività   | `/update-vega` (skill L2 in `hal_system1/.agents/skills/`) e i suoi due script standalone in `hal_system1/scripts/` (`update-vega.sh`, `update-vega-policy.sh`), in **cron 06:00** (lock flock, log in `hal_system1/logs/update-vega/`)                        |
+| Gate          | `make vega-up` / `vega-health` / `vega-smoke`; `mcp_registry.py health hal_vegaml`; pin PyPI mai bump da cron                                                                                                                                                  |
+
+Regola di ingaggio: testo→label = `laya_*`; decisione tra opzioni enumerabili
+con bisogno di astensione/rischio/trace = `vega_*`. Lo stato è testo: redigere
+i segreti prima (alleanza hal_secrets), nessuna rete uscita dal container salvo
+il download HF del cold-start (volume `vega_hf`, come `laya_hf`).
+
+```bash
+python3 mcp_registry.py call hal_vegaml vega_decide \
+  '{"state":"commit tocca solo docs","options":["docs","fix","feat","chore"]}' \
+  --purpose "verdetto calibrato commit type"
+```

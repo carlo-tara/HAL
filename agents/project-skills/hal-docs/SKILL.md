@@ -7,7 +7,7 @@ description: >-
 
 # hal-docs — registro MCP HAL (skill generata)
 
-> GENERATA da `scripts/generate_docs_skill.py` su `docs/mcp-endpoints.json` (`generated: 2026-12-10`) — NON editare a mano. Rigenerare: `make docs-skill`; gate drift: `make check-docs-skill` (specchio CI).
+> GENERATA da `scripts/generate_docs_skill.py` su `docs/mcp-endpoints.json` (`generated: 2026-12-13`) — NON editare a mano. Rigenerare: `make docs-skill`; gate drift: `make check-docs-skill` (specchio CI).
 
 ## Uso (client canone)
 
@@ -37,6 +37,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 | -- | ----- | ------ | -------- | ------ |
 | `hal_gateway` | 8084 | GET /health | MCP_API_KEY | attivo |
 | `hal_system1` | 8092 | GET /health | MCP_API_KEY (fallback: LAYA_API_KEY) | attivo |
+| `hal_vegaml` | 8094 | GET /health | MCP_API_KEY (fallback: VEGA_API_KEY) | attivo |
 | `hal_system2` | 8910 | GET /health, GET /mcp/health | SYSTEM2_API_KEY (401 severo su /mcp E su tutte le route /v1 e /admin dal 2026-12-04; verify_bearer non è più fail-open) | attivo |
 | `hal_mcp_tools` | 8085 | GET /health | MCP_API_KEY | attivo |
 | `hal_mcp_docs` | 8086 | GET /health | MCP_API_KEY | attivo |
@@ -44,6 +45,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 | `hal_tts` | 8093 | GET /health, GET /mcp/ via initialize | MCP_API_KEY (solo /mcp; /v1 e /audio sono capability-URL — vedi doc) | attivo |
 | `hal_seo` | 8088 | GET /health | MCP_API_KEY | attivo |
 | `hal_memory` | 8888 | GET /health | HINDSIGHT_API_KEY (opz. sul server; LLM key lato server: HINDSIGHT_API_LLM_API_KEY) | opt-in: profilo compose 'memory', NON attivo di default; mcp_call del gateway lo raggiunge solo con registro + proxy attivo |
+| `hal_sthiti` | 8096 | GET /health | MCP_API_KEY | opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello in scaffold presso hal_gateway/.scratch/hal_sthiti |
 
 ### `hal_gateway` — Canone HAL: agenti L0/L1, skill embedded, comandi, stato della registry.
 
@@ -54,9 +56,16 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 
 - **quando:** Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1.
 - **tool:** `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`
-- **dipende da:** inference HTTP 8091 (stesso container/rete; in Railway stesso servizio o alias laya)
+- **dipende da:** inference HTTP 8091 (stesso container/rete; in Railway stesso servizio o alias laya), hal_vegaml opzionale: scala System 1.5 su escalate_system2 (VEGA_LADDER=1, VEGA_URL)
 - **secrets (env dichiarati):** LAYA_API_KEY, CF_ACCOUNT_ID (opz. fallback), CF_API_TOKEN (opz.)
-- **env:** `LAYA_BACKEND=laya|orcarouter|cloudflare`; `LAYA_DB_PATH=su volume`; `LAYA_DEVICE=cpu per il profilo s1-cpu`; `LAYA_MODEL=multilingual`; `LAYA_REMOTE_MODEL=Jev (orcarouter)`; `LAYA_REMOTE_TIMEOUT=10`; `LAYA_REVISION=reviewed`; `LAYA_URL=http://laya:8091`
+- **env:** `LAYA_BACKEND=laya|orcarouter|cloudflare`; `LAYA_DB_PATH=su volume`; `LAYA_DEVICE=cpu per il profilo s1-cpu`; `LAYA_MODEL=multilingual`; `LAYA_REMOTE_MODEL=Jev (orcarouter)`; `LAYA_REMOTE_TIMEOUT=10`; `LAYA_REVISION=reviewed`; `LAYA_URL=http://laya:8091`; `VEGA_LADDER=0|1 (scala System 1.5, default off)`; `VEGA_LADDER_TIMEOUT=8`; `VEGA_URL=http://hal-vegaml:8094/v1/decide`
+
+### `hal_vegaml` — System 1.5 (Vega/vegaml==0.20.8): decisioni non-autogressive su alternative discrete con probabilità calibrate, astensione semantica, rischio numerico e trace; wrapper stdlib, zero token generativi.
+
+- **quando:** Serve un verdetto calibrato su opzioni enumerabili (triage, commit type, gate di rischio) con l'astensione come uscita esplicita; testo→label veloce resta a laya. La scala di mcp_laya allega già il parere vega su escalate_system2 quando VEGA_LADDER=1. Redigere i segreti dallo state prima della chiamata.
+- **tool:** `vega_decide`, `vega_risk`, `vega_policy`, `vega_health`
+- **dipende da:** checkpoint HF reader (volume hal_vega_hf, download al primo avvio — come laya-cpu), telemetria laya (bind ro su /data/laya) solo per il fit batch degli script
+- **env:** `VEGA_BAND=0.55`; `VEGA_DEVICE=cpu`; `VEGA_MODEL=default del pacchetto (reader 0.8b)`; `VEGA_POLICY_DIR=/data/policies (volume hal_vega_policies)`; `VEGA_REVISION=pinnare il checkpoint`; `VEGA_THREADS=1 (4.9x sul reader)`; `VEGA_TRUSTED_KEYS=/data/keys/ed25519.pub (ro)`; `VEGA_WARM=1 nel profilo docker`
 
 ### `hal_system2` — Orchestratore System 2: chat con modelli esterni (costo crediti).
 
@@ -113,6 +122,16 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 - **secrets (env dichiarati):** HINDSIGHT_API_LLM_API_KEY, HINDSIGHT_DB_PASSWORD (compose locale)
 - **env:** `HAL_MCP_BANK=bank MCP richiesto da mcp_path (default hal)`; `HINDSIGHT_API_LLM_MODEL=modello System 2 locale`; `HINDSIGHT_API_LLM_PROVIDER=ollama|openai|...`
 - **stato:** opt-in: profilo compose 'memory', NON attivo di default; mcp_call del gateway lo raggiunge solo con registro + proxy attivo
+
+### `hal_sthiti` — Memoria parametrica opt-in: cuoce fatti (subject/question/answer) nei pesi di un modello causale con il pacchetto sthiti (Apache-2.0, pin 2.1.1) senza toccare i pesi esistenti e senza retraining.
+
+- **quando:** Fatti stabili a risposta corta che devono vivere nel modello (lessico di brand/progetto, sintesi materializzate dai mental model M4): ask = generate ordinaria, zero retrieval, zero token. Non per documenti (hal_mcp_docs), non per credenze cross-sessione (hal_memory/hindsight), non per telemetria (hal_mcp_tools). Il bake è un job batch offline (worker torch, profilo opt-in): mai un runtime parallelo (vincolo AGENTS.md del canone).
+- **tool:** `sthiti_health`, `sthiti_bake`, `sthiti_jobs`, `sthiti_facts`, `sthiti_stats`, `sthiti_ask`, `sthiti_forget`
+- **policy:** NON pubblicare: scrive conoscenza nei pesi; tenere su loopback. Ogni fatto è ispezionabile (sthiti_facts) e annullabile (sthiti_forget, tombstone nel ledger).
+- **dipende da:** un modello causale HF a FFN densa (llama/qwen2 sì; MoE e linear-attention rigettati da sthiti: NotImplementedError nei test upstream), worker attivo (profilo 'sthiti-worker') per l'esecuzione del bake e per ask/stats/forget; la coda e le letture funzionano anche spento
+- **secrets (env dichiarati):** MCP_API_KEY
+- **env:** `STHITI_BASE_MODEL=checkpoint HF base pinnato per revisione (come LAYA_MODEL)`; `STHITI_MAX_FACTS=cap fatti per job (default 1000: è il range testato upstream)`; `STHITI_STORE=volume sthiti_store:/store — spool/{inbox,done,failed}, manifest.json, facts.jsonl (ledger append-only), checkpoints/, events/`; `STHITI_WORKER_URL=http://sthiti-worker:8097`
+- **stato:** opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello in scaffold presso hal_gateway/.scratch/hal_sthiti
 
 ## Riferimenti (sola lettura, nel canone)
 

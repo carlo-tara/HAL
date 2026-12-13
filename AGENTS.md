@@ -18,6 +18,7 @@ La fonte canonica di agenti e skill è `agents/`.
     _Regola per l'agente_: Prima di procedere con decisioni discrezionali di classificazione, triage o scelta tra alternative operative, l'agente deve consultare Laya System 1 tramite CLI (`python3 router.py ...` o modulo Python `router`).
 
 - **System 2 (Agente / Active Model)**: Riservato al ragionamento complesso: pianificazione approfondita, generazione e modifica del codice, refactoring, esecuzione e analisi dei test, verifica semantica e decisioni architetturali vincolanti.
+- **System 1.5 (Vega / hal_vegaml)**: engine decisionale calibrato (`vegaml`, non-autogressivo, zero token generativi, CPU) da usare quando la decisione ha alternative enumerabili e serve astensione esplicita, rischio numerico o trace. NON sostituisce Laya (testo→label resta a `laya_*`) e non è un runtime alternativo. Scala opt-in: con `VEGA_LADDER=1` il verdetto `escalate_system2` di `laya_choice`/`laya_routing` allega nel payload il campo `vega` senza toccare la raccomandazione — l'escalation resta decisione del chiamante. Operatività: `/update-vega` (hal_system1, due script bash standalone, cron 06:00: build+gate+smoke e fit batch delle policy dalle vote outcome).
 
 ## Feature Flag Modelli Esterni (OrcaRouter)
 
@@ -40,7 +41,7 @@ La fonte canonica di comandi e skill è `agents/`. Per mantenere sincronizzato Z
 
 `agents/a-agentzero/references/toth-index.json` (generatore `agents/a-agentzero/scripts/toth_index.py`, regole `agents/a-agentzero/references/toth-routing-rules.md`) è la mappa meccanica del canone: per ogni agente, skill embedded, skill di progetto e comando L0 registra `path`, `versione`, `host`, `present`. Toth **registra, non decide**: nessuna deviazione di traffico e nessuna scelta discrezionale delegata a lui (restano a Laya con i suoi margini/k-aware e a System 2).
 
-- **Chiamata in lettura:** quando serve sapere *se una fonte del canone esiste, a quale path e con quale versione* — leggersi l'artefatto (una lettura) invece di enumerare directory o fidarsi della memoria; `metadata.drift` elenca le bugie del canone. `skills_list`/`skill_read` (MCP) restano l'ingresso per il testo delle istruzioni.
+- **Chiamata in lettura:** quando serve sapere _se una fonte del canone esiste, a quale path e con quale versione_ — leggersi l'artefatto (una lettura) invece di enumerare directory o fidarsi della memoria; `metadata.drift` elenca le bugie del canone. `skills_list`/`skill_read` (MCP) restano l'ingresso per il testo delle istruzioni.
 - **Chiamata in scrittura:** ogni transazione che tocca il canone — liste di `hal-contract.py`, aggiunta/rimozione/rimename di bundle o comandi, bump di versione di una fonte indexata — rigenera l'indice **nello stesso commit** (`python3 agents/a-agentzero/scripts/toth_index.py`) e chiude con `--check` a 0. Il gate `check-toth-index` è dentro `make -C agents pre-commit` (land), ma i commit diretti su master via `agent-commit.sh` non eseguono la catena make: lì l'obbligo è dell'agente, non dell'hook.
 - **Drift trovato:** una voce `present: false` o un `--check` rosso = difetto del canone (lista stale o fonte sbagliata), non dell'indice: si corregge in slice dedicato; mai editare `toth-index.json` a mano (è derivato).
 
@@ -58,17 +59,19 @@ per raggiungere un MCP non abilitato nel client, `mcp_call` del gateway (proxy c
 server/tool dichiarati nel registro, `proxy_deny` rispettato, attivo solo su loopback o con
 `MCP_PROXY_ENABLED=1`).
 
-| Serve…                                     | MCP           | Tool tipici                                                                 |
-| ------------------------------------------ | ------------- | --------------------------------------------------------------------------- |
-| Skill/agente del canone                    | hal_gateway   | `skills_list`, `skill_read`                                                 |
-| Decisione preliminare (routing/choice…)    | hal_system1   | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul` |
-| Documenti/libri → chunk e capitolo         | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                |
-| QA SEO on-page e import SeoZoom            | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`          |
-| Traduzione a costo zero                    | hal_translate | `translate`, `probe`, `select_backend`                                      |
-| Audio da testo                             | hal_tts       | `tts_synth`, `tts_status`                                                   |
-| Test/gate fuori contesto, scrape, sync     | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`       |
-| Generazione System 2 delegata              | hal_system2   | `system2_chat`, `system2_models`                                            |
-| Memoria che apprende tra sessioni (opt-in) | hal_memory    | `retain`, `recall`, `reflect` (un endpoint MCP per bank)                    |
+| Serve…                                                               | MCP           | Tool tipici                                                                  |
+| -------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| Skill/agente del canone                                              | hal_gateway   | `skills_list`, `skill_read`                                                  |
+| Decisione preliminare (routing/choice…)                              | hal_system1   | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul`  |
+| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_vegaml    | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health`                     |
+| Documenti/libri → chunk e capitolo                                   | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                 |
+| QA SEO on-page e import SeoZoom                                      | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`           |
+| Traduzione a costo zero                                              | hal_translate | `translate`, `probe`, `select_backend`                                       |
+| Audio da testo                                                       | hal_tts       | `tts_synth`, `tts_status`                                                    |
+| Test/gate fuori contesto, scrape, sync                               | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`        |
+| Generazione System 2 delegata                                        | hal_system2   | `system2_chat`, `system2_models`                                             |
+| Memoria che apprende tra sessioni (opt-in)                           | hal_memory    | `retain`, `recall`, `reflect` (un endpoint MCP per bank)                     |
+| Fatti che vivono nei pesi (memoria parametrica, opt-in)              | hal_sthiti    | `sthiti_bake`, `sthiti_ask`, `sthiti_facts`, `sthiti_stats`, `sthiti_forget` |
 
 **Telemetria (obbligo)**: ogni chiamata uscente porta `purpose` (lo scopo, una riga) —
 `python3 mcp_registry.py call <server> <tool> '<json>' --purpose "..."`; i `tools/call`
@@ -79,6 +82,7 @@ errori e latenze p50/p95. Un MCP chiamato senza scopo dichiarato è un difetto d
 non un dettaglio: il report deve rispondere a «quando, quale, perché».
 
 <!-- BEGIN hal-contract: generato da a-agentzero 1.20.0 · tpl 3 — NON EDITARE TRA I FENCE -->
+
 ## HAL — contratto consumer
 
 - HAL canonico: `/var/www/hal_gateway` (repo `hal_gateway`). **Da questo progetto**: mai modificare
@@ -129,4 +133,5 @@ non un dettaglio: il report deve rispondere a «quando, quale, perché».
 - **laya** — Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, no…. `read /var/www/hal_gateway/agents/project-skills/laya/SKILL.md`
 - **harness-hal** (solo gateway) — Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…. `read /var/www/hal_gateway/agents/project-skills/harness-hal/SKILL.md`
 - **hal-docs** — json e docs/mcp-http. `read /var/www/hal_gateway/agents/project-skills/hal-docs/SKILL.md`
+
 <!-- END hal-contract -->
