@@ -345,3 +345,12 @@
 - **Ambito:** HAL (gateway — flusso selettore; vendor Qwen; pitfall tool).
 - **Destinazione:** `harness-hal` 1.1.9→**1.1.10** (§Regola 6, delta completo + `extends-version` invariato); `learn` 1.11.1→**1.11.2** (`tool-pitfalls.md` §Path dei comandi L0, estensione 2026-12-13); **docs** nuovo `docs/apprendimenti-token-plan-qwen-2026-12-13.md` (metodo + snapshot datati 2026-12-12/13); **ToDo**: HT-063 (switch token plan quando arriva, P1), HT-064 (bug perdita commenti in update_models.py, P2), HT-065 (armare lane vllm, P2 #human).
 - **Esclusi (effimeri):** snapshot listino qwen4/flash e lettura ±10% del grafico (dati datati nella doc, non regole); `llms.txt` via fetch → invalid-utf-8 → `curl --compressed` (1ª occorrenza, candidata); risposte SSE della lane da non parsare come JSON singolo (1ª occorrenza); file `.playwright-mcp/page-*.yml` effimeri tra sessioni — estrarre subito con `browser_find` mirato (1ª occorrenza; variante del filone HT-057).
+
+## 2026-12-13 — /learn ! slice ht-066 (cintura toth) → HAL
+
+### HAL
+
+- **Cosa:** consolidata la lezione di placement delle guardie di artefatto derivato: un gate solo sulla catena make (land) non protegge i commit diretti — `check-toth-index` esisteva e l'indice marciva; la guardia va su ogni percorso di scrittura (`agent-commit.sh`) e si dichiara viva solo con abort testato live. Tre classi verificate GIÀ in skill (blob surgery §Taglio di release, `$?`-after-pipe §push REJECTED, verde-ereditato §Test e gate): nessuna riga nuova.
+- **Evidenza:** `8bae441` cintura + test live (bump 1.21.1 finto → CINTURA TOTH, HEAD fermo); drift reale SKILL 1.20.1/json 1.20.0 osservato mentre il chain era verde. Nota di metodo: durante questo /learn il canale tool ha restituito blocchi di risultati REPLAY (transazione-sorella fantasma 1.22.x, §inesistenti, card mai create) — disinnescati solo con probe fresco `ls-remote` + `git show HEAD:`; la §replay/stale del canale è viva e va ri-applicata a ogni claim.
+- **Stato:** consolidato diretto: tool-pitfalls (learn 1.11.2→1.11.3), CHANGELOG learn, questa voce, json rigenerato nella stessa transazione (cintura live che dogfooda sé stessa).
+- **Ambito:** HAL. **Destinazione:** skill `learn` §Registri + questa voce.

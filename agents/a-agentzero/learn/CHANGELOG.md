@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.3] - 2026-12-13
+
+### Added
+
+- tool-pitfalls §Registri condivisi: «Il gate su una frazione del percorso non è una guardia» — check-toth-index nel solo make-chain lasciava drift dai commit diretti (json stale per ore con SKILL già bumpata); regola: guardia dell'artefatto derivato su ogni percorso di scrittura + abort testato live sul repo reale prima di dichiararla viva. Evidenza: cintura `8bae441` e prova in sessione (bump finto → CINTURA TOTH, HEAD fermo).
+
 ## [1.11.2] - 2026-12-13
 
 ### Added
