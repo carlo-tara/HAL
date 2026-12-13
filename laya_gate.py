@@ -27,7 +27,12 @@ Telemetria di riferimento — laya_calls 2026-10-11→30 (8k chiamate):
 
 from __future__ import annotations
 
+import hashlib
+import json
+import math
 import os
+import re
+from datetime import UTC
 from typing import Any
 
 # Decision thresholds on the top-1 vs top-2 probability margin.
@@ -54,7 +59,9 @@ def shortlist_forced(n_options: int) -> bool:
     return n_options >= DIRECT_CAP_OPTIONS
 
 
-def top_shortlist(probs: dict[str, float], n: int = SHORTLIST_TOP_N) -> list[dict[str, Any]]:
+def top_shortlist(
+    probs: dict[str, float], n: int = SHORTLIST_TOP_N
+) -> list[dict[str, Any]]:
     """Top-n {"option", "probability"} ordinate per probabilità (tie-break per
     nome, deterministico). Vuoto se probs assente."""
     if not probs:
@@ -152,6 +159,8 @@ def decision_recommendation(
     if margin >= unclear:
         return "accept_with_caution"
     return "escalate_system2"
+
+
 # ---------------------------------------------------------------------------
 # HT-068 — Il loop di calibrazione come consumatore normativo (docs/35 §3.1–3.2).
 # L'artefatto `calibration-vN.json` (prodotto da fit_calibrate, T-CF110) è la
@@ -161,11 +170,6 @@ def decision_recommendation(
 # conformal, applicazione banda. Un artefatto rotto = artefatto assente: il
 # gate degrada sulla scala margin, mai eccezioni.
 # ---------------------------------------------------------------------------
-
-import hashlib
-import json
-import math
-import re
 
 CALIBRATION_MAX_AGE_DAYS_DEFAULT = 14
 CALIBRATION_N_MIN_DEFAULT = 30
@@ -201,7 +205,7 @@ def load_calibration(artifact_path=None, directory=None, now=None, max_age_days=
     (T-CF110). Envar: LAYA_CALIBRATION_ARTIFACT, LAYA_CALIBRATION_DIR,
     LAYA_CALIBRATION_MAX_AGE_DAYS (default 14).
     """
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     if artifact_path is None:
         artifact_path = (
@@ -239,10 +243,10 @@ def load_calibration(artifact_path=None, directory=None, now=None, max_age_days=
     try:
         generated = datetime.fromisoformat(str(doc["generated_at"]))
         if generated.tzinfo is None:
-            generated = generated.replace(tzinfo=timezone.utc)
+            generated = generated.replace(tzinfo=UTC)
     except ValueError:
         return None, "malformed"
-    if (now or datetime.now(timezone.utc)) - generated > timedelta(days=max_age_days):
+    if (now or datetime.now(UTC)) - generated > timedelta(days=max_age_days):
         return None, "stale"
     return doc, None
 
