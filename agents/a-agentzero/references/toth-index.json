@@ -8,7 +8,7 @@
       "parent": null,
       "path": "agents/a-agentzero/SKILL.md",
       "present": true,
-      "version": "1.21.0"
+      "version": "1.22.0"
     },
     {
       "description": "Agente L1 per piloti B2B e contact/account research: orchestra il profilo B2B e include la skill enrichment per ricerca ICP, CRM cascade e lead valid…",
@@ -118,7 +118,7 @@
       "parent": null,
       "path": "agents/a-product/gherkin/SKILL.md",
       "present": true,
-      "version": "1.1.18"
+      "version": "1.1.19"
     },
     {
       "description": "Genera illustrazioni coerenti orchestrando stile-visivo, prompt-composizione, preview-render e qa-artefatti",
@@ -148,7 +148,7 @@
       "parent": null,
       "path": "agents/a-agentzero/learn/SKILL.md",
       "present": true,
-      "version": "1.11.2"
+      "version": "1.11.3"
     },
     {
       "description": "pdf-ops: merge, split, estrazione pagine, filigrana, metadati, protezione AES-256, lettura/compilazione moduli — via `scripts/pdf_ops",
@@ -178,7 +178,7 @@
       "parent": null,
       "path": "agents/a-agentzero/skill-creator/SKILL.md",
       "present": true,
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "description": "Sincronizza agenti HAL L0/L1 (deploy) e comandi L0 ereditabili;",
@@ -362,7 +362,7 @@
     }
   ],
   "metadata": {
-    "agentzero_version": "1.21.0",
+    "agentzero_version": "1.22.0",
     "counts": {
       "agent": 9,
       "bundled": 11,

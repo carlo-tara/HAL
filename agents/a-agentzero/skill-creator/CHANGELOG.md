@@ -1,5 +1,11 @@
 # Changelog — skill-creator
 
+## [1.0.1] - 2026-12-13
+
+### Added
+
+- `references/catalog-routing.md`: catalogo esterno come filtro mai contesto — fetch byte-exact con verifica del parse prima dell'uso (rc=0 ≠ successo), shortlist ≤3 con full-fetch solo dei match, integrità dei nomi, vuoto onesto. Distillato da `google/skills` `finding-google-skills` (Apache 2.0); meccanica `npx skills add` non adottata. Pin: `a-agentzero/references/google-skills-source.md`.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

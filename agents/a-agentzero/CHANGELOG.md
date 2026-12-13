@@ -1,5 +1,12 @@
 # Changelog — a-agentzero
 
+## [1.22.0] - 2026-12-13
+
+### Added
+
+- **Adozione corpus `google/skills` (pin)**: `references/google-skills-source.md` (pin radice a `28e9c53`, mapping per riga, non-adozioni motivate: `cloud/` GCP runtime, mobile/AdMob, identity, `plugins/` submodule fuori scope), `scripts/update-google-skills-repo.sh` (clone/pull senza submodule, PIN riscritto, delta `skills/` per id), riga in `vendor/README.md` + registro `references/vendor-source-pins.md`, `vendor/google-skills/` in `.gitignore`.
+- **Adozioni cross-L1 dichiarate nel mapping del pin** (bump nei rispettivi bundle, figli re-pinnati al prossimo [sync:safe]): `a-seozoom` google-ads 1.2.0 (`upstream-ads-ga4-patterns.md`: diagnostica GAQL, preflight GA4/checkCompatibility, auth ADC, developer token dismissione 2026-09-09), `gherkin` 1.1.19 (`untrusted-content-hitl.md`), `skill-creator` 1.0.1 (`catalog-routing.md`).
+
 ## [1.21.0] - 2026-12-13
 
 ### Added

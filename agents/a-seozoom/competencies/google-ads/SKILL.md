@@ -1,7 +1,7 @@
 ---
 name: google-ads
 kind: competency
-version: 1.1.0
+version: 1.2.0
 description: >-
   Strutturazione e ottimizzazione campagne Google Ads (Search, PMax, Shopping)
   basate su dati SEO/intento. Gestione SKAG, copy persuasivo per Ads, asset
@@ -24,3 +24,7 @@ Ponte operativo tra SEO/intento (organico) e Google Ads (PPC).
 
 Per i dettagli su SKAG/STAG, Performance Max asset spec, e Shopping feed mapping:
 Leggi `references/google-ads-extended.md`.
+
+Per la diagnostica account via GAQL, il preflight GA4 (compatibilità dims×metrics) e i pattern
+auth/permessi (ADC, login-customer-id, developer token in dismissione):
+Leggi `references/upstream-ads-ga4-patterns.md` (distillato da `google/skills`, pin nel canone).

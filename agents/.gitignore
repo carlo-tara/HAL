@@ -35,6 +35,7 @@ vendor/agent-skills-google-ads/
 vendor/imagencn/
 vendor/qwen-image/
 vendor/anthropic-skills/
+vendor/google-skills/
 .tools/
 
 # Workspace eval skill (skill-creator/references/eval-protocol.md)

@@ -1,7 +1,7 @@
 ---
 name: skill-creator
 parent: a-agentzero
-version: 1.0.0
+version: 1.0.1
 description: >-
   Reason why: una skill che non si attiva quando serve — o si attiva a vanvera —
   costa token e peggiora le risposte meglio di un'assenza. Skill-creator HAL:
@@ -74,7 +74,8 @@ Sintesi operativa:
 Dopo l'approvazione: bump + CHANGELOG (`/version`), `bash agents/scripts/link-workspace-skills.sh`,
 eventuale `publish-global-commands.sh` per i comandi L0, `hal-contract.py` per i consumer.
 Se la skill nasce da un corpus esterno: pin in `references/{nome}-source.md` (mapping e
-«Non adottato» obbligatori).
+«Non adottato» obbligatori). Per interrogare il catalogo di un corpus (index.json,
+shortlist ≤3, fetch verificato, vuoto onesto): [references/catalog-routing.md](references/catalog-routing.md).
 
 ## Non fare
 

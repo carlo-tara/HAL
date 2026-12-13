@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+### Added
+
+- `references/upstream-ads-ga4-patterns.md`: diagnostica Ads via GAQL (pre-flight tooling con fallback dichiarativo, ENABLED non-manager, IS budget-lost vs rank-lost, calo conversioni, gotchas micros/IS decimale-o-stringa/change_event ≤30d+LIMIT), preflight GA4 (abilitazione API, metadata/schema-first, checkCompatibility come analogo di validate_sql, least privilege), auth ADC (scope union, impersonation > chiavi, PERMISSION_DENIED con token valido = errore organizzativo, developer token dismissione 2026-09-09). Distillato da `google/skills` (Apache 2.0); pin: `a-agentzero/references/google-skills-source.md`.
+
+### Fixed
+
+- Frontmatter `version` allineato al CHANGELOG (era 1.1.0 con changelog a 1.1.2).
+
 ## [1.1.2] - 2026-09-12
 
 ### Changed

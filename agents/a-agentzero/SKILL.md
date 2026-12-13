@@ -1,6 +1,6 @@
 ---
 name: a-agentzero
-version: 1.21.0
+version: 1.22.0
 description: >-
   Reason why: senza L0 comune ogni dominio reinventa protocollo, sync e sicurezza.
   Agente radice HAL: ereditarietà a 3 livelli, competenze modulari,
@@ -101,3 +101,4 @@ Leggi `scripts/skill-draft.py` (`--command <cli...> --out <file>`; exit 0/2/3; i
 
 Per il corpus upstream `anthropics/skills` (pin e mapping di distillazione):
 Leggi `references/anthropic-skills-source.md`.
+Per il corpus upstream `google/skills` (pin, mapping, non-adozioni motivate: cloud/identity/mobile fuori perimetro): Leggi `references/google-skills-source.md`.
