@@ -1,8 +1,8 @@
 ---
 name: a-b2b
 extends: a-agentzero
-version: 2.3.17
-extends-version: 1.20.0
+version: 2.3.18
+extends-version: 1.22.0
 description: >-
   Reason why: senza un ingresso B2B stabile, discovery e go-to-market si disallineano.
   Agente L1 per piloti B2B e contact/account research: orchestra il profilo B2B e include la skill enrichment per ricerca ICP, CRM cascade e lead validation.

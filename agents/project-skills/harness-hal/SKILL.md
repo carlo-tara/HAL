@@ -1,8 +1,8 @@
 ---
 name: harness-hal
 extends: a-harness
-version: 1.1.10
-extends-version: 1.12.0
+version: 1.1.11
+extends-version: 1.12.1
 description: >-
   Reason why: senza specchio CI e bootstrap, ogni sessione sul gateway re-inventa i gate.
   Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path

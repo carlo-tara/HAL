@@ -2,6 +2,12 @@
 
 Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync:review]`, `[sync:breaking]`.
 
+## [1.1.11] - 2026-12-13
+
+### Changed
+
+- Allineato a a-harness 1.12.1 (catena → a-agentzero 1.22.0): re-pin `extends-version` (1.12.0 → 1.12.1). Nessun cambio al body ([sync:safe]).
+
 ## [1.1.10] - 2026-12-13
 
 ### Changed

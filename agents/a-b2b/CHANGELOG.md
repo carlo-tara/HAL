@@ -1,5 +1,11 @@
 # Changelog — a-b2b
 
+## [2.3.18] - 2026-12-13
+
+### Changed
+
+- Allineato a a-agentzero 1.22.0: re-pin `extends-version` (1.20.0 → 1.22.0). Voci pendenti 1.21.0 (cintura toth HT-066 su `agent-commit.sh`, tooling) e 1.22.0 (pin corpus `google/skills`, reference additive) — nessun cambio al body ([sync:safe]).
+
 ## [2.3.17] - 2026-12-11
 
 ### Changed
