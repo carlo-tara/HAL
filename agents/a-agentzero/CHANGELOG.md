@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.20.1] - 2026-12-12
+
+### Fixed
+
+- `scripts/agent-todo.py flush` (HT-061): nel buffer «Già fatto» solo le card `- [x]` vengono flushate; le card `- [ ]` restano nel ToDo con le loro continuazioni, e gli elenchi puntati semplici (senza checkbox) continuano a essere flushati. Prima il filtro raccoglieva qualsiasi riga `- `: un `- [ ]` parcheggiato nel buffer veniva rimosso silenziosamente dal ToDo e la sua voce finiva in CHANGELOG con il checkbox intatto (il `CHECKED.sub` di `make_entry` toglie solo `- [x]`). Contratto chiuso dal test `tests/test_agent_todo.py::test_flush_done_buffer_keeps_unchecked_cards`.
+
 ## [1.20.0] - 2026-12-11
 
 ### Added

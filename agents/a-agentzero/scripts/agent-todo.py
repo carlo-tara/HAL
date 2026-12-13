@@ -35,6 +35,7 @@ DONE_NOTE = (
     "`### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_"
 )
 CHECKED = re.compile(r"^- \[[xX]\] ")
+UNCHECKED = re.compile(r"^- \[ \] ")
 
 
 def kac_section(tags: list[str]) -> str:
@@ -60,7 +61,7 @@ def dedup_key(text: str) -> str:
     t = re.sub(r"^-+\s*", "", text.strip())
     t = t.replace("`", "")
     t = re.sub(r"#\w+", "", t)  # tag con o senza backtick
-    t = re.sub(r"·\s*P\d+\b", "", t, flags=re.I)  # priorità
+    t = re.sub(r"·\s*P\d+\b", "", t, flags=re.IGNORECASE)  # priorità
     t = re.sub(r"\s+", " ", t).strip(" .:;,")  # spazi multipli e punteggiatura finale
     return t.casefold()
 
@@ -106,7 +107,17 @@ def split_todo(todo: str) -> tuple[str, list[tuple[str, str]]]:
                 continue
             if line.startswith("- "):
                 children, i = _take_children(lines, i + 1)
-                entries.append(make_entry(line, children, forced))
+                if UNCHECKED.match(line):
+                    # HT-061: una carta NON chiusa ([ ]) nel buffer è transito,
+                    # non una voce di changelog: resta verbatim coi figli.
+                    # make_entry rimuove solo il marker CHECKED, quindi
+                    # flushare una [ ] significherebbe portarle "- [ ]" in
+                    # CHANGELOG (corruzione). I bullet semplici senza checkbox
+                    # (formato Keep a Changelog) restano invece flushabili.
+                    kept.append(line)
+                    kept.extend(children)
+                else:
+                    entries.append(make_entry(line, children, forced))
                 continue
             i += 1  # righe vuote e nota: rigenerate sopra
             continue

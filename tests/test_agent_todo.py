@@ -243,3 +243,34 @@ def test_flush_preserves_free_lines_and_merges_duplicate_sections(tmp_path):
     for ln in changelog.splitlines():
         if ln.strip() and not ln.startswith(("#", "##")):
             assert ln in log, ln
+
+
+def test_flush_done_buffer_keeps_unchecked_cards(tmp_path):
+    """HT-061: nel buffer «Già fatto» convivono [x] da flushare e [ ] di
+    transito (chiusure di sessione non committate, carte in attesa di
+    riesame). Il flush prende solo le [x]; le [ ] restano in ToDo e le
+    loro righe figlie (proseguimenti, sub-bullet) non diventano voci."""
+    todo = (
+        "# Mappa\n\n## P1\n\n- [ ] `HT-900` — carta aperta in P1\n\n"
+        "## Già fatto\n\n"
+        "- [x] `HT-901` — chiusa e pronta · P1\n\n"
+        "- [ ] `HT-902` [bug] transito: non flushare\n"
+        "  - Esito: riga figlia da non portare nel changelog\n\n"
+        "- [ ] `HT-903` — riesame dopo la sessione · P2\n"
+    )
+    code, out, log = run(tmp_path, todo)
+    assert code == 0
+    # Flushed: solo la [x].
+    assert "`HT-901`" in log
+    assert "`HT-901`" not in out
+    # [ ] restano in ToDo, integre e non come voci di changelog.
+    assert "- [ ] `HT-902`" in out
+    assert "- [ ] `HT-903`" in out
+    assert "Esito: riga figlia" in out
+    assert "`HT-902`" not in log
+    assert "`HT-903`" not in log
+    assert "riga figlia da non portare" not in log
+    # La carta aperta fuori buffer non è toccata.
+    assert "- [ ] `HT-900`" in out
+    # Né righe spurie '- [ ]' sono finite nel changelog (CHECKED bug).
+    assert "- [ ]" not in log.split("## [1.0.0]")[0]

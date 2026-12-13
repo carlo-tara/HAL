@@ -26,6 +26,7 @@ except ImportError:  # pragma: no cover — degrado dichiarato, mai silenzioso
         "check_secrets: hal_secrets non importabile, uso 4 pattern minimi (degrado)",
         file=sys.stderr,
     )
+    GATE_DEFS = []  # nome sempre associato: _MULTILINE itera su vuoto, niente unbound
     SECRET_PATTERNS = [
         (r"sk-[A-Za-z0-9\-_]{20,}", "OpenAI API Key"),
         (r"AKIA[0-9A-Z]{16}", "AWS Access Key ID"),
@@ -34,7 +35,17 @@ except ImportError:  # pragma: no cover — degrado dichiarato, mai silenzioso
     ]
     _source = "fallback"
 
-EXCLUDED_PATHS = {".git", "__pycache__", "product", "vendor", "CHANGELOG.md"}
+# .playwright-mcp/ = cache effimera degli output di playwright MCP (si auto-ignora
+# con un .gitignore interno a `*`): non può finire in un commit, e le pagine catturate
+# possono contenere credenziali di siti terzi — scannerle è fuori scope (HT-062).
+EXCLUDED_PATHS = {
+    ".git",
+    "__pycache__",
+    "product",
+    "vendor",
+    "CHANGELOG.md",
+    ".playwright-mcp",
+}
 SELF_FILES = {"check_secrets.py", "hal_secrets.py"}
 
 # le chiavi private sono multiriga: il matcher a riga singola non le vede
