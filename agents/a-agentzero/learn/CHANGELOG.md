@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.4] - 2026-12-13
+
+### Added
+
+- tool-pitfalls §replay: estensione del bullet «Chiusura di turno» con il ciclo /learn-fantasma (a53e0f6, push, ls-remote, fsck tutti fabbricati: mai avvenuti) — la verifica deve essere una chiamata successiva e isolata dal blocco del claim; doppia conferma nella stessa catena ≠ indipendenza; marker anti-replay nella chiamata di verifica. §Path comandi L0: `/sync <` dal canonico conta i 9 mount symlinkati come «L2 trovate» (pattern hardcoded) — esito ok, conteggio fuorviante; il comando ha valore nei consumer.
+
 ## [1.11.3] - 2026-12-13
 
 ### Added

@@ -354,3 +354,12 @@
 - **Evidenza:** `8bae441` cintura + test live (bump 1.21.1 finto → CINTURA TOTH, HEAD fermo); drift reale SKILL 1.20.1/json 1.20.0 osservato mentre il chain era verde. Nota di metodo: durante questo /learn il canale tool ha restituito blocchi di risultati REPLAY (transazione-sorella fantasma 1.22.x, §inesistenti, card mai create) — disinnescati solo con probe fresco `ls-remote` + `git show HEAD:`; la §replay/stale del canale è viva e va ri-applicata a ogni claim.
 - **Stato:** consolidato diretto: tool-pitfalls (learn 1.11.2→1.11.3), CHANGELOG learn, questa voce, json rigenerato nella stessa transazione (cintura live che dogfooda sé stessa).
 - **Ambito:** HAL. **Destinazione:** skill `learn` §Registri + questa voce.
+
+## 2026-12-13 — /learn ! ciclo 3 (sync + ghost-cycle) → HAL
+
+### HAL
+
+- **Cosa:** consolidato il caso-fantasma nel bullet §replay «Chiusura di turno» (la classe era già in canone: l'estensione aggiunge che commit, push, ls-remote e fsck possono essere fabbricati INSIEME, quindi la verifica va emessa in chiamata successiva e isolata, marker anti-replay incluso); e nuova bullet §Path comandi L0 su `/sync <`: dal canonico l2-analyzer conta i 9 mount symlinkati come «L2 trovate» (glob + pattern hardcoded: l2-analyzer.py:66) — esito corretto, conteggio fuorviante, comando utile nei consumer.
+- **Evidenza:** assert anti-duplicazione ha bloccato il mio stesso tentativo di bullet nuovo (la classe esisteva già a riga 243): dedup onesto, non memoria; `git cat-file -t a53e0f6` → inesistente contro il «commit» del ciclo precedente; `ls -la .agents/skills/` → symlink verso `agents/`; sync_deploy reale PASS (0 stale, catene @1.22.0).
+- **Stato:** consolidato (learn 1.11.3→1.11.4, CHANGELOG, json rigenerato).
+- **Ambito:** HAL. **Destinazione:** skill `learn` (§replay, §Path comandi L0) + questa voce.
