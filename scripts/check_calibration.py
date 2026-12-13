@@ -22,7 +22,6 @@ sys.path.insert(0, str(ROOT))
 
 import laya_gate  # noqa: E402
 
-_FALLBACK_DIRS = ("/var/www/hal_system1/benchmarks",)
 
 
 def resolve_directory(directory: str | None) -> str | None:
@@ -31,7 +30,9 @@ def resolve_directory(directory: str | None) -> str | None:
         os.environ.get("LAYA_CALIBRATION_DIR"),
         os.environ.get("LAYA_CALIBRATION_ARTIFACT"),
         *(str(ROOT / "benchmarks"),),
-        *_FALLBACK_DIRS,
+        # Il canonical di hal_system1/benchmarks si ossista SOLO con
+        # LAYA_CALIBRATION_DIR esplicito (CI): senza, il gate non
+        # accoppia il proprio pre-commit al WIP di T-CF110 (HT-078).
     ):
         if cand and Path(cand).is_dir():
             return cand

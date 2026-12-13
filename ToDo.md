@@ -27,6 +27,7 @@ Delta 2026-12-13 (`/learn !`, sessione selettore Zed Qwen4 + costi token plan): 
   - Perché utile: il report deve rispondere a «quante decisioni ci fidiamo di portare senza revisione, e con quale versione di calibrazione?» — e il bump dell'artefatto non deve mai essere silenzioso (stesso contratto di `toth --check`).
   - Acceptance: `check-calibration` nel mirror CI rosso se artefatto ≠ rigenerazione; report con la sezione attiva.
   - Chiusa 2026-12-13 (`/cycle` calib-consumer/calib-gateway): sezione calibration health in make telemetry-report (bande vs stream: LB ricalcolato, flag DECADUTA, copertura auto, drift); make check-calibration nella catena pre-commit (N/A onesto finche' T-CF110 non genera); purpose laya in docs/mcp-endpoints.json. Deviazione dichiarata: calib_version per-call in mcp_report e' N/A perche' mcp-calls.jsonl non trasporta l’esito — la dimensione arriva con la colonna su laya_calls in T-CF110.
+  - Post-land (slice calib-decouple): rimosso il fallback implicito su hal_system1/benchmarks da `check_calibration.py` — sarebbe rosso sul draft T-CF110 (firma non canonica); CI attivera' LAYA_CALIBRATION_DIR al primo bump (HT-078).
 
 ## P2
 
@@ -131,6 +132,10 @@ Delta 2026-12-13 (`/learn !`, sessione selettore Zed Qwen4 + costi token plan): 
 - [ ] `HT-072` [feature] hal_memory — calibrazione recall lato caller (docs/35 §3.6): il repo non esiste (sidecar esterno `hindsightai/hindsight`, solo registro in `docs/mcp-endpoints.json`), quindi il loop vive nel punto di chiamata: voti di utilità su `retain`/`recall` → banda Wilson per bank su auto-inject vs omettere. `#human` `#continuos-fit` · P2
   - Perché utile: contesto iniettato senza calibrazione costa token e qualità; la banda rende il recall una decisione con precisione misurata.
   - Acceptance: voti marcati con `outcome_source` distinto nel log del caller (router-calls/mcp-calls); tabella bande rigenerata da `fit_calibrate.py`.
+
+- [ ] `HT-078` [feature] Allineare il contratto dell'artefatto di calibrazione tra generatore e consumatore: `fit_calibrate.py` (hal_system1, T-CF110) firma `sha256` sul dump del documento completo, `laya_gate.calibration_sha` (canonico, landed) sul body {version,generated_at,families} -> hoje il consumer degrada a `present:false, reason sha-mismatch` (shadow sicuro, ma l'apply non si attiva mai). Fix: `fit_calibrate` importa `laya_gate.calibration_sha` come firma unica; chiave families: il draft usa il gruppo `decision-family`, il consumer cerca `mcp_<tool>` -> concordare le chiavi (o fallback `family_of` in `_calibration_block`). `make check-calibration` del gateway attivera' `LAYA_CALIBRATION_DIR=/var/www/hal_system1/benchmarks` solo dal primo bump deliberato. `#harness` `#continuos-fit` · P2
+  - Perché utile: docs/35 §3.1 vuole che ogni decisione porti il nome della versione di calibrazione; finche' le due firme divergono la banda normativa e' inerte e il gate non puo' vigilare.
+  - Acceptance: `laya_gate.load_calibration` ritorna il draft rigenerato con `present:true`+versione; `make check-calibration` con LAYA_CALIBRATION_DIR verde su artefatto canonico, rosso su sha manomesso; test consumer sul gruppo decision-family passa.
 
 ## Già fatto
 
