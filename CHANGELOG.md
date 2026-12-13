@@ -62,6 +62,11 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 - `HT-050` — Estendere il ranking di `doc_search` con fusione RRF dei segnali lessicali (title, tag, corpo, bigrammi, prossimità) · #knowledge — RRF k=60 consegnato in `hal_mcp_docs/app/core/search.py` (fusione liste per segnale + bonus di copertura, campo `rrf` nell'hit nel rispetto dell'invariante puntatori-only, test 7/7 in `tests/test_search.py`). Scostamento dall'acceptance: bench before/after non documentato a parte — il confronto è coperto dai test di ordinamento.
 - `HT-051` — Valutare `hindsight` come backend di memoria opt-in per `laya_remote` (default spento) · #system1 — consegnato `LAYA_BACKEND=hindsight` (guardia env in due punti, `_ask_hindsight` con payload ≤4000 char e fallback `heuristic` su errore, default `laya` invariato); sidecar `memory-sidecar` nel profilo `s1-hindsight` di `deploy/mcp-http.compose.yml`; registry `hal_memory` con mcp_path; 6 test in `hal_system1/tests/test_laya_remote.py`, suite 437/437; §11 in `docs/mcp-http.md`.
 
+- **canone**: a-agentzero 1.23.0 — variante «ghost-file» in `learn/references/tool-pitfalls.md`
+  (delega hal_system2 T2-23, HT-057); Work Graph rv 2026-12-13 in `product/state/`
+  (35 righe = 33 aperte + HT-055/HT-057 chiuse in-cycle, 19 carry rv1212, 16 nuovi N57-N72,
+  handoff `next=N57`); execute bit su `agents/scripts/hal-contract.py` (fix warning shebang Zed).
+
 ### Changed
 
 - `gold_set_pred_runner.py` + `gold_set_scoring.py` (nuovo) + `pred.jsonl`: vincolo noul al vocabolario oro
