@@ -156,30 +156,7 @@ services:
         aliases: [laya]
 
   # MCP laya_* → parla con laya via alias (invariante rispetto al profilo scelto)
-  laya-mcp:
-    build:
-      context: ../../hal_laya
-      dockerfile: Dockerfile.remote
-    image: hal/laya-remote
-    command: ["python3", "/app/mcp_http.py"]
-    ports:
-      - "127.0.0.1:8092:8092"
-    environment:
-      MCP_HOST: "0.0.0.0"
-      MCP_PORT: "8092"
-      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
-      LAYA_URL: http://laya:8091
-      LAYA_API_KEY: ${HAL_LAYA_API_KEY:-sk-local}
-      LAYA_TIMEOUT: ${LAYA_TIMEOUT:-10}
-      # Scala System 1.5 (hal_vegaml): off by default; quando vale 1, su
-      # escalate_system2 decisionale mcp_laya allega il verdetto Vega (REST
-      # /v1/decide) senza toccare recommendation — l'escalation resta del chiamante.
-      VEGA_LADDER: ${VEGA_LADDER:-0}
-      VEGA_URL: ${VEGA_URL:-http://hal-vegaml:8094/v1/decide}
-      VEGA_LADDER_TIMEOUT: ${VEGA_LADDER_TIMEOUT:-8}
-    restart: unless-stopped
-    networks: [halnet]
-
+# [Rev.3] servizio spostato in /var/www/hal_system1/docker-compose.yml
   # ---------------------------------------------------------- System 1.5 (Vega/vegaml)
   hal-vegaml:
     profiles: ["vega"]
@@ -210,7 +187,7 @@ services:
       - vega_policies:/data/policies
       # telemetria laya in sola lettura: il fit batch (script, non MCP) legge
       # le vote outcome da log.sqlite
-      - ../../hal_system1/data:/data/laya:ro
+      - ../../hal_state/laya/data:/data/laya:ro
       # chiave Ed25519 (pub per verify, priv per il fit) — creata da update-vega.sh
       - ../../hal_vegaml/keys:/data/keys:ro
     healthcheck:
@@ -426,51 +403,7 @@ services:
     networks: [halnet]
 
   # ---------------------------------------------------------- memoria parametrica (docs/36)
-  sthiti:
-    profiles: ["sthiti", "full"]
-    build:
-      context: ../../hal_sthiti
-    image: hal/sthiti
-    command: ["python3", "server.py"]
-    ports:
-      - "127.0.0.1:8096:8096"
-    environment:
-      MCP_HOST: "0.0.0.0"
-      MCP_PORT: "8096"
-      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
-      STHITI_STORE: /store
-      STHITI_WORKER_URL: http://sthiti-worker:8097
-      STHITI_BASE_MODEL: ${STHITI_BASE_MODEL:-}
-      STHITI_PIN: ${STHITI_PIN:-2.1.1}
-    volumes:
-      - sthiti_store:/store
-    healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8096/health',timeout=5)"]
-      interval: 30s
-      timeout: 8s
-      retries: 3
-    restart: unless-stopped
-    networks: [halnet]
-
+# [Rev.3] servizio spostato in /var/www/hal_system1/docker-compose.yml
   # Il worker è l'unico processo con torch/sthiti: ON-DEMAND, mai always-on.
   # La GPU locale (M2200 4 GB) è già di Laya: bake CPU o finestra offline.
-  sthiti-worker:
-    profiles: ["sthiti-worker"]
-    build:
-      context: ../../hal_sthiti
-      dockerfile: Dockerfile.gpu
-    image: hal/sthiti-gpu
-    pull_policy: never
-    command: ["python3", "worker.py"]
-    environment:
-      STHITI_STORE: /store
-      STHITI_BASE_MODEL: ${STHITI_BASE_MODEL:-}
-      STHITI_WORKER_PORT: "8097"
-      STHITI_NEGATIVES: ${STHITI_NEGATIVES:-}   # vuoto = calibrazione default (corpus HF, in cache nel volume)
-      STHITI_STEPS: ${STHITI_STEPS:-}           # fit steps per fatto (default pacchetto)
-      HF_HOME: /store/hf                        # cache modelli/dataset: persistente, poi offline
-    gpus: "all"                                 # pattern laya; senza GPU il worker degrada su CPU (float32)
-    volumes:
-      - sthiti_store:/store
-    restart: "no"
-    networks: [halnet]
+# [Rev.3] servizio spostato in /var/www/hal_system1/docker-compose.yml
