@@ -29,8 +29,6 @@ networks:
 volumes:
   laya_hf:          # cache HF del profilo s1-cpu
   laya_db:          # log.sqlite (telemetria + calibrazione)
-  vega_hf:          # cache HF dell'engine Vega (reader congelato, profilo 'vega')
-  vega_policies:    # policy decisioniste firmate (.zip Ed25519 + manifest), fit batch
   hal_chunks:       # hal_mcp_docs /data/chunks
   tts_voices:
   tts_cache:
@@ -46,7 +44,7 @@ services:
   laya-cpu:
     profiles: ["s1-cpu"]
     build:
-      context: ../../hal_laya
+      context: ../../hal_system1/services/laya
       dockerfile: Dockerfile.cpu
     image: hal/laya-cpu
     environment:
@@ -75,7 +73,7 @@ services:
   laya-orcarouter:
     profiles: ["s1-orcarouter"]
     build:
-      context: ../../hal_laya
+      context: ../../hal_system1/services/laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     environment:
@@ -103,7 +101,7 @@ services:
   laya-cloudflare:
     profiles: ["s1-cloudflare"]
     build:
-      context: ../../hal_laya
+      context: ../../hal_system1/services/laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     environment:
@@ -130,7 +128,7 @@ services:
   laya-hindsight:
     profiles: ["s1-hindsight"]
     build:
-      context: ../../hal_laya
+      context: ../../hal_system1/services/laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     environment:
@@ -155,51 +153,9 @@ services:
       halnet:
         aliases: [laya]
 
-  # MCP laya_* → parla con laya via alias (invariante rispetto al profilo scelto)
-# [Rev.3] servizio spostato in /var/www/hal_system1/docker-compose.yml
-  # ---------------------------------------------------------- System 1.5 (Vega/vegaml)
-  hal-vegaml:
-    profiles: ["vega"]
-    build:
-      context: ../../hal_vegaml
-    image: hal/vegaml-mcp
-    container_name: hal-vegaml
-    ports:
-      - "127.0.0.1:8094:8094"
-    environment:
-      MCP_HOST: "0.0.0.0"
-      MCP_PORT: "8094"
-      MCP_API_KEY: ${HAL_MCP_TOKEN:-sk-local}
-      VEGA_MODEL: ${VEGA_MODEL:-}
-      VEGA_REVISION: ${VEGA_REVISION:-}
-      VEGA_DEVICE: ${VEGA_DEVICE:-cpu}
-      VEGA_THREADS: ${VEGA_THREADS:-1}
-      VEGA_BAND: ${VEGA_BAND:-0.55}
-      VEGA_WARM: ${VEGA_WARM:-1}
-      VEGA_TRUSTED_KEYS: /data/keys/ed25519.pub
-      VEGA_POLICY_DIR: /data/policies
-      VEGA_VERIFY: hash
-      # xet stall: dietro questa rete il backend CAS di huggingface_hub
-      # blocca il download del backbone Qwen (CPU 0%, zero byte). Classic CDN ok.
-      HF_HUB_DISABLE_XET: "1"
-    volumes:
-      - vega_hf:/data/hf
-      - vega_policies:/data/policies
-      # telemetria laya in sola lettura: il fit batch (script, non MCP) legge
-      # le vote outcome da log.sqlite
-      - ../../hal_state/laya/data:/data/laya:ro
-      # chiave Ed25519 (pub per verify, priv per il fit) — creata da update-vega.sh
-      - ../../hal_vegaml/keys:/data/keys:ro
-    healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8094/health',timeout=5)"]
-      interval: 30s
-      timeout: 8s
-      retries: 3
-    restart: unless-stopped
-    networks:
-      halnet:
-        aliases: [hal-vegaml, vega]
-
+  # [Fase 5 Rev.6 2026-12-14] vegaml (hal-vegaml, :8094) spostato qui:
+  #   /var/www/hal_system1/docker-compose.yml (build ./services/vegaml,
+  #   alias halnet hal-vegaml/vega identici; volumi hal-mcp-http_vega_* external).
   # ---------------------------------------------------------- canone + MCP pubblici
   gateway:
     build:
