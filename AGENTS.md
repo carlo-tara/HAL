@@ -61,10 +61,13 @@ server/tool dichiarati nel registro, `proxy_deny` rispettato, attivo solo su loo
 
 **Unico ingresso della famiglia System 1 (regola 2026-12-14)**: i backend
 `hal_laya` (:8091/:8092), `hal_vegaml` (:8094) e `hal_sthiti` (:8096) non vanno mai
-invocati direttamente dai consumer (HTTP, CLI o repo): l'unico punto d'ingresso e il
-facade MCP **hal_system1** (bridge :9090). La decisione Vega arriva gia nel campo
-`vega` dei verdetti `laya_choice`/`laya_routing` con `VEGA_LADDER=1`; per `sthiti_*`
-l'aggregazione nel facade e tracciata in HT-084. Il control plane conserva i propri
+invocati direttamente dai consumer (HTTP, CLI o repo): l'unico punto d'ingresso è il
+facade MCP **hal_system1** (bridge :9090). La decisione Vega arriva già nel campo
+`vega` dei verdetti `laya_choice`/`laya_routing` con `VEGA_LADDER=1`; gli stessi tool
+`sthiti_*` (health/bake/jobs/facts/stats/ask/forget) sono esposti dal facade
+(aggregazione HT-084: `STHITI_MCP_URL` sul bridge, hal_laya 3d41fc5b). La regola è
+anche tecnica: i tool dei backend sono in `proxy_deny` nel registro gateway, quindi
+`mcp_call` li rifiuta. Il control plane conserva i propri
 cablaggi interni (compose, script di profilo, `global_config`/`laya_service`): la
 regola vincola i consumer, non la gestione del piano di controllo.
 
@@ -72,7 +75,7 @@ regola vincola i consumer, non la gestione del piano di controllo.
 | -------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
 | Skill/agente del canone                                              | hal_gateway   | `skills_list`, `skill_read`                                                  |
 | Decisione preliminare (routing/choice…) | hal_system1 (facade unico) | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul`  |
-| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_system1 — campo `vega` nei verdetti `laya_*` (`VEGA_LADDER=1`); non invocare il backend | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health` |
+| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_system1 — campo `vega` nei verdetti `laya_*` (`VEGA_LADDER=1`); backend in `proxy_deny` | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health` |
 | Documenti/libri → chunk e capitolo                                   | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                 |
 | QA SEO on-page e import SeoZoom                                      | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`           |
 | Traduzione a costo zero                                              | hal_translate | `translate`, `probe`, `select_backend`                                       |
@@ -80,7 +83,7 @@ regola vincola i consumer, non la gestione del piano di controllo.
 | Test/gate fuori contesto, scrape, sync                               | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`        |
 | Generazione System 2 delegata                                        | hal_system2   | `system2_chat`, `system2_models`                                             |
 | Memoria che apprende tra sessioni (opt-in)                           | hal_memory    | `retain`, `recall`, `reflect` (un endpoint MCP per bank)                     |
-| Fatti che vivono nei pesi (memoria parametrica, opt-in) | hal_system1 (facade; `sthiti_*` da aggregare — HT-084); non invocare il backend | `sthiti_bake`, `sthiti_ask`, `sthiti_facts`, `sthiti_stats`, `sthiti_forget` |
+| Fatti che vivono nei pesi (memoria parametrica, opt-in) | hal_system1 (facade :9090 — `sthiti_*` aggregati; backend in `proxy_deny`) | `sthiti_bake`, `sthiti_ask`, `sthiti_facts`, `sthiti_stats`, `sthiti_forget` |
 
 **Telemetria (obbligo)**: ogni chiamata uscente porta `purpose` (lo scopo, una riga) —
 `python3 mcp_registry.py call <server> <tool> '<json>' --purpose "..."`; i `tools/call`

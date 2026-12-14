@@ -61,7 +61,7 @@
       "id": "hal_system1",
       "repo": "/var/www/hal_laya",
       "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto|review|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale.",
-      "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1. Regola di canone (2026-12-14): hal_system1 e l'UNICO ingresso della famiglia System 1 per i consumer; non invocare direttamente hal_laya (:8091/:8092), hal_vegaml (:8094), hal_sthiti (:8096). Vega arriva nel campo `vega` dei verdetti `laya_choice`/`laya_routing` (VEGA_LADDER=1); `sthiti_*` in aggregazione nel facade (HT-084).",
+      "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1. Regola di canone (2026-12-14): hal_system1 e l'UNICO ingresso della famiglia System 1 per i consumer; non invocare direttamente hal_laya (:8091/:8092), hal_vegaml (:8094), hal_sthiti (:8096). Vega arriva nel campo `vega` dei verdetti `laya_choice`/`laya_routing` (VEGA_LADDER=1); `sthiti_*` sono esposti dal facade stesso (HT-084 chiusa).",
       "entry_http": "python3 mcp_http.py",
       "port_local": 9090,
       "auth_env": "MCP_API_KEY (fallback: LAYA_API_KEY)",
@@ -75,7 +75,14 @@
         "laya_context",
         "laya_noul",
         "laya_health",
-        "laya_outcome"
+        "laya_outcome",
+        "sthiti_health",
+        "sthiti_bake",
+        "sthiti_jobs",
+        "sthiti_facts",
+        "sthiti_stats",
+        "sthiti_ask",
+        "sthiti_forget"
       ],
       "depends_on": [
         "inference HTTP 8091 (stesso container/rete; in Railway stesso servizio o alias laya)",
@@ -112,7 +119,7 @@
         "cpu": 8092
       },
       "source_repo": "/var/www/hal_laya",
-      "notes": "Facade :9090 = bridge laya-mcp host-network del control plane hal_system1 (repo /var/www/hal_system1)."
+      "notes": "Facade :9090 = bridge laya-mcp host-network del control plane hal_system1 (repo /var/www/hal_laya). Da hal_laya 3d41fc5b fonde anche i tool sthiti_* del backend :8096 (STHITI_MCP_URL nel compose hal_system1; cache TTL 30s, auth pass-through)."
     },
     {
       "id": "hal_vegaml",
@@ -150,7 +157,13 @@
         "gpu": false,
         "modes": "solo halnet; fit policy batch via hal_system1/scripts/update-vega-policy.sh (non MCP)"
       },
-      "notes": "Backend del control plane hal_system1. I consumer NON lo invocano direttamente: l'ingresso di canone e hal_system1 (campo `vega` nei verdetti `laya_*`, VEGA_LADDER=1); gli accessi operativi (build/fit/profile compose, /update-vega) restano al control plane."
+      "notes": "Backend del control plane hal_system1. I consumer NON lo invocano direttamente: l'ingresso di canone è hal_system1 (campo `vega` nei verdetti `laya_*`, VEGA_LADDER=1; proxy_deny attivo sul gateway). Gli accessi operativi (build/fit/profile compose, /update-vega) restano al control plane.",
+      "proxy_deny": [
+        "vega_decide",
+        "vega_risk",
+        "vega_policy",
+        "vega_health"
+      ]
     },
     {
       "id": "hal_system2",
@@ -437,7 +450,16 @@
       "railway": {
         "public": false
       },
-      "notes": "Backend del control plane hal_system1. I consumer NON lo invocano direttamente: l'ingresso di canone e hal_system1; l'aggregazione di `sthiti_*` nel facade :9090 e tracciata in HT-084 (poi proxy_deny sul backend)."
+      "notes": "Backend del control plane hal_system1. Aggregato nel facade hal_system1 (HT-084, hal_laya 3d41fc5b); proxy_deny attivo sul gateway: i consumer passano da hal_system1. L'engine resta invocabile solo dal control plane (script/profile).",
+      "proxy_deny": [
+        "sthiti_health",
+        "sthiti_bake",
+        "sthiti_jobs",
+        "sthiti_facts",
+        "sthiti_stats",
+        "sthiti_ask",
+        "sthiti_forget"
+      ]
     }
   ]
 }

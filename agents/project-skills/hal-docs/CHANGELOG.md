@@ -3,6 +3,14 @@
 Skill generata da `scripts/generate_docs_skill.py` (non editare SKILL.md a mano;
 questo changelog è l'unico file manuale della directory).
 
+## [1.0.4] - 2026-12-14
+
+### Changed
+
+- Rigenerata dopo HT-084: hal_system1 espone 15 tool (8 `laya_*` + 7 `sthiti_*`
+  aggregati dal bridge); hal_sthiti e hal_vegaml marcati con `proxy_deny` nel
+  registro (regola del facade unico resa tecnica: `mcp_call` rifiuta i backend).
+
 ## [1.0.3] - 2026-12-14
 
 ### Changed
