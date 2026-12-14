@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.23.1] - 2026-12-14
+
+### Fixed
+
+- `scripts/agent-todo.py flush` (HT-062): i tag delle carte a squadrella (`[bug]`, `[feature]`, `[sync:safe]`) non erano riconosciuti e i figli di esito delle carte chiuse andavano persi al flush. Aggiunti `TAG_MARK`/`extract_tags` (forme `#tag` e `[tag]`, span citato preservato), fusione del figlio `Esito:` nel titolo dell entry, altri figli verbatim; test canonici in `tests/test_agent_todo.py` (14 passed).
+
 ## [1.23.0] - 2026-12-13
 
 ### Added

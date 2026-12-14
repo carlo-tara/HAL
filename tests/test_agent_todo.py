@@ -3,6 +3,7 @@ from __future__ import annotations
 import fcntl
 import importlib.util
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -274,3 +275,61 @@ def test_flush_done_buffer_keeps_unchecked_cards(tmp_path):
     assert "- [ ] `HT-900`" in out
     # Né righe spurie '- [ ]' sono finite nel changelog (CHECKED bug).
     assert "- [ ]" not in log.split("## [1.0.0]")[0]
+
+
+def _unreleased(changelog):
+    return changelog.split("## [Unreleased]")[1].split("## [1.0.0]")[0]
+
+
+def _section(changelog, name):
+    block = _unreleased(changelog)
+    m = re.search(rf"### {name}\n\n(.*?)(?=\n### |\Z)", block, re.S)
+    return m.group(1) if m else ""
+
+
+def test_ht062_tag_forms_equivalent(tmp_path):
+    """HT-062: tag a squadrella [bug]/[feature] e `#tag` tra backtick sono
+    equivalenti per parser, sezione KAC e dedup; il titolo resta pulito."""
+    assert agent_todo.extract_tags("`HT-9` [bug] x `#docs` [sync:safe]") == [
+        "bug", "docs", "sync:safe"]
+    assert agent_todo.kac_section(["bug"]) == "Fixed"
+    assert agent_todo.kac_section(["feature"]) == "Added"
+    assert agent_todo.kac_section(["docs"]) == "Changed"
+    assert agent_todo.clean_title("`HT-9` [bug] ripara il parser") == "`HT-9` ripara il parser"
+    # dedup: stessa carta nelle due forme collide
+    assert agent_todo.dedup_key("- [x] `HT-9` [bug] fix flush") == agent_todo.dedup_key(
+        "- [x] `HT-9` `#bug` fix flush")
+
+
+def test_ht062_bracket_tags_flush_to_right_sections(tmp_path):
+    """HT-062: al flush una carta [bug] finisce in Fixed, [feature] in Added,
+    `#docs` in Changed, senza briciole di tag nel titolo."""
+    todo = (
+        "## P1\n\n"
+        "- [x] `HT-910` [bug] ripara il parser dei tag\n"
+        "- [x] `HT-911` [feature] nuova mappa sezioni\n"
+        "- [x] `HT-912` `#docs` documenta il flush\n"
+    )
+    code, remaining, log = run(tmp_path, todo)
+    assert code == 0
+    assert "- [x]" not in remaining
+    assert "- `HT-910` ripara il parser dei tag" in _section(log, "Fixed")
+    assert "- `HT-911` nuova mappa sezioni" in _section(log, "Added")
+    assert "- `HT-912` documenta il flush" in _section(log, "Changed")
+    assert "[bug]" not in log and "[feature]" not in log
+
+
+def test_ht062_esito_child_merged_into_entry(tmp_path):
+    """HT-062: il figlio «Esito: …» di una carta [bug] entra nella voce di
+    changelog; i figli non restano orfani nel ToDo né svaniscono."""
+    todo = (
+        "## P1\n\n"
+        "- [x] `HT-916` [bug] raccordo dei figli al flush\n"
+        "  - Esito: gate verde, figli non persi\n"
+        "  - nota interna\n"
+    )
+    code, remaining, log = run(tmp_path, todo)
+    assert code == 0
+    assert "Esito" not in remaining
+    assert "- `HT-916` raccordo dei figli al flush — gate verde, figli non persi" in _section(
+        log, "Fixed")

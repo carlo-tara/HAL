@@ -38,6 +38,24 @@ CHECKED = re.compile(r"^- \[[xX]\] ")
 UNCHECKED = re.compile(r"^- \[ \] ")
 
 
+# HT-062: i tag delle carte stanno sia in forma `#tag` tra backtick sia a
+# squadrella [tag] (`[bug]`, `[feature]`, `[docs]`, `[sync:safe]`…). La terza
+# alternativa consuma per intero lo span di codice inline, così una menzione
+# "[bug]" citata tra backtick resta testo: non è un tag e non va ripulito.
+TAG_MARK = re.compile(r"\s*`#(\w+)`|\s*\[([A-Za-z][\w:-]*)\]|`([^`]+)`")
+
+
+def extract_tags(text: str) -> list[str]:
+    """Tag da una riga-cartuccia, in entrambe le forme; ordine di prima
+    comparsa, senza duplicati."""
+    tags: list[str] = []
+    for m in TAG_MARK.finditer(text):
+        tag = m.group(1) or m.group(2)
+        if tag and tag.lower() not in tags:
+            tags.append(tag.lower())
+    return tags
+
+
 def kac_section(tags: list[str]) -> str:
     if "bug" in tags:
         return "Fixed"
@@ -47,9 +65,18 @@ def kac_section(tags: list[str]) -> str:
 
 
 def clean_title(text: str) -> str:
-    text = re.sub(r"\s*`#\w+`", "", text)
-    text = re.sub(r"\s*·\s*P\d+\b", "", text)
-    return text.strip()
+    """Titolo senza marcatori di tag: `#tag` e [tag] a squadrella; lo span di
+    codice inline è una citazione e resta intatto."""
+    parts: list[str] = []
+    pos = 0
+    for m in TAG_MARK.finditer(text):
+        if m.group(3) is not None:
+            continue  # codice inline: non è un tag, non si tocca
+        parts.append(text[pos : m.start()])
+        pos = m.end()
+    parts.append(text[pos:])
+    text = re.sub(r"\s*·\s*P\d+\b", "", "".join(parts))
+    return re.sub(r" {2,}", " ", text).strip()
 
 
 def dedup_key(text: str) -> str:
@@ -61,6 +88,7 @@ def dedup_key(text: str) -> str:
     t = re.sub(r"^-+\s*", "", text.strip())
     t = t.replace("`", "")
     t = re.sub(r"#\w+", "", t)  # tag con o senza backtick
+    t = re.sub(r"\[[A-Za-z][\w:-]*\]", "", t)  # tag a squadrella (HT-062)
     t = re.sub(r"·\s*P\d+\b", "", t, flags=re.IGNORECASE)  # priorità
     t = re.sub(r"\s+", " ", t).strip(" .:;,")  # spazi multipli e punteggiatura finale
     return t.casefold()
@@ -71,7 +99,7 @@ def make_entry(
 ) -> tuple[str, str]:
     text = CHECKED.sub("", first_line)
     text = re.sub(r"^- ", "", text)
-    tags = re.findall(r"`#(\w+)`", text)
+    tags = extract_tags(text)
     title = clean_title(text)
     for child in children:
         match = re.match(r"^\s+- Esito: (.*)$", child)

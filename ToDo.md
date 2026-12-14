@@ -16,7 +16,6 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
 
 ## P1
 
-- [ ] `HT-062` [bug] `agent-todo.py` (L0) non conosce i tag a squadrella delle carte: `make_entry` estrae tag solo con ``re.findall(r"`#(\w)+`")`` e `kac_section` decide Added/Fixed da quelli, quindi una carta `[bug]` finisce sempre in **Changed** e il titolo dell'entry conserva i tag `[bug]` sporchi; inoltre `split_todo` scarta silenziosamente le continuazioni/`Esito:` delle carte spuntate (`entry = _take_children(...)` senza merge) → esiti persi al flush. Occorrenza 2026-12-13 (flush HT-061: entry in Changed con `[bug]` residuo, Esito del `/cycle` evaporato; entry sistemata a mano in Fixed). Fix: parser tag che accetti sia `` `#tag` `` sia `[tag]`; figli/Esito accodati all'entry (o preservati nel buffer); test canone su carta `[bug]` con Esito. Nota: HT-055 (merge sezioni) e HT-061 (filtro buffer) non coprono questo. `#harness` · P1
 
 - [ ] `HT-063` [feature] Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e switchare la lane quando arriva: al 2026-12-12 il modello è servito solo da PAYG dashscope-intl ($0,06/$0,36 per 1M, 1M free); token plan risponde `model_not_found` su id nudo e 4 varianti (probe reale, non solo liste — docs `model-prices.md` e chat). Switch quando `GET $TP/compatible-mode/v1/models` lo elenca: spostare l'entry da `qwen_payg` a `qwen` in `providers.yaml` + catalogo, `docker restart hal_system2-orchestrator`, `update_models.py --apply`. Ricetta probe: `docs/apprendimenti-token-plan-qwen-2026-12-13.md`. `#harness` · P1
 
