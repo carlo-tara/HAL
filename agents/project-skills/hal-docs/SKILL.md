@@ -1,6 +1,6 @@
 ---
 name: hal-docs
-version: 1.0.4
+version: 1.0.5
 description: >-
   Reason why: endpoint, auth, tool e policy di esposizione degli MCP HAL vivono in docs/mcp-endpoints.json e docs/mcp-http.md, ma l'agente che non li conosce a memoria spreca turni a cercarli. Registro MCP del canone come skill interrogabile: servizi, when_to_use, tool, porte, auth env, proxy_deny, profilo, telemetria. Skill generata: mai editare a mano. Usare per: scoprire un MCP del canone, chiamarlo con purpose dichiarato, leggerne il report di telemetria.
 ---
@@ -54,8 +54,8 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 
 ### `hal_system1` — System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto\|review\|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale.
 
-- **quando:** Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1. Regola di canone (2026-12-14): hal_system1 e l'UNICO ingresso della famiglia System 1 per i consumer; non invocare direttamente hal_laya (:8091/:8092), hal_vegaml (:8094), hal_sthiti (:8096). Vega arriva nel campo `vega` dei verdetti `laya_choice`/`laya_routing` (VEGA_LADDER=1); `sthiti_*` sono esposti dal facade stesso (HT-084 chiusa).
-- **tool:** `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`, `sthiti_health`, `sthiti_bake`, `sthiti_jobs`, `sthiti_facts`, `sthiti_stats`, `sthiti_ask`, `sthiti_forget`
+- **quando:** Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1. Regola di canone (2026-12-14): hal_system1 e l'UNICO ingresso della famiglia System 1 per i consumer; non invocare direttamente hal_laya (:8091/:8092), hal_vegaml (:8094), hal_sthiti (:8096). Vega arriva nel campo `vega` dei verdetti `laya_choice`/`laya_routing` (VEGA_LADDER=1); `sthiti_*` ed `vega_*` sono esposti dal facade stesso (HT-084/HT-085 chiuse).
+- **tool:** `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`, `sthiti_health`, `sthiti_bake`, `sthiti_jobs`, `sthiti_facts`, `sthiti_stats`, `sthiti_ask`, `sthiti_forget`, `vega_decide`, `vega_risk`, `vega_policy`, `vega_health`
 - **dipende da:** inference HTTP 8091 (stesso container/rete; in Railway stesso servizio o alias laya), hal_vegaml opzionale: scala System 1.5 su escalate_system2 (VEGA_LADDER=1, VEGA_URL)
 - **secrets (env dichiarati):** LAYA_API_KEY, CF_ACCOUNT_ID (opz. fallback), CF_API_TOKEN (opz.)
 - **env:** `LAYA_BACKEND=laya|orcarouter|cloudflare`; `LAYA_DB_PATH=su volume`; `LAYA_DEVICE=cpu per il profilo s1-cpu`; `LAYA_MODEL=multilingual`; `LAYA_REMOTE_MODEL=Jev (orcarouter)`; `LAYA_REMOTE_TIMEOUT=10`; `LAYA_REVISION=reviewed`; `LAYA_URL=http://laya:8091`; `VEGA_LADDER=0|1 (scala System 1.5, default off)`; `VEGA_LADDER_TIMEOUT=8`; `VEGA_URL=http://hal-vegaml:8094/v1/decide`

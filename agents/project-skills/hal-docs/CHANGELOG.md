@@ -3,6 +3,14 @@
 Skill generata da `scripts/generate_docs_skill.py` (non editare SKILL.md a mano;
 questo changelog è l'unico file manuale della directory).
 
+## [1.0.5] - 2026-12-14
+
+### Changed
+
+- Rigenerata dopo HT-085: il facade hal_system1 è multi-backend e
+  espone 19 tool (8 `laya_*` + 7 `sthiti_*` + 4 `vega_*` via `VEGA_MCP_URL`);
+  hal_vegaml resta backend con `proxy_deny` (l'ingresso è il facade).
+
 ## [1.0.4] - 2026-12-14
 
 ### Changed

@@ -18,7 +18,9 @@ La fonte canonica di agenti e skill è `agents/`.
     _Regola per l'agente_: Prima di procedere con decisioni discrezionali di classificazione, triage o scelta tra alternative operative, l'agente deve consultare Laya System 1 tramite CLI (`python3 router.py ...` o modulo Python `router`).
 
 - **System 2 (Agente / Active Model)**: Riservato al ragionamento complesso: pianificazione approfondita, generazione e modifica del codice, refactoring, esecuzione e analisi dei test, verifica semantica e decisioni architetturali vincolanti.
-- **System 1.5 (Vega / hal_vegaml)**: engine decisionale calibrato (`vegaml`, non-autogressivo, zero token generativi, CPU) da usare quando la decisione ha alternative enumerabili e serve astensione esplicita, rischio numerico o trace. Ingresso di canone: solo hal_system1 (campo `vega` nei verdetti `laya_*`), mai il backend :8094 direttamente. NON sostituisce Laya (testo→label resta a `laya_*`) e non è un runtime alternativo. Scala opt-in: con `VEGA_LADDER=1` il verdetto `escalate_system2` di `laya_choice`/`laya_routing` allega nel payload il campo `vega` senza toccare la raccomandazione — l'escalation resta decisione del chiamante. Operatività: `/update-vega` (hal_system1, due script bash standalone, cron 06:00: build+gate+smoke e fit batch delle policy dalle vote outcome).
+- **System 1.5 (Vega / hal_vegaml)**: engine decisionale calibrato (`vegaml`, non-autogressivo, zero token generativi, CPU) da usare quando la decisione ha alternative enumerabili e serve astensione esplicita, rischio numerico o trace. Ingresso di canone: solo hal_system1 — tool `vega_*` aggregati nel facade
+(via `VEGA_MCP_URL`, HT-085) e campo `vega` nei verdetti `laya_*`; mai il backend :8094
+direttamente. NON sostituisce Laya (testo→label resta a `laya_*`) e non è un runtime alternativo. Scala opt-in: con `VEGA_LADDER=1` il verdetto `escalate_system2` di `laya_choice`/`laya_routing` allega nel payload il campo `vega` senza toccare la raccomandazione — l'escalation resta decisione del chiamante. Operatività: `/update-vega` (hal_system1, due script bash standalone, cron 06:00: build+gate+smoke e fit batch delle policy dalle vote outcome).
 
 ## Feature Flag Modelli Esterni (OrcaRouter)
 
@@ -64,8 +66,9 @@ server/tool dichiarati nel registro, `proxy_deny` rispettato, attivo solo su loo
 invocati direttamente dai consumer (HTTP, CLI o repo): l'unico punto d'ingresso è il
 facade MCP **hal_system1** (bridge :9090). La decisione Vega arriva già nel campo
 `vega` dei verdetti `laya_choice`/`laya_routing` con `VEGA_LADDER=1`; gli stessi tool
-`sthiti_*` (health/bake/jobs/facts/stats/ask/forget) sono esposti dal facade
-(aggregazione HT-084: `STHITI_MCP_URL` sul bridge, hal_laya 3d41fc5b). La regola è
+`sthiti_*` (health/bake/jobs/facts/stats/ask/forget) e i tool `vega_*`
+(decide/risk/policy/health) sono esposti dal facade stesso (aggregazione
+multi-backend HT-084/HT-085: `FACADE_BACKENDS` sul bridge, hal_laya 4a061a4e). La regola è
 anche tecnica: i tool dei backend sono in `proxy_deny` nel registro gateway, quindi
 `mcp_call` li rifiuta. Il control plane conserva i propri
 cablaggi interni (compose, script di profilo, `global_config`/`laya_service`): la
@@ -75,7 +78,7 @@ regola vincola i consumer, non la gestione del piano di controllo.
 | -------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
 | Skill/agente del canone                                              | hal_gateway   | `skills_list`, `skill_read`                                                  |
 | Decisione preliminare (routing/choice…) | hal_system1 (facade unico) | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul`  |
-| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_system1 — campo `vega` nei verdetti `laya_*` (`VEGA_LADDER=1`); backend in `proxy_deny` | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health` |
+| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_system1 (facade :9090 — `vega_*` nativi + ladder `vega` nei verdetti; backend in `proxy_deny`) | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health` |
 | Documenti/libri → chunk e capitolo                                   | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                 |
 | QA SEO on-page e import SeoZoom                                      | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`           |
 | Traduzione a costo zero                                              | hal_translate | `translate`, `probe`, `select_backend`                                       |
