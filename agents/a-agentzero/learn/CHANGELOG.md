@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.8] - 2026-12-14
+
+### Added
+
+- tool-pitfalls §«Strumenti: risultati replay/stale del canale tool»: variante «index git disallineato» — il grep negativo su HEAD non fonda claim «transazione non atterrata»: riseminare `git read-tree HEAD` + diff cached prima di concludere; distinta dal replay del canale tool (index sporco vs output stale).
+
 ## [1.11.7] - 2026-12-14
 
 ### Added

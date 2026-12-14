@@ -73,7 +73,7 @@ vega-smoke: ## Smoke protocollo MCP + REST /v1/decide su hal_vegaml
 	@python3 ../hal_vegaml/scripts/smoke.py
 
 vega-policy: ## Fit batch policy Vega dalle vote outcome (come la cron delle 06:00)
-	@bash /var/www/hal_system1/scripts/update-vega-policy.sh
+	@bash /var/www/hal_laya/scripts/update-vega-policy.sh
 
 status-all: ## Stato git aggregato HAL: sporchi/ahead/AGENTS.md per repo (exit 1 = fence pendente)
 	@$(PYTHON) scripts/status_all.py

@@ -1,6 +1,6 @@
 # Laya Model Card — System 1 del gateway
 
-Carta del modello per `laya_service.py` (consumer HTTP) — fonte: `/var/www/hal_system1`
+Carta del modello per `laya_service.py` (consumer HTTP) — fonte: `/var/www/hal_laya`
 (README + `laya_gate.py` canonico), sonda `laya_health` 2026-11-09. Scopo: rendere il
 black-box ricostruibile senza aprire il repo sorgente a ogni domanda (finding
 `/impersonate karpathy` 2026-11-09 → voce ToDo `HT-006`).

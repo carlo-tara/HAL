@@ -67,6 +67,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
   (35 righe = 33 aperte + HT-055/HT-057 chiuse in-cycle, 19 carry rv1212, 16 nuovi N57-N72,
   handoff `next=N57`); execute bit su `agents/scripts/hal-contract.py` (fix warning shebang Zed).
 - `HT-055` — Flush del ToDo (agent-todo.py): le sezioni chiuse vanno **fuse per tipo** nel CHANGELOG (una sola `### Added`/`### Changed` per release, ordine KAC Added→Changed→Deprecated→Removed→Fixed→Security), non accodate come blocchi separati. Motivazione (hal_mcp_docs 2026-12-11): release 1.1.0 del consumer ha ereditato `### Added` triplicati dal flush; il consumer ha intanto introdotto `scripts/check_changelog.py` come gate (spec keepaChangelog 1.1.0) — il fix del flush rende il gate sempre verde alla prima scrittura. Acceptance: `agent-todo.py flush` produce CHANGELOG conforme a `check_changelog` sul caso multi-`[x]` stesso tipo; test nel canone; /version bump. · chiuso 2026-12-13: merge per tipo in [Unreleased] (0606f6c, a-agentzero 1.17.4) con test duplicazione; check-changelog verde nel gate; [Unreleased] ha 1 sola sezione ### Added; «Già fatto» è solo buffer
+- `a-agentzero/learn` 1.11.8 — tool-pitfalls: ricorrenza «index git disallineato: grep su HEAD non è prova»; allineati i rimandi di percorso alla migration `hal_system1` → `hal_laya` (Makefile, deploy, docs, benchmark).
 
 ### Changed
 

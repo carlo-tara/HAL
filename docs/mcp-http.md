@@ -28,7 +28,7 @@ Ogni servizio espone anche `GET /health` (hal_system2: `GET /mcp/health`).
 ```bash
 make -C /var/www/hal_gateway   mcp-http   # 8084
 make -C /var/www/hal_mcp_tools mcp-http   # 8085
-make -C /var/www/hal_system1   mcp-http   # 8092
+make -C /var/www/hal_laya   mcp-http   # 8092
 make -C /var/www/hal_translate mcp-http   # 8087
 make -C /var/www/hal_seo       mcp-http   # 8088
 make -C /var/www/hal_tts       mcp-http   # 8093 (server unico: /v1/audio/speech + /mcp)

@@ -46,7 +46,7 @@ services:
   laya-cpu:
     profiles: ["s1-cpu"]
     build:
-      context: ../../hal_system1
+      context: ../../hal_laya
       dockerfile: Dockerfile.cpu
     image: hal/laya-cpu
     environment:
@@ -75,7 +75,7 @@ services:
   laya-orcarouter:
     profiles: ["s1-orcarouter"]
     build:
-      context: ../../hal_system1
+      context: ../../hal_laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     environment:
@@ -103,7 +103,7 @@ services:
   laya-cloudflare:
     profiles: ["s1-cloudflare"]
     build:
-      context: ../../hal_system1
+      context: ../../hal_laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     environment:
@@ -130,7 +130,7 @@ services:
   laya-hindsight:
     profiles: ["s1-hindsight"]
     build:
-      context: ../../hal_system1
+      context: ../../hal_laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     environment:
@@ -158,7 +158,7 @@ services:
   # MCP laya_* → parla con laya via alias (invariante rispetto al profilo scelto)
   laya-mcp:
     build:
-      context: ../../hal_system1
+      context: ../../hal_laya
       dockerfile: Dockerfile.remote
     image: hal/laya-remote
     command: ["python3", "/app/mcp_http.py"]

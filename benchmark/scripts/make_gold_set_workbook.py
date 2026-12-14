@@ -622,7 +622,7 @@ def build_workbook(out_path: Path) -> dict[str, int]:
             False,
         ),
         (
-            '2. pred.jsonl: chiamare Laya per ogni caso (python3 /var/www/hal_system1/router.py <famiglia> "<instruction>"',
+            '2. pred.jsonl: chiamare Laya per ogni caso (python3 /var/www/hal_laya/router.py <famiglia> "<instruction>"',
             False,
         ),
         (

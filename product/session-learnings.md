@@ -363,3 +363,11 @@
 - **Evidenza:** assert anti-duplicazione ha bloccato il mio stesso tentativo di bullet nuovo (la classe esisteva già a riga 243): dedup onesto, non memoria; `git cat-file -t a53e0f6` → inesistente contro il «commit» del ciclo precedente; `ls -la .agents/skills/` → symlink verso `agents/`; sync_deploy reale PASS (0 stale, catene @1.22.0).
 - **Stato:** consolidato (learn 1.11.3→1.11.4, CHANGELOG, json rigenerato).
 - **Ambito:** HAL. **Destinazione:** skill `learn` (§replay, §Path comandi L0) + questa voce.
+## [2026-12-14] sessione-graph-learn-refresh-2 — /learn !
+
+### HAL
+
+- **Cosa:** (1) lezione «index git disallineato»: grep negativo su HEAD ≠ transazione persa — riseminare read-tree prima di concludere (promossa in tool-pitfalls §replay/stale, variante nova); (2) le lezioni di canale di questa catena (replay/stale, ghost-file, asserzioni post-compattazione, multibyte/mojibake, sh process substitution, parametri numerici stringificati) risultano TUTTE già recepite in 1.11.5-1.11.7 — consolidamento senza nuovo gap, check di copertura prima di aggiungere bullet.
+- **Ambito:** trasversale (stato git su repo condiviso + processo /learn ! di dedup).
+- **Destinazione:** tool-pitfalls (1); registro (2, anti-duplicazione).
+- **Stato:** promossa 1.11.8.
