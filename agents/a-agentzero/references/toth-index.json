@@ -238,7 +238,7 @@
       "parent": null,
       "path": "agents/project-skills/hal-docs/SKILL.md",
       "present": true,
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "description": "Interfaccia per Vega (hal_vegaml): decisioni non-autogressive su alternative discrete con probabilità calibrate, astensione semantica, rischio numeri…",

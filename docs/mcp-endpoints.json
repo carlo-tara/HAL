@@ -61,7 +61,7 @@
       "id": "hal_system1",
       "repo": "/var/www/hal_laya",
       "purpose": "System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto|review|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale.",
-      "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1.",
+      "when_to_use": "Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1. Regola di canone (2026-12-14): hal_system1 e l'UNICO ingresso della famiglia System 1 per i consumer; non invocare direttamente hal_laya (:8091/:8092), hal_vegaml (:8094), hal_sthiti (:8096). Vega arriva nel campo `vega` dei verdetti `laya_choice`/`laya_routing` (VEGA_LADDER=1); `sthiti_*` in aggregazione nel facade (HT-084).",
       "entry_http": "python3 mcp_http.py",
       "port_local": 9090,
       "auth_env": "MCP_API_KEY (fallback: LAYA_API_KEY)",
@@ -111,7 +111,8 @@
         "gpu": 8091,
         "cpu": 8092
       },
-      "source_repo": "/var/www/hal_laya"
+      "source_repo": "/var/www/hal_laya",
+      "notes": "Facade :9090 = bridge laya-mcp host-network del control plane hal_system1 (repo /var/www/hal_system1)."
     },
     {
       "id": "hal_vegaml",
@@ -148,7 +149,8 @@
         "public": false,
         "gpu": false,
         "modes": "solo halnet; fit policy batch via hal_system1/scripts/update-vega-policy.sh (non MCP)"
-      }
+      },
+      "notes": "Backend del control plane hal_system1. I consumer NON lo invocano direttamente: l'ingresso di canone e hal_system1 (campo `vega` nei verdetti `laya_*`, VEGA_LADDER=1); gli accessi operativi (build/fit/profile compose, /update-vega) restano al control plane."
     },
     {
       "id": "hal_system2",
@@ -434,7 +436,8 @@
       "public_policy": "NON pubblicare: scrive conoscenza nei pesi; tenere su loopback. Ogni fatto è ispezionabile (sthiti_facts) e annullabile (sthiti_forget, tombstone nel ledger).",
       "railway": {
         "public": false
-      }
+      },
+      "notes": "Backend del control plane hal_system1. I consumer NON lo invocano direttamente: l'ingresso di canone e hal_system1; l'aggregazione di `sthiti_*` nel facade :9090 e tracciata in HT-084 (poi proxy_deny sul backend)."
     }
   ]
 }

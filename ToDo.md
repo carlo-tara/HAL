@@ -26,6 +26,12 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
 - [ ] `HT-077` [feature] Gate della bake nei pesi (articolo embedding.in 2026-11-10 «A decision skill written into the weights in 3 ms», prosieguo del filo docs/35; pipeline in hal_system1 `T-B4C0D`): `make check-laya-bake` nel Makefile specchio CI — valida il bake-manifest attivo: firma ed25519 (`LAYA_BAKE_TRUSTED_KEYS`, pattern VEGA_TRUSTED_KEYS), `template-hash` == bank runtime (`T-F04DB`), età ≤ N giorni, KL ≤ 0.03 su testo protetto, maestro calibrato (`VG-01` ece ≤ 0.10), righe decision-family ≥ power gate (n≥1000, hal_system1 `T-B4C0D`). Bake assente su rev dichiarata baked = rosso, stessa filosofia di check-vega-policy («a zero-activity vega is an error»); prima shadow (solo warning, disciplina `HT-069`), rosso dal primo promote. Inoltre: `make laya-bake-report` + sezione bake in `status_all.py`/`mcp-health`. `#gate` `#continuos-fit` · P1
   - Perché utile: la bake cambia il peso (revisione del serving), non un sidecar: senza gate meccanico la promozione e il rollback dipendono dalla memoria dell'operatore e il drift di forma (caveat n.1 dell'articolo) resta un degrado silenzioso invece che un rosso.
   - Acceptance: gate nella catena pre-commit/CI con fixture di manifest (valido/stale/firmato-sbagliato/bank-sbagliato) e exit code; sezione bake in status-all; periodo shadow documentato in CHANGELOG.
+- [ ] `HT-084` [feature] Facade unica System 1: il bridge hal_system1 (:9090) espone solo `laya_*`; `sthiti_*` (:8096) non è aggregato e vegaml entra solo come campo `vega` dei verdetti (VEGA_LADDER=1)
+  - Regola di canone (2026-12-14): i consumer non invocano direttamente hal_laya/hal_vegaml/hal_sthiti - unico ingresso il facade hal_system1 (AGENTS.md Ecosistema MCP + registry notes).
+  - Fix: in hal_laya (`mcp_http.py`) aggregare i tool `sthiti_*` proxando il backend :8096 (auth `MCP_API_KEY`); ricostruire il bridge via control plane hal_system1; aggiornare `tools/list`, registry (tools di hal_system1) e riga tabella AGENTS.md.
+  - Poi: rendere tecnica la regola con `proxy_deny` sui backend hal_sthiti/hal_vegaml nel registro gateway (dopo l'aggregazione).
+  - Secondo tempo (coerenza, fuori regola): `global_config.DEFAULT_LAYA_BASE_URL` (:8091) e `laya_service.py` del gateway - cablaggi interni di control plane, non consumer.
+
 
 ## P2
 

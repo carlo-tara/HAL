@@ -3,6 +3,15 @@
 Skill generata da `scripts/generate_docs_skill.py` (non editare SKILL.md a mano;
 questo changelog è l'unico file manuale della directory).
 
+## [1.0.3] - 2026-12-14
+
+### Changed
+
+- Rigenerata dopo la regola del facade unico (AGENTS.md 2026-12-14): hal_system1 è l'unico
+  ingresso della famiglia System 1 per i consumer; hal_vegaml e hal_sthiti marcati backend
+  nei `notes` del registry (vega via campo `vega` dei verdetti `laya_*`, VEGA_LADDER=1;
+  `sthiti_*` da aggregare nel facade - HT-084).
+
 ## [1.0.2] - 2026-12-14
 
 ### Changed
