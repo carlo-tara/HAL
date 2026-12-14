@@ -53,3 +53,14 @@ Storico append-only generato da `/learn !`.
 - ID di ToDo in gara (4 repo): `HT-071` rinumerata tra letture, `T2-29`/`T2-30` occupati durante la scrittura, `T-CF110` chiuso tra scan e patch → alloca max+1 nello stesso processo read-modify-write; dopo la scrittura grep+uniq -d. Riversato in tool-pitfalls §Sessioni parallele. · P1 · `#harness`
 - Cascata estrattori su pagina JS: fetch-ripulito + scrape(91)+render(60)+html_path(60) → parser stdlib sull'HTML grezzo (88 KB) salva la lettura; regola «due fallimenti, poi parser». Riversato in tool-pitfalls §nuova + §Output lunghi. · P1 · `#harness`
 - read_file rifiuta path fuori progetto (assoluto e non), terminal no: edit dei ToDo sibling via python heredoc con anchor count==1 assertiti — riconferma della famiglia «path fuori radice» già promossa in 1.11.2, nessuna nuova riga. · P2 · `#harness`
+
+## [2026-12-14] sessione-graph-refresh-learn — /learn !
+
+### HAL
+
+- **Cosa:** dopo una compaction il riepilogo si comporta come fonte di verità: in sessione i claim ereditati (carry=18 vs 19 reale, carte HT-060/HT-061 mai nate, «il file ha già il bullet») hanno prodotto un `git checkout HEAD -- work-graph.md` distruttivo su presupposti stale e un'append duplicata poi disinnescata. Il troncamento da multibyte aggrava il quadro: il render mostra "2Ă—" al posto di "2×" e riga sola per output da 40 righe.
+- **Evidenza:** `wc -l` .tp-view.txt =53 vs `cat` = 5 righe; `grep -c ghost-file` = 0 contro il bullet «Ghost-file» presente (caso Maiuscole); TP in WT = HEAD + esattamente 2 insert (nessuna lost update, misurato).
+- **Stato:** risolto in sessione
+- **Ambito:** Progetto
+- **Destinazione:** skill
+- **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7)

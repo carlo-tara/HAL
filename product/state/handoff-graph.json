@@ -1,13 +1,246 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-13T18:00:19Z",
-  "flags": {"y": true},
-  "acceptance": "rv 2026-12-13 in work-graph.md con tabella 35 righe = 33 checkbox aperti ToDo.md + 2 chiusure in-cycle (HT-055, HT-057); handoff via handoff-write graph; make -C agents pre-commit rc=0; gate C0-ter: commit delle artefatti di graph in questo stesso turno",
-  "files": "product/state/work-graph.md, ToDo.md",
+  "ts": "2026-12-14T00:00:58Z",
+  "flags": {
+    "y": true
+  },
+  "acceptance": "rv 2026-12-14 in work-graph.md con tabella 31 righe = carte aperte ToDo.md; chiusi da rv1213: HT-053, HT-055, HT-057, HT-058; handoff next = N57",
+  "files": [
+    "product/state/work-graph.md",
+    "ToDo.md",
+    "product/state/handoff-graph.json"
+  ],
   "node_id": "N57",
-  "next": "/cycle N57",
-  "summary": "rv 2026-12-13: 35 righe = 33 aperte (HT-055/HT-057 chiuse in-cycle) + 2 chiusi da rv1212 (HT-027, HT-059); 19 carry rv1212 (ID stabili), 16 nuovi (N57-N72). P1: HT-062 (N57 agent-todo tag), HT-063 (N58 lane), HT-077 (N59 gate bake). HT-057 riversata: variante ghost-file in tool-pitfalls §replay/stale (a-agentzero 1.23.0); variante replay già dal 2026-12-10. HT-055 chiusa con prova 0606f6c+test.",
-  "brief": "Primo nodo N57 HT-062 P1: fix agent-todo.py per tag a squadrella, test-first; poi N58 HT-063 e N59 HT-077 (bake). Chain P2 agent per dipendenze in ToDo.md; 16 nodi #human fuori lane. C0-ter = commit di questopera via agent-commit.sh (--push) nello stesso turno; poi /cycle N57.",
-  "token_budget": 200
+  "next": "N57",
+  "summary": "/graph -y ToDo.md → rv 2026-12-14: 31 nodi aperti (14 agent + 17 human). P1 HT-062, HT-063, HT-077; carry rv1213 31 (ID stabili), nuovi 0. Chiusi da rv1213: HT-053, HT-055, HT-057, HT-058 (HT-053/HT-058 promosse con learn 1.11.7; HT-055/HT-057 commit a09767e). Next: N57.",
+  "brief": "rv 2026-12-14 · 31 nodi · next N57",
+  "token_budget": 200,
+  "state": "rv 2026-12-14: 31 nodi (14 agent + 17 human), carry 31, nuovi 0",
+  "blocked": "chiusi da rv1213: HT-053, HT-055, HT-057, HT-058",
+  "done": "HT-053 HT-055 HT-057 HT-058",
+  "nodes": {
+    "N37": {
+      "ht": "HT-032",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N38": {
+      "ht": "HT-052",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N40": {
+      "ht": "HT-033",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N41": {
+      "ht": "HT-023",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "a-knowledge",
+      "stato": "open, carry rv1213"
+    },
+    "N42": {
+      "ht": "HT-049",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N43": {
+      "ht": "HT-043",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N44": {
+      "ht": "HT-037",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N45": {
+      "ht": "HT-040",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "a-knowledge",
+      "stato": "open, carry rv1213"
+    },
+    "N46": {
+      "ht": "HT-041",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N47": {
+      "ht": "HT-036",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "a-knowledge",
+      "stato": "open, carry rv1213"
+    },
+    "N48": {
+      "ht": "HT-056",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "hal_mcp_tools",
+      "stato": "open, carry rv1213"
+    },
+    "N49": {
+      "ht": "HT-039",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N50": {
+      "ht": "HT-042",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N51": {
+      "ht": "HT-005",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N52": {
+      "ht": "HT-011",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N53": {
+      "ht": "HT-054",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "L0 tool",
+      "stato": "open, carry rv1213"
+    },
+    "N56": {
+      "ht": "HT-038",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N57": {
+      "ht": "HT-062",
+      "prio": "P1",
+      "tipo": "agent",
+      "owner": "L0 tool",
+      "stato": "open, carry rv1213"
+    },
+    "N58": {
+      "ht": "HT-063",
+      "prio": "P1",
+      "tipo": "agent",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N59": {
+      "ht": "HT-077",
+      "prio": "P1",
+      "tipo": "agent",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N60": {
+      "ht": "HT-064",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "gateway",
+      "stato": "open, carry rv1213"
+    },
+    "N61": {
+      "ht": "HT-065",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N64": {
+      "ht": "HT-070",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N65": {
+      "ht": "HT-071",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "a-b2b",
+      "stato": "open, carry rv1213"
+    },
+    "N66": {
+      "ht": "HT-072",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "hal_memory",
+      "stato": "open, carry rv1213"
+    },
+    "N67": {
+      "ht": "HT-075",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N68": {
+      "ht": "HT-076",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "hal_vegaml",
+      "stato": "open, carry rv1213"
+    },
+    "N69": {
+      "ht": "HT-078",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N70": {
+      "ht": "HT-081",
+      "prio": "P2",
+      "tipo": "agent",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N71": {
+      "ht": "HT-082",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    },
+    "N72": {
+      "ht": "HT-083",
+      "prio": "P2",
+      "tipo": "human",
+      "owner": "hal_system1",
+      "stato": "open, carry rv1213"
+    }
+  },
+  "mermaid": "G1 P1 | G2 agent | G3 human (subgraph)",
+  "exit": "todoclose o next assente",
+  "loop": "ogni nodo = /slice o /cycle",
+  "error_triage": "gate rosso = slice; hard blocker = working tree sporco",
+  "rv": "rv 2026-12-14"
 }

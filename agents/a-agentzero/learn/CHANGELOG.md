@@ -1,5 +1,25 @@
 # Changelog — learn
 
+## [1.11.7] - 2026-12-14
+
+### Added
+
+- tool-pitfalls §Output lunghi: variante «troncamento da multibyte nel render del terminal» —
+  `cut -c`/`substr` spezzano sequenze UTF-8 ("2Ă—" per "2×") e il collasso multi-line maschera
+  i contenuti: affermare solo conteggi (`wc -l`, `grep -c`), slice ≤8 righe con marker a ogni
+  riemissione (HT-053, parte 1).
+- tool-pitfalls §Strumenti replay/stale: bullet «asserzioni ereditate post-compattazione» — i
+  claim di stato del riepilogo (conteggi, ID, carte) vanno ri-derivati con probe minimal prima
+  di azioni distruttive: in sessione un `git checkout HEAD --` basato su conteggi stale ha
+  azzerato la sezione rv1213; carry dichiarato 18 (reale 19); grep case-sensitive smentiva il
+  bullet «Ghost-file» invece presente (HT-053, parte 2).
+
+### Notes
+
+- HT-058 chiusa senza append: lezioni hal_system1 /learn #29 già nel canone — batch paralleli
+  mutativi §Tool call paralleli (66-78), /tmp come field-bridge (§77-78), index isolato e
+  commit out-of-band (§201-208).
+
 ## [1.11.6] - 2026-12-14
 
 ### Changed

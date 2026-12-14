@@ -1,15 +1,13 @@
 {
   "kind": "todo",
   "cmd": "/todo",
-  "ts": "2026-12-10T23:58:07Z",
-  "flags": {
-    "y": false
-  },
-  "acceptance": "grep '^- \\[x\\]' ToDo.md = 0; '## Già fatto' = 1 sezione vuota; 17 righe '- [ ]'; CHANGELOG.md invariato dal flush di oggi (le righe hindsight/learn pre-esistenti non sono opera di questo flush).",
-  "files": "",
-  "node_id": "",
-  "next": "—",
-  "summary": "flush 2026-12-11 (riesecuzione): «Nessun elemento da flushare» — in ToDo.md non ci sono righe [x]. Le 17 voci aperte restano; il working tree di ToDo.md differisce da HEAD (chiusure per rimozione e voci nuove HT-036…HT-053 delle sessioni precedenti, ancora da committare). Verificato: runner = python3 agents/a-agentzero/scripts/agent-todo.py flush dalla root repo; il tool MCP todo_flush ha fallito (todo_missing) per risoluzione path. Apprendimento in product/session-learnings.md.",
-  "brief": "Prossimo passo reale: C0 nel work-graph rv 2026-12-11 — commit working tree adozione Anthropic (gate verdi: skill_qa 66 file 0 FAIL, pre-commit OK, check-arch + test-unit OK). IC-012 era un refuso di un altro progetto, rimosso da next.",
+  "ts": "2026-12-14T00:01:23Z",
+  "flags": {"y": false},
+  "acceptance": "ToDo.md senza [x] residue (flush 2026-12-14: HT-053, HT-055, HT-057, HT-058) e 31 carte aperte",
+  "files": "ToDo.md, CHANGELOG.md",
+  "node_id": "N57",
+  "next": "/cycle N57",
+  "summary": "/todo flush 2026-12-14: 4 voci fuse in CHANGELOG [Unreleased] (HT-055/HT-053/HT-057/HT-058), 31 aperte; graph rv 2026-12-14 rigenerato (31 nodi, next N57); learn 1.11.7",
+  "brief": "flush ok 4/31; next N57",
   "token_budget": 200
 }

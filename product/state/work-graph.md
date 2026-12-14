@@ -423,3 +423,97 @@ flowchart TD
 - **Termination**: rigenerare il graph a ogni flush di ToDo.md o chiusura di ≥3 nodi; stop quando G1 vuoto
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree sporco non committato na il graph (→ `/commit` prima)
 
+---
+
+## rv 2026-12-14 — 31 voci aperte (14 agent + 17 human): refresh da ToDo.md; 31 carry rv1213, 0 nuovi, chiusi da rv1213: HT-053, HT-055, HT-057, HT-058
+
+- **Sorgente**: `ToDo.md` (md5 f7231f0c)
+- **Metodo**: `/graph -y ToDo.md` — rigenerato da `.gen_rv1214.py`, idempotente
+- **Delta vs rv 2026-12-13**: −4 chiusi (HT-053, HT-055, HT-057, HT-058), +0 nuovi
+- **P1**: HT-062, HT-063, HT-077
+- **Carry**: ID rv1213 stabili per hash; i nodi rv1212 restano storici
+- **Umano**: nodi `#human` fuori lane agent (bake, infrastrutture, tag)
+- **Gate di consegna**: rigenerazione sola di `product/state/*` senza toccare codice → gate: `make -C agents pre-commit`
+
+| id | tipo | owner | HT | bc | files (≤4) | acceptance (sintesi; body in ToDo.md) | stato |
+|---|---|---|---|---|---|---|---|
+| N37 | human | gateway | HT-032 | Sezione Environment nella skill laya canon | `agents/project-skills/laya/SKILL.md`, `LAYA_CACHE_HIT_SLIM` | riga Environment (verificato: assente) | open, carry rv1213 |
+| N38 | agent | gateway | HT-052 | Presa worktree a zero rumore: autostash da | `.wt/snap` | stash/pop + snap (verificato: 0 occorrenze stash) | open, carry rv1213 |
+| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | open, carry rv1213 |
+| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | open, carry rv1213 |
+| N42 | human | gateway | HT-049 | `/commit` senza guardia cache: `.gitignore | `/commit`, `.gitignore`, `logs/` | cache guards | open, carry rv1213 |
+| N43 | agent | gateway | HT-043 | Vendorizzare la libreria reference `claude | `claude-api/shared/`, `#docs` | gate spec ↔ pytest allineati | open, carry rv1213 |
+| N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | open, carry rv1213 |
+| N45 | agent | a-knowledge | HT-040 | pack documenti ufficio (pdf/docx/xlsx/pptx | `#cycle` | ingest OOXML | open, carry rv1213 |
+| N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-desig | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | open, carry rv1213 |
+| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human` | coverage PDF → gate 4 | open, carry rv1213 |
+| N48 | agent | hal_mcp_tools | HT-056 | Residui umani dell’integrazione CLI-Anythi | `hal_mcp_tools`, `MT-09`, `a-agentzero-1.20.0` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | open, carry rv1213 |
+| N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di  | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | open, carry rv1213 |
+| N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agents | `#human` | contract test MCP | open, carry rv1213 |
+| N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | open, carry rv1213 |
+| N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | open, carry rv1213 |
+| N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | open, carry rv1213 |
+| N56 | agent | gateway | HT-038 | mcp-builder nel canone: portare `reference | `reference/mcp_best_practices.md`, `reference/evaluation.md` | reference Anthropic vendorate + licenza + puntatore da `docs/mcp-http. | open, carry rv1213 |
+| N57 | agent | L0 tool | HT-062 | `agent-todo.py` (L0) non conosce i tag a s | `agent-todo.py`, `make_entry`, `re.findall(r"` | `agent-todo | open, carry rv1213 |
+| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b`  | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | open, carry rv1213 |
+| N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embeddi | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, carry rv1213 |
+| N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_model | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/ | `/var/www/hal_system2/scripts/update_models | open, carry rv1213 |
+| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | open, carry rv1213 |
+| N64 | human | hal_system1 | HT-070 | [docs] Canone: sezione «Fit + Calibrate» n | `laya`, `calibrated_set`, `noul` | [docs] Canone | open, carry rv1213 |
+| N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/ | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | open, carry rv1213 |
+| N66 | human | hal_memory | HT-072 | hal_memory — calibrazione recall lato call | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3 | open, carry rv1213 |
+| N67 | agent | hal_system1 | HT-075 | Osservazione continua della scala System 1 | `make mcp-report`, `telemetry-report`, `hal_vegaml` | Osservazione continua della scala System 1 | open, carry rv1213 |
+| N68 | human | hal_vegaml | HT-076 | Fence consumer dopo la skill canonica `veg | `vegaml`, `python3 agents/scripts/hal-contract.py`, `fence r | Fence consumer dopo la skill canonica `vegaml` 1 | open, carry rv1213 |
+| N69 | agent | hal_system1 | HT-078 | Allineare il contratto dell'artefatto di c | `fit_calibrate.py`, `sha256`, `laya_gate.calibration_sha` | Allineare il contratto dell'artefatto di calibrazione tra generatore e | open, carry rv1213 |
+| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_syste | `laya_bake_*`, `T-7C15E`, `laya_bake_status` | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E` | open, carry rv1213 |
+| N71 | human | hal_system1 | HT-082 | [docs] `docs/37` + tassonomia canonica «do | `docs/37`, `laya`, `/version` | [docs] `docs/37` + tassonomia canonica «dove scrivere una skill» | open, carry rv1213 |
+| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake ( | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | open, carry rv1213 |
+
+```mermaid
+flowchart TD
+    ROOT["rv 2026-12-14 — 31 nodi aperti (md5 ToDo f7231f0c)"] --> G1
+    subgraph G1["P1 — gate del ciclo"]
+        N57["HT-062 · `agent-todo.py` (L0) non conosce"]
+        N58["HT-063 · Riesaminare disponibilità `qwen4"]
+        N59["HT-077 · Gate della bake nei pesi (artico"]
+    end
+    subgraph G2["P2 agent"]
+        N38["HT-052"]
+        N40["HT-033"]
+        N43["HT-043"]
+        N45["HT-040"]
+        N46["HT-041"]
+        N48["HT-056"]
+        N56["HT-038"]
+        N60["HT-064"]
+        N67["HT-075"]
+        N69["HT-078"]
+        N70["HT-081"]
+    end
+    subgraph G3["P2 human"]
+        N37["HT-032"]
+        N41["HT-023"]
+        N42["HT-049"]
+        N44["HT-037"]
+        N47["HT-036"]
+        N49["HT-039"]
+        N50["HT-042"]
+        N51["HT-005"]
+        N52["HT-011"]
+        N53["HT-054"]
+        N61["HT-065"]
+        N64["HT-070"]
+        N65["HT-071"]
+        N66["HT-072"]
+        N68["HT-076"]
+        N71["HT-082"]
+        N72["HT-083"]
+    end
+    G1 --> G2
+    G2 -.-> G3
+```
+
+- **next**: N57 — HT-062
+- **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
+- **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
+
