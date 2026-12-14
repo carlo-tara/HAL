@@ -104,7 +104,14 @@
         "gpu": false,
         "modes": "LAYA_BACKEND a 3 valori via Railway variables: laya+Dockerfile.cpu (CPU), orcarouter+Dockerfile.remote (Jev via OrcaRouter), cloudflare+Dockerfile.remote (granite Workers AI); /outcome è skipped nei backends remoti (calibrazione non inquinata)"
       },
-      "compose": "/var/www/hal_system1/docker-compose.yml"
+      "compose": "/var/www/hal_system1/docker-compose.yml",
+      "http_url": "http://laya.local:9090/mcp",
+      "ports": {
+        "bridge_mcp": 9090,
+        "gpu": 8091,
+        "cpu": 8092
+      },
+      "source_repo": "/var/www/hal_laya"
     },
     {
       "id": "hal_vegaml",
