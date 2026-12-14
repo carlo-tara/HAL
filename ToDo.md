@@ -30,6 +30,8 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
 
 ## P2
 
+- [ ] `HT-086` [feature] vega_policy admin sul facade: auth/rate-limit sul percorso amministrativo — l'occultamento dal catalogo (hidden ≠ protetto) non è protezione (evidenza `cycle-2026-12-14.md` §4)
+
 - [ ] `HT-064` [bug] `/var/www/hal_system2/scripts/update_models.py --apply` riscrive l'intero `~/.config/zed/settings.json` con `json.dumps` → i commenti JSONC vengono persi (misurato 2026-12-12: da N commenti a 0; backup `settings.json.bak-update-models-*`). Fix: riscrivere solo il blocco `System2.available_models` per via testuale (anchor sul block, resto del file intatto), oppure documentare la perdita e preservare una copia commentata. Accetta: test in hal_system2 che passi un settings.json con commento e verifichi che sopravvive a --apply. `#harness` · P2
 
 - [ ] `HT-065` [feature] Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`): serve host GPU esterno ≥40GB (ricetta e vincoli in hal_system2 `docs/28_lane_vllm.md`; gateway ha 4GB — non arabile qui). Alla disponibilità dell'host: `VLLM_BASE_URL`/`VLLM_API_KEY` nel `.env` dell'orchestrator, restart, riattivare `gateway_config.zed.enabled` in `models/vllm.json`, `update_models.py --apply`. Fino a lì l'id risponde `provider_not_armed` (404) e in Zed appare come «unexpected error». `#human` · P2

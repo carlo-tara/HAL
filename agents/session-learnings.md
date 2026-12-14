@@ -64,3 +64,10 @@ Storico append-only generato da `/learn !`.
 - **Ambito:** Progetto
 - **Destinazione:** skill
 - **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7)
+
+## [2026-12-14] sessione-veilab-cycle-learn — /learn !
+
+- **Anchor di `edit_file` costruito da testo letto in finestra tronca** — la frase della bullet §Shell che davo per certa (da un `sed` reso come «process…») non esisteva nel file: assert python ha evitato la scrittura; riversato in tool-pitfalls §Output lunghi (finestre read_file e numerazione inaffidabili). (hal_gateway 2026-12-14) · P1 · `#harness`
+- **Recidiva «no-op che scrive snapshot stale»** — edit fallito = -9 righe (4 bullet recenti cancellate) con diff verosimile; ripristino `git checkout HEAD` + python bridge, oracolo `git diff --stat HEAD`. Conferma il canone 2026-12-10, nessuna regola nuova. (hal_gateway 2026-12-14) · P1 · `#harness`
+- **Ricensimento pre-commit ribalta lo scope**: hal_laya sporco di WIP altrui a turno, pulito al commit (sessione parallela ha landato 09a83605 e pushato). Nessun file foresto assorbito; il «re-check immediatamente prima» funziona. (hal_laya 2026-12-14) · P2 · `#harness`
+- **`/commit all` non significa «tutto»**: `.cycle-skill.md` (dump snapshot skill cycle) e `inbox/tmp-billing/` (PNG billing) = provenienza estranea, esclusi dalla P-list e dichiarati all'utente. · P2 · `#harness`

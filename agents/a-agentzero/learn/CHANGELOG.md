@@ -1,5 +1,12 @@
 # Changelog — learn
 
+## [1.11.9] - 2026-12-14
+
+### Added
+
+- tool-pitfalls §«Output lunghi restituiti a frammenti»: anche le finestre `read_file` a range dichiarato passano dalla ripulitura — la numerazione della finestra è inaffidabile per fissare anchor di `edit_file`; verificare il numero reale con `grep -n`/`sed -n` sul file. Evidenza: hal_gateway `/learn !` 2026-12-14.
+- tool-pitfalls §«Shell di lavoro»: il parametro `cd` del tool terminal accetta solo la root del progetto; `cd` esterni concatenati in `command` → fatal 128 intermittente. Forma multi-repo: cd=root + `git -C <ass>`. Evidenza: hal_gateway `/commit all push deploy` 2026-12-14.
+
 ## [1.11.8] - 2026-12-14
 
 ### Added
