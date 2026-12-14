@@ -3,6 +3,16 @@
 Skill generata da `scripts/generate_docs_skill.py` (non editare SKILL.md a mano;
 questo changelog è l'unico file manuale della directory).
 
+## [1.0.2] - 2026-12-14
+
+### Changed
+
+- Rigenerata dopo `c6f2fe3`: hal_system1 porta il bridge MCP di control plane su
+  `:9090` (`port_local`/`http_url`/`ports.bridge_mcp` nel registry; 8092 resta la
+  porta di sviluppo di hal_laya e quella cpu di laya-cpu). Allineati anche
+  `docs/mcp-http.md` (§6, tabella secrets) e il commento proxy in
+  `deploy/mcp-http.compose.yml`.
+
 ## [1.0.1] - 2026-12-11
 
 ### Changed

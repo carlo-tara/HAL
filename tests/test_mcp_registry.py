@@ -168,8 +168,11 @@ class McpRegistryTestCase(unittest.TestCase):
             self.assertIn(tool, gateway["tools"])
 
     def test_endpoint_norm_e_override(self) -> None:
+        """Base da registry: hal_system1 = bridge MCP di control plane su :9090
+        (migrazione c6f2fe3; 8092 e` la porta dev di hal_laya e laya-cpu).
+        Normalizzazione forma E dell'override HAL_MCP_URL_* verso /mcp."""
         svc = mcp_registry.get_service("hal_system1")
-        self.assertEqual(mcp_registry.endpoint_for(svc), "http://127.0.0.1:8092/mcp")
+        self.assertEqual(mcp_registry.endpoint_for(svc), "http://127.0.0.1:9090/mcp")
         with mock.patch.dict(
             os.environ, {"HAL_MCP_URL_HAL_SYSTEM1": "http://laya.local:9000"}
         ):

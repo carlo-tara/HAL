@@ -1,6 +1,6 @@
 ---
 name: hal-docs
-version: 1.0.1
+version: 1.0.2
 description: >-
   Reason why: endpoint, auth, tool e policy di esposizione degli MCP HAL vivono in docs/mcp-endpoints.json e docs/mcp-http.md, ma l'agente che non li conosce a memoria spreca turni a cercarli. Registro MCP del canone come skill interrogabile: servizi, when_to_use, tool, porte, auth env, proxy_deny, profilo, telemetria. Skill generata: mai editare a mano. Usare per: scoprire un MCP del canone, chiamarlo con purpose dichiarato, leggerne il report di telemetria.
 ---
@@ -36,7 +36,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 | id | porta | health | auth_env | status |
 | -- | ----- | ------ | -------- | ------ |
 | `hal_gateway` | 8084 | GET /health | MCP_API_KEY | attivo |
-| `hal_system1` | 8092 | GET /health | MCP_API_KEY (fallback: LAYA_API_KEY) | attivo |
+| `hal_system1` | 9090 | GET /health | MCP_API_KEY (fallback: LAYA_API_KEY) | attivo |
 | `hal_vegaml` | 8094 | GET /health | MCP_API_KEY (fallback: VEGA_API_KEY) | attivo |
 | `hal_system2` | 8910 | GET /health, GET /mcp/health | SYSTEM2_API_KEY (401 severo su /mcp E su tutte le route /v1 e /admin dal 2026-12-04; verify_bearer non è più fail-open) | attivo |
 | `hal_mcp_tools` | 8085 | GET /health | MCP_API_KEY | attivo |
@@ -45,14 +45,14 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 | `hal_tts` | 8093 | GET /health, GET /mcp/ via initialize | MCP_API_KEY (solo /mcp; /v1 e /audio sono capability-URL — vedi doc) | attivo |
 | `hal_seo` | 8088 | GET /health | MCP_API_KEY | attivo |
 | `hal_memory` | 8888 | GET /health | HINDSIGHT_API_KEY (opz. sul server; LLM key lato server: HINDSIGHT_API_LLM_API_KEY) | opt-in: profilo compose 'memory', NON attivo di default; mcp_call del gateway lo raggiunge solo con registro + proxy attivo |
-| `hal_sthiti` | 8096 | GET /health | MCP_API_KEY | opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello in scaffold presso hal_gateway/.scratch/hal_sthiti |
+| `hal_sthiti` | 8096 | GET /health | MCP_API_KEY | opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello attivo in /var/www/hal_sthiti (migrazione e probe registro 2026-12-13) |
 
 ### `hal_gateway` — Canone HAL: agenti L0/L1, skill embedded, comandi, stato della registry.
 
 - **quando:** Serve una skill/AGENTE del canone (catalogo o testo integrale), o lo stato della registry; è anche l'unico MCP da abilitare in Zed per raggiungere gli altri via mcp_call.
 - **tool:** `skills_list`, `skill_read`, `hal_status`, `mcp_catalog`, `mcp_call`, `mcp_report`
 
-### `hal_system1` — System 1 (Laya): routing/choice/score/confidence/noul a basso costo.
+### `hal_system1` — System 1 (Laya): routing/choice/score/confidence/noul a basso costo. choice/routing/noul portano il blocco `calibration` (band auto\|review\|escalate, p_calibrated, calibrated_set, calib_version) dall’artefatto normativo calibration-vN.json: shadow di default, `present: false` con motivo se assente/rotto/stale.
 
 - **quando:** Prima di una decisione discrezionale (triage, scelta tra 2-5 opzioni, rischio, confidenza, chiarezza contesto). Regola di canone: mai System 2 su scelte System 1.
 - **tool:** `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_health`, `laya_outcome`
@@ -131,7 +131,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 - **dipende da:** un modello causale HF a FFN densa (llama/qwen2 sì; MoE e linear-attention rigettati da sthiti: NotImplementedError nei test upstream), worker attivo (profilo 'sthiti-worker') per l'esecuzione del bake e per ask/stats/forget; la coda e le letture funzionano anche spento
 - **secrets (env dichiarati):** MCP_API_KEY
 - **env:** `STHITI_BASE_MODEL=checkpoint HF base pinnato per revisione (come LAYA_MODEL)`; `STHITI_MAX_FACTS=cap fatti per job (default 1000: è il range testato upstream)`; `STHITI_STORE=volume sthiti_store:/store — spool/{inbox,done,failed}, manifest.json, facts.jsonl (ledger append-only), checkpoints/, events/`; `STHITI_WORKER_URL=http://sthiti-worker:8097`
-- **stato:** opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello in scaffold presso hal_gateway/.scratch/hal_sthiti
+- **stato:** opt-in: profilo compose 'sthiti' (+ 'sthiti-worker' solo nella finestra di bake); repo fratello attivo in /var/www/hal_sthiti (migrazione e probe registro 2026-12-13)
 
 ## Riferimenti (sola lettura, nel canone)
 

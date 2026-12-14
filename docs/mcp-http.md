@@ -133,7 +133,7 @@ cambia solo nel **Start Command**.
 | env                                                 | Dove                                             | Perché                                  |
 | --------------------------------------------------- | ------------------------------------------------ | --------------------------------------- |
 | `MCP_API_KEY`                                       | gateway, tools, docs, translate, seo, tts        | token Bearer degli MCP                  |
-| `LAYA_API_KEY`                                      | system1 (+ stesso valore su MCP_API_KEY di 8092) | auth inferenza 8091                     |
+| `LAYA_API_KEY`                                      | system1 (+ stesso valore su MCP_API_KEY di 9090) | auth inferenza 8091                     |
 | `SYSTEM2_API_KEY`                                   | system2 (+ system1 per escalation)               | auth orchestratore                      |
 | `ORCAROUTER_API_KEY`                                | system2                                          | provider LLM primario                   |
 | `QWEN_API_KEY`, `QWEN_PAYG_API_KEY`                 | system2                                          | provider Qwen (piano token / PAYG)      |
@@ -194,7 +194,7 @@ a un tunnel (cloudflared/frp) — nessuna modifica richiesta.
 Topologia a tre livelli (come richiesto):
 
 1. **MCP HTTP** (gateway 8084, tools 8085, docs 8086, translate 8087, seo 8088,
-   tts 8093, system2 8910, laya-mcp 8092) — rete bridge `halnet`, **porte pubblicate
+   tts 8093, system2 8910, laya-mcp 9090) — rete bridge `halnet`, **porte pubblicate
    solo su 127.0.0.1** (chi espone al pubblico mette un reverse-proxy/tunnel suo).
 2. **Motori privati** (nessuna porta pubblicata): l'host `laya` è un ALIAS di rete:
    si attiva UN profilo — `s1-cpu` (torch CPU), `s1-orcarouter` (Jev via OrcaRouter)

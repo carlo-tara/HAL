@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = REPO / "docs" / "mcp-endpoints.json"
 DEFAULT_OUT = REPO / "agents" / "project-skills" / "hal-docs" / "SKILL.md"
 
-_VERSION = "1.0.1"
+_VERSION = "1.0.2"
 _DESC = (
     "Reason why: endpoint, auth, tool e policy di esposizione degli MCP HAL "
     "vivono in docs/mcp-endpoints.json e docs/mcp-http.md, ma l'agente che non "

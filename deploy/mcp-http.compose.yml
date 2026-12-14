@@ -217,7 +217,7 @@ services:
     # attivarlo su stack fidato scommenta; dentro halnet gli endpoint vanno
     # indirizzati agli hostname di rete, non a 127.0.0.1:
     # MCP_PROXY_ENABLED: "1"
-    # HAL_MCP_URL_HAL_SYSTEM1: http://laya-mcp:8092/mcp
+    # HAL_MCP_URL_HAL_SYSTEM1: http://laya-mcp:9090/mcp
     # HAL_MCP_URL_HAL_MCP_TOOLS: http://tools:8085/mcp
     # HAL_MCP_URL_HAL_MCP_DOCS: http://docs:8086/mcp
     # HAL_MCP_URL_HAL_TRANSLATE: http://translate:8087/mcp
