@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.4.0
+version: 2.4.1
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI python3 router.py, modulo Python router o come tool MCP in Zed (mcp_laya.py).
 ---
@@ -9,6 +9,15 @@ description: >-
 
 Skill per l'interazione con **Laya**, il modello **System 1** integrato in HAL.
 
+## Dove vive Laya (assetto 2026-12-14)
+
+- `/var/www/hal_laya` — repo **SOURCE** (clone puro di carlo-tara/laya; aggiornamento `git -C /var/www/hal_laya pull`): `router.py`, `laya_service.py`, `mcp_laya.py`, `scripts/`.
+- `/var/www/hal_system1` — **control plane**: `docker-compose.yml` reale (build context → hal_laya); lo stdio MCP di Zed parte dall'anchor di compatibilità `/var/www/hal_system1/_laya/mcp_laya.py` (→ repo). La radice di hal_system1 non contiene più il codice laya; gli anchor (`scripts/`, `tests/`, `AGENTS.md` → `_laya/*`) sono gitignored.
+- `/var/www/hal_state/laya/` — **stato runtime**: telemetria `data/log.sqlite` (env `LAYA_DB_PATH` esplicito), `logs/`, `benchmarks/`.
+- Porte: bridge MCP `:9090` (DNS `laya.local`), inferenza `:8091` GPU / `:8092` CPU.
+
+Dove vedi `python3 router.py` senza path: dalla radice di questo workspace (`/var/www/hal_gateway/router.py`, il client HAL del protocollo) o dal repo source (`/var/www/hal_laya/router.py`, autonomo da qualsiasi cwd); morto il vecchio assoluto `hal_system1/router.py` in radice.
+
 ## Architettura Cognitiva HAL
 
 HAL adotta una separazione rigorosa a due livelli:
@@ -16,7 +25,7 @@ HAL adotta una separazione rigorosa a due livelli:
 1. **System 1 (Laya)**:
    - Modello veloce, reattivo, a basso costo e ad alta efficienza.
    - Compiti: categorizzazione iniziale, instradamento (routing), scelta discreta tra percorsi equivalenti (choice), attribuzione di punteggio euristico (score), pre-elaborazione (noul).
-   - Invocazione: via CLI (`python3 router.py ...` o `HAL/router.py`) o importando `router` in Python.
+   - Invocazione: via CLI (`python3 router.py ...`, repo `/var/www/hal_laya`) o importando `router` in Python.
 
 2. **System 2 (Agente / Active Reasoning Model)**:
    - Modello di ragionamento ad alta capacità (es. Gemini / Claude / GPT) attivo in Zed / Cursor.
@@ -74,7 +83,7 @@ Derivata dalla telemetria 2026-10-11→30 (`laya_calls`, esiti calibrati, benchm
 
 ## Interfaccia CLI
 
-L'interfaccia principale da terminale è `python3 router.py`:
+L'interfaccia principale da terminale è `python3 router.py` (da `/var/www/hal_laya`):
 
 ```bash
 # 1. Routing
@@ -105,7 +114,7 @@ python3 router.py noul "<testo>"
 
 ## Uso via Zed MCP tool
 
-Oltre alla CLI, Laya è esposta in Zed come **context server MCP**: `mcp_laya.py` (server JSON-RPC stdio senza dipendenze, wrapper di `laya_service.py` per i task su `/predict` e di `POST /systemone` per `noul`). Setup idempotente in `~/.config/zed/settings.json` via `python3 scripts/setup_zed_mcp.py` (parser JSONC-aware, backup one-shot `settings.json.bak-laya`).
+Oltre alla CLI, Laya è esposta in Zed come **context server MCP**: `mcp_laya.py` (server JSON-RPC stdio senza dipendenze, wrapper di `laya_service.py` per i task su `/predict` e di `POST /systemone` per `noul`). Setup idempotente in `~/.config/zed/settings.json` via `python3 /var/www/hal_laya/scripts/setup_zed_mcp.py` (parser JSONC-aware, backup one-shot `settings.json.bak-laya`).
 
 - **Endpoint**: sempre DNS `laya.local` (env `LAYA_URL`, default nel codice), mai IP nudi.
 - **Tool**: `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_context`, `laya_noul`, `laya_outcome`, `laya_health`.
@@ -143,7 +152,7 @@ python3 router.py routing "<testo>" --routes "<rotta1>, <rotta2>"
 python3 router.py confidence "<testo categorizzato>"
 ```
 
-**Telemetria:** `python3 scripts/token_budget.py log s1_call` dopo ogni routing.
+**Telemetria:** `python3 agents/a-agentzero/scripts/token_budget.py log s1_call` dopo ogni routing.
 
 ### Strategy B — Semantic Pacing
 
@@ -155,7 +164,7 @@ Evitare più di 5 opzioni e usare descrizioni di criteri con alta distanza seman
 - Se le opzioni sono > 5, raggrupparle semanticamente prima di chiamare Laya.
 - Usare etichette brevi (< 30 caratteri) per ogni opzione.
 
-**Telemetria:** `python3 scripts/token_budget.py log attachment_filter <original_count> <summary_length>` quando si troncano liste.
+**Telemetria:** `python3 agents/a-agentzero/scripts/token_budget.py log attachment_filter <original_count> <summary_length>` quando si troncano liste.
 
 ### Strategy C — Gate k-aware (top1_prob / margin)
 
@@ -184,7 +193,7 @@ case "$rec" in
 esac
 ```
 
-**Telemetria:** `python3 scripts/token_budget.py log s1_call` o `s2_call` in base al branch.
+**Telemetria:** `python3 agents/a-agentzero/scripts/token_budget.py log s1_call` o `s2_call` in base al branch.
 
 ### Strategy D — Attachment Filtering
 
@@ -196,7 +205,7 @@ Liste lunghe di allegati o file vengono riassunte (es. "15x .JPG") per ridurre i
 - Riassumere: "N x .estensione" per gruppi omogenei.
 - Mantenire solo i nomi rilevanti per la decisione corrente.
 
-**Telemetria:** `python3 scripts/token_budget.py log attachment_filter <original_count> <summary_length>`.
+**Telemetria:** `python3 agents/a-agentzero/scripts/token_budget.py log attachment_filter <original_count> <summary_length>`.
 
 ### Strategy E — Pre-calcolo dello stato (lato chiamante)
 
@@ -240,13 +249,13 @@ ctx = handle_context("richiesta utente con dettagli...")
 
 ## Diagnosi rapida — ABSTAIN / GPU
 
-- Prima di dichiarare «servizio non raggiungibile»: verificare path canonico `/var/www/hal_system1/router.py` (il vecchio `/var/www/HAL` è morto), `GET http://127.0.0.1:8091/health`, `docker ps --filter name=laya-gpu`.
+- Prima di dichiarare «servizio non raggiungibile»: verificare path canonico `/var/www/hal_laya/router.py` (morti `/var/www/HAL` e la radice laya di `/var/www/hal_system1`, ora solo control plane; gli anchor `_laya/` risolvono ma non sono versionati), `GET http://127.0.0.1:8091/health`, `docker ps --filter name=laya-gpu`.
 - Righe `log.sqlite` con `error_message` `[Errno 32] Broken pipe` su `/systemone`: il client ha mollato per primo (timeout troppo basso vs inferenza GPU), non disservizio. Budget client ≥ p99 della funzione più lenta (`noul`: ~2 s media, picchi 3–30 s; hal_system2 `LAYA_TIMEOUT=3`).
 - Check GPU a 4 livelli: env `LAYA_DEVICE=cuda`; boot log `laya ready device=cuda` (nessun `falling back to cpu`); `/health` con `cuda.available=true` e `allocated_gb>0` (tensor nel processo server); util `nvidia-smi` >0% sotto carico.
 - `LAYA_K2_CPU` (default `0`): seam backend rv9 — con `1` le domande binarie k=2 sono deviate su CPU (GPU riservata a k≥3 e model load). Finché il gate umano non ha fatto benchmark + parity ≥20 casi il flag resta `0` = comportamento invariato; con `1` e backend CPU non inizializzato la richiesta risponde `500 {"error": "cpu backend not initialized…"}`: segnale atteso di gate, non disservizio — lato client trattalo come escalate.
 - `/health` con `device: "cpu"` = fallback attivo dopo carico CUDA fallito (`load_router` in `server.py`): indagare con `docker logs laya-gpu`.
-- **Contratto endpoint**: `/v1/predict` (richiede `Authorization: Bearer`) accetta solo nativo `{state,questions}` o shorthand `{text}` (→ intent-only); i campi `{task,routes,options,criteria}` sono lì ignorati → `invalid_*` NON è disservizio. Il task endpoint canonico è `POST /systemone` `{task_type,text,params}` (localhost, senza auth) → `{"result":{choice,confidence,probabilities},"request_hash"}`. Client HAL referenziale: `/var/www/hal_system1/laya_service.py` (nativo `{state:{notes,language},questions}` + atteso pesato per lo score).
+- **Contratto endpoint**: `/v1/predict` (richiede `Authorization: Bearer`) accetta solo nativo `{state,questions}` o shorthand `{text}` (→ intent-only); i campi `{task,routes,options,criteria}` sono lì ignorati → `invalid_*` NON è disservizio. Il task endpoint canonico è `POST /systemone` `{task_type,text,params}` (localhost, senza auth) → `{"result":{choice,confidence,probabilities},"request_hash"}`. Client HAL referenziale: `/var/www/hal_laya/laya_service.py` (nativo `{state:{notes,language},questions}` + atteso pesato per lo score).
 - **`score` by-pass**: `NON_DISCRIMINATIVE_TASKS` risponde `{"bypass":true,"reason":"score_not_discriminative"}` (misurato: distribuzione identica per testi benigni/iniettivi/harmful) → astensione documentata, mai fabricare punteggi.
 - **Runtime container**: `laya-gpu` gira **Python 3.10.12** (`docker exec laya-gpu python3 --version`) — nei fix dei warning lint non introdurre `datetime.UTC` (3.11+): usare l'alias `_UTC = datetime.timezone.utc` con `# noqa: UP017` su riga singola; `removesuffix()` (3.9+) e' ammesso.
-- **Log canonico**: `/var/www/hal_system1/log.sqlite`; in HAL `/var/www/laya/log.sqlite` è una directory vuota (sqlite3 «unable to open database file» ≠ DB corrotto).
+- **Log canonico**: `/var/www/hal_state/laya/data/log.sqlite` (env `LAYA_DB_PATH`; anchor `hal_system1/data/` → `_laya/data`); in HAL `/var/www/laya/log.sqlite` è una directory vuota (sqlite3 «unable to open database file» ≠ DB corrotto).
 - Verdetti con `confidence < 0.3` → escalation System 2 (Strategy C); su etichette tecniche italiane il routing può essere inaffidabile (sonde 2026-10-29: conf 0.02–0.63) — non usare verdetti a bassa confidenza come prova.

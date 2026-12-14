@@ -1,5 +1,13 @@
 # Changelog — laya (System 1 Service)
 
+## [2.4.1] - 2026-12-14
+
+### Fixed
+
+- **Percorsi allineati all'assetto post-split** (LAYOUT.md Rev. 3, `/var/www/hal_system1`): il codice Laya vive in `/var/www/hal_laya` (repo source), `hal_system1` è solo control plane con anchor `_laya/` (gitignored; lo stdio MCP di Zed parte da `_laya/mcp_laya.py`), telemetria canonica in `/var/www/hal_state/laya/data/log.sqlite` (`LAYA_DB_PATH` esplicito). Sostituiti i riferimenti morti `hal_system1/router.py`, `hal_system1/laya_service.py`, `hal_system1/log.sqlite` nella nuova sezione «Dove vive Laya»; rimossa la menzione `HAL/router.py`. Porta bridge MCP `:9090`, inferenza `:8091`/`:8092` documentate.
+- **`token_budget.py`**: i riferimenti `python3 scripts/token_budget.py` (relativi al vecchio repo laya) → `agents/a-agentzero/scripts/token_budget.py` (canone, come in calibrazione e nel protocollo `/commit`).
+- `commands/laya.md` (1.1.1): CLI `/var/www/hal_system1/router.py` → `/var/www/hal_laya/router.py`, valido da qualsiasi cwd.
+
 ## [2.4.0] - 2026-12-12
 
 ### Added
