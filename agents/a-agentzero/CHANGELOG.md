@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.23.4] - 2026-12-16
+
+### Changed
+
+- `learn` 1.11.11 (`/learn !`, sessione hal_gateway /graph -y + /cycle N56): cinque varianti nuove in tool-pitfalls (assenza falsa da replay con git-oracolo, Playwright-bridge per letture, helper di voto path+oracolo `laya_calls`, «si» auto-prodotto da riaffermare sul bersaglio, pytest bare dalla root che raccoglie `agents/vendor`) + marker dash `$RANDOM`/127. Nessuna carta ToDo nuova (l'unica azione emersa, HT-088 suite rossa pre-esistente, è già stata cardata in giornata).
+
 ## [1.23.3] - 2026-12-16
 
 ### Changed

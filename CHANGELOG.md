@@ -8,6 +8,8 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- **skill**: learn 1.11.11 — tool-pitfalls: «assenza falsa» da canale in replay (scritture idempotenti + git-oracolo post-commit), sezione Playwright-bridge, helper `auto_vote_commit.py` con oracolo `laya_calls`, «un «si» auto-prodotto non è prova (riferimenti incrociati da riaffermare sul bersaglio), pytest bare dalla root che raccoglie `agents/vendor`. A-agentzero 1.23.4.
+### Added
 - **vendor**: HT-043 chiusa (/cycle N43) — 15 reference LLM-ops da `claude-api/shared/` (anthropics/skills `c82f95b`, Apache-2.0) in `agents/a-harness/references/llm-ops/` con testata di provenienza per file; `index.md` → carte `T-9A4F7`/`T-2E8D4`/`T-B83F6`/`T-DF7D2`; a-harness 1.12.2, gate `tests/test_llm_ops_vendor.py` 5/5.
 
 - **docs**: `cycle-2026-12-14.md` — ciclo di chiusura stack decisionale System 1 (facade hal_system1): 43 commit / 4 repo, architettura finale Laya/Vega/Sthiti, lezioni, azioni e stime.

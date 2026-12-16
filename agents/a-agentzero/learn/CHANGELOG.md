@@ -1,5 +1,19 @@
 # Changelog — learn
 
+## [1.11.11] - 2026-12-16
+
+### Added
+
+- tool-pitfalls §«Playwright-bridge per letture con canale tool in replay»: sezione nuova — quando terminal/read_file/grep sono tutti in replay, l'unico canale fresco è `playwright_navigate` su http.server locale; teardown per chiamata (serve proprio, porta propria), file senza estensione → download (servirli `.txt`), `content_truncated:false` come attestazione.
+- tool-pitfalls §«Assenze da verificare»: variante speculare «un «si» auto-prodotto non è prova» — `next=N57` in handoff, nodo inesistente in rv1216, sopravvissuto a due commit: ogni riferimento incrociato (node id, path, hash) va grep-ato sul bersaglio al momento della scrittura.
+- tool-pitfalls §«Processi distaccati/Strumenti»: helper di voto — `auto_vote_commit.py --hash --expected` vive in hal_system1/scripts (nessun `commit-vote.sh` nel canone: l'output «ricordato» era replay); oracolo `laya_calls` in `/var/www/hal_state/laya/data/log.sqlite` (`outcome=None` ⇒ non votato).
+- tool-pitfalls §«Sessioni parallele»: «Raccolta pytest: mai bare dalla root» — `pytest` senza path raccoglie `agents/vendor/**` → INTERNALERROR da import a livello di modulo, finta regressione; gate = `make test-unit` o path espliciti.
+
+### Changed
+
+- tool-pitfalls §«Strumenti: risultati replay/stale»: variante «assenza falsa» — il canale rotto risponde `0`/`None` a grep di contenuto ESISTENTE; canone: scritture idempotenti con pre-guardia e verità post-commit misurata con git (`git show HEAD:<file>`).
+- tool-pitfalls §«Shell di lavoro sh/dash»: marker `echo X-$RANDOM` vuoto in dash e riga-marcatore eseguita come comando → exit 127 silenzioso; forma canonica `echo "NN-$(date +%s)"`.
+
 ## [1.11.10] - 2026-12-16
 
 ### Changed

@@ -1,6 +1,6 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-16 12:37 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-16 16:33 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |
@@ -31,10 +31,15 @@
 | OBS-024 | **Stato:** risolto in sessione | 1 | — | 2026-12-14 |
 | OBS-025 | **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7) | 1 | — | 2026-12-14 |
 | OBS-026 | **`/commit all` non significa «tutto»**: `.cycle-skill.md` (dump snapshot skill cycle) e `inbox/tmp-billing/` (PNG billing) = provenienza estranea, esclusi dalla P-list e dichiarati all'utente. | 1 | P2 | 2026-12-14 |
-| OBS-027 | **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
-| OBS-028 | **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
-| OBS-029 | **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
-| OBS-030 | **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
+| OBS-027 | **Assenza falsa da canale in replay** — grep/letture hanno risposto `0`/`None` a contenuto ESISTENTE e commitato (carta tool-eval con GEPP, pin con tool-eval); le ri-scritture non hanno fatto danni solo perché idempotenti con pre-guardia. Canone: in sessione degradata ogni scrittura è `if x not in s`, e la verità post-commit si misura con `git show HEAD:<file> \| grep -c`, non con cat/read sullo stesso canale. (hal_gateway, 2026-12-16) | 1 | P1 | 2026-12-16 |
+| OBS-028 | **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
+| OBS-029 | **Helper di voto: posizione e oracolo** — `auto_vote_commit.py --hash --expected` vive in `/var/www/hal_system1/scripts/`; nessun `commit-vote.sh` nel canone (l'output «ricordato» era replay). Oracolo: `laya_calls` nel DB bind-mount `/var/www/hal_state/laya/data/log.sqlite`, `outcome=None` ⇒ voto da recuperare in sessione. Prima di invocare un helper «ricordato»: `ls` sul path. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
+| OBS-030 | **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
+| OBS-031 | **Playwright-bridge per letture** — quando terminal/read_file/grep sono tutti in replay, l'unico canale fresco è `playwright_navigate`+`serve http.server` del workspace: server muore al teardown (serve+porta per ogni lettura), file senza estensione → «Download is starting» (servirli `.txt`), `content_truncated:false` = attestazione d'integrità. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
+| OBS-032 | **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
+| OBS-033 | **`next=N57` verso un nodo inesistente** — l'handoff cycle puntava a un id mai esistito nella tabella rv1216 (N56→N58) e il bug ha attraversato due commit: ogni riferimento incrociato nei record di stato (node id, path, hash) va riaffermato con grep sul bersaglio vivo al momento della scrittura, non a memoria di generazione. (hal_gateway, 2026-12-16) | 1 | P1 | 2026-12-16 |
+| OBS-034 | **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
+| OBS-035 | **pytest bare dalla root = falsa suite rossa** — `python3 -m pytest` senza path raccoglie `agents/vendor/**` (google-skills, import a livello di modulo `promql_parser`) → INTERNALERROR ~14 errori che non riguardano i test. Gate = `make test-unit` o `pytest tests/<file>`; un «rosso» da collezione si diagnostica prima di cardarlo. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
 
 ## OBS-001 · HAL
 
@@ -246,7 +251,7 @@
 
 ## OBS-027 · HAL
 
-- **Credenza:** **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16)
+- **Credenza:** **Assenza falsa da canale in replay** — grep/letture hanno risposto `0`/`None` a contenuto ESISTENTE e commitato (carta tool-eval con GEPP, pin con tool-eval); le ri-scritture non hanno fatto danni solo perché idempotenti con pre-guardia. Canone: in sessione degradata ogni scrittura è `if x not in s`, e la verità post-commit si misura con `git show HEAD:<file> | grep -c`, non con cat/read sullo stesso canale. (hal_gateway, 2026-12-16)
 - **Prove:** 1
 - **Fonti:** sessione-cycle-n38-n40-learn
 - **Tag:** #harness
@@ -254,15 +259,15 @@
 
 ## OBS-028 · HAL
 
-- **Credenza:** **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16)
+- **Credenza:** **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16)
 - **Prove:** 1
 - **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #decision-plane
+- **Tag:** #harness
 - **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
 
 ## OBS-029 · HAL
 
-- **Credenza:** **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16)
+- **Credenza:** **Helper di voto: posizione e oracolo** — `auto_vote_commit.py --hash --expected` vive in `/var/www/hal_system1/scripts/`; nessun `commit-vote.sh` nel canone (l'output «ricordato» era replay). Oracolo: `laya_calls` nel DB bind-mount `/var/www/hal_state/laya/data/log.sqlite`, `outcome=None` ⇒ voto da recuperare in sessione. Prima di invocare un helper «ricordato»: `ls` sul path. (hal_gateway, 2026-12-16)
 - **Prove:** 1
 - **Fonti:** sessione-cycle-n38-n40-learn
 - **Tag:** #harness
@@ -270,7 +275,47 @@
 
 ## OBS-030 · HAL
 
+- **Credenza:** **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #decision-plane
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-031 · HAL
+
+- **Credenza:** **Playwright-bridge per letture** — quando terminal/read_file/grep sono tutti in replay, l'unico canale fresco è `playwright_navigate`+`serve http.server` del workspace: server muore al teardown (serve+porta per ogni lettura), file senza estensione → «Download is starting» (servirli `.txt`), `content_truncated:false` = attestazione d'integrità. (hal_gateway, 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-032 · HAL
+
+- **Credenza:** **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-033 · HAL
+
+- **Credenza:** **`next=N57` verso un nodo inesistente** — l'handoff cycle puntava a un id mai esistito nella tabella rv1216 (N56→N58) e il bug ha attraversato due commit: ogni riferimento incrociato nei record di stato (node id, path, hash) va riaffermato con grep sul bersaglio vivo al momento della scrittura, non a memoria di generazione. (hal_gateway, 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-034 · HAL
+
 - **Credenza:** **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-035 · HAL
+
+- **Credenza:** **pytest bare dalla root = falsa suite rossa** — `python3 -m pytest` senza path raccoglie `agents/vendor/**` (google-skills, import a livello di modulo `promql_parser`) → INTERNALERROR ~14 errori che non riguardano i test. Gate = `make test-unit` o `pytest tests/<file>`; un «rosso» da collezione si diagnostica prima di cardarlo. (hal_gateway, 2026-12-16)
 - **Prove:** 1
 - **Fonti:** sessione-cycle-n38-n40-learn
 - **Tag:** #harness
