@@ -1,7 +1,7 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.12.1
+version: 1.12.2
 extends-version: 1.22.0
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
@@ -42,6 +42,14 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 - **Verifica dell'output dei gate (policy L1)** — exit 0 non è prova del contratto: ogni comando che produce artefatti (PDF, immagini, archivi, rendering, export) nei gate DEVE essere verificato programmaticamente sull'output: magic bytes (`%PDF-`), struttura ZIP/OOXML, size>0, contenuto quando possibile (frames, pixel, RMS audio, durate), print dei path artefatto. Disciplina TEST.md two-phase (piano PRIMA del codice, con workflow multi-step realistici; risultati appendati DOPO); E2E contro comando installato (force-installed mode), non solo import sorgente. Reconciliazione di layer: runtime MCP = degrado leggibile (canone HAL invariato), gate che dichiarano backend obbligatorio = fail-loud, skip sempre dichiarati e contati (mai verdi silenziosi). Dettagli: `references/output-verification.md` (distillato HKUDS/CLI-Anything `HARNESS.md`, Apache-2.0).
 
 - **Bozze SKILL.md da CLI (policy L1)** — per ogni nuovo tool/CLI del canone, generare il draft di skill deterministico con `scripts/skill-draft.py --command <cli...> --out <SKILL.md>` (parse Click/argparse dell'`--help`; idempotente, zero timestamp), poi rifinire description (contratto del trigger), prerequisiti ed esempi verificati e promuovere solo dopo QA: mai partire da pagina bianca, mai pubblicare la bozza com'è.
+
+## Riferimenti LLM-ops (vendor)
+
+Subset di `claude-api/shared/` da anthropics/skills (`c82f95b`, Apache-2.0)
+vendorizzato in [`references/llm-ops/`](references/llm-ops/index.md): eval
+(build/audit/hillclimb/cost), harness/prompt audit, latenza (probe+search),
+costo/caching/token. Carte consumer: `T-9A4F7`, `T-2E8D4`, `T-B83F6`, `T-DF7D2`.
+Gate: `tests/test_llm_ops_vendor.py` (spec ↔ pytest allineati, HT-043).
 
 ## Output (Contratto)
 

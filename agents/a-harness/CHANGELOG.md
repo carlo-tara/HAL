@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.2] - 2026-12-16
+
+### Added
+
+- HT-043: vendorizzate 15 reference LLM-ops da `claude-api/shared/` (anthropics/skills, pin `c82f95b`, Apache-2.0) in `references/llm-ops/` — evals (build/audit/hillclimb/cost), prompt-audit, harness-audit, latency-optimization (probe+levette+misure+search), cost-optimization, prompt-caching, token-counting, agent-design, message-threads; `index.md` mappa reference → carte consumer `T-9A4F7`/`T-2E8D4`/`T-B83F6`/`T-DF7D2`; gate `tests/test_llm_ops_vendor.py` (RED-first). Esclusi per carta: `{lang}/`, obsoleti-by-size, `SKILL.md`, `managed-agents-*`.
+
+
 ## [1.12.1] - 2026-12-13
 
 ### Changed

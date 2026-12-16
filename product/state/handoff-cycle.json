@@ -1,26 +1,25 @@
 {
   "kind": "cycle",
-  "cmd": "/cycle N38 N40",
-  "ts": "2026-12-16T10:41:51Z",
+  "cmd": "/cycle",
+  "ts": "2026-12-16T12:45:15Z",
   "flags": {
     "nodes": [
-      "N38",
-      "N40"
+      "N43"
     ]
   },
-  "node_id": "N40",
-  "phase": "carry",
-  "ready": 0,
-  "ht": "HT-052",
-  "acceptance": "gate N38: git stash list vuoto E .wt/snap assente — osservato nel run corrente; MAKE_EXIT=0 (check-toth-index)",
-  "summary": "N38 chiusa (1c8089f). N40: (a) commit.md 1.4.2 glossa feat estesa; (b) SKILL_COMMIT_RULE prompt-keyed in services/laya/mcp_laya.py (test 13/13, suite 531, container rebuild, n_hints=5); (c) re-run 5/5 entro accettazione (3 corretti, 2 con margin<fast). (d) carry: n=76<150, accuracy commit-family 34/76=0.45. next=N43.",
+  "node_id": "N43",
+  "phase": "ready",
+  "ready": 1,
+  "ht": "HT-043",
+  "acceptance": "subset vendorizzato + testate + index carte + pointer/bump + gate pytest 5/5 + riga pin — tutti osservati nel run (MAKE_EXIT=0 pre-commit, 5 passed)",
+  "summary": "N43 chiusa: 15 reference llm-ops da claude-api/shared (pin c82f95b, Apache-2.0) in agents/a-harness/references/llm-ops/ + index 4 carte consumer + a-harness 1.12.2 + gate test_llm_ops_vendor 5/5. Prossimo: N56.",
   "brief": "/cycle N38 ready · N40 next",
-  "next": "N43",
+  "next": "N56",
   "files": [
     "ToDo.md",
     "product/state/work-graph.md",
     "product/state/handoff-cycle.json"
   ],
-  "done": "HT-052",
+  "done": "HT-043",
   "blocked": "HT-033 (d): servono ~74 voti auto_vote commit-family per soglia/kill n>=150"
 }

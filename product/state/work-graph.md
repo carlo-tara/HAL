@@ -530,7 +530,7 @@ flowchart TD
 | N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | carry — (a)(b)(c) fatte 2026-12-16; n=76<150, (d) attende ~74 voti |
 | N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | open, carry rv1214 |
 | N42 | human | gateway | HT-049 | `/commit` senza guardia cache: `.gitignore | `/commit`, `.gitignore`, `logs/` | cache guards | open, carry rv1214 |
-| N43 | agent | gateway | HT-043 | Vendorizzare la libreria reference `claude | `claude-api/shared/`, `#docs` | gate spec ↔ pytest allineati | open, carry rv1214 |
+| N43 | agent | gateway | HT-043 | Vendorizzare la libreria reference `claude | `claude-api/shared/`, `#docs` | gate spec ↔ pytest allineati | open, closed 2026-12-16 /cycle N43 (llm-ops vendor, gate 5/5) |
 | N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | open, carry rv1214 |
 | N45 | agent | a-knowledge | HT-040 | pack documenti ufficio (pdf/docx/xlsx/pptx | `#cycle` | ingest OOXML | open, carry rv1214 |
 | N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-desig | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | open, carry rv1214 |

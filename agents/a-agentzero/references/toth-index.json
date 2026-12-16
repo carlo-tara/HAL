@@ -48,7 +48,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-harness/SKILL.md",
       "present": true,
-      "version": "1.12.1"
+      "version": "1.12.2"
     },
     {
       "description": "Agente L1 Knowledge / Context Engineering: trasforma libri e documentazione tecnica (PDF, EPUB, DOCX, HTML, Markdown) in skill interrogabili on-demand",

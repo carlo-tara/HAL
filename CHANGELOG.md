@@ -8,6 +8,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- **vendor**: HT-043 chiusa (/cycle N43) — 15 reference LLM-ops da `claude-api/shared/` (anthropics/skills `c82f95b`, Apache-2.0) in `agents/a-harness/references/llm-ops/` con testata di provenienza per file; `index.md` → carte `T-9A4F7`/`T-2E8D4`/`T-B83F6`/`T-DF7D2`; a-harness 1.12.2, gate `tests/test_llm_ops_vendor.py` 5/5.
 
 - **docs**: `cycle-2026-12-14.md` — ciclo di chiusura stack decisionale System 1 (facade hal_system1): 43 commit / 4 repo, architettura finale Laya/Vega/Sthiti, lezioni, azioni e stime.
 - **skill**: learn 1.11.9 — tool-pitfalls: finestre `read_file` a range inaffidabili per anchor; parametro `cd` del tool terminal vincolato alla root del progetto (multi-repo: `git -C`).

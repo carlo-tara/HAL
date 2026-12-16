@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Check relative markdown links in skill/docs canons (not agents/ plans/ vendor PDFs).
+# $1: optional root (default: canon next to the script) — iniettabile per i test.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 python3 - "$ROOT" <<'PY'
 import re, sys
@@ -12,6 +13,25 @@ root = Path(sys.argv[1]).resolve()
 link_re = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 fail = 0
 checked = 0
+
+
+def scrub(text):
+    """Blank fenced code blocks and inline code spans: links inside them are
+    examples, not links (false positives on vendored upstream docs, HT-043)."""
+    out, fence = [], None
+    for ln in text.splitlines(True):
+        if fence:
+            if ln.strip().startswith(fence):
+                fence = None
+            out.append("\n")
+            continue
+        m = re.match(r"^\s*(```+|~~~+)", ln)
+        if m:
+            fence = m.group(1)[:3]
+            out.append("\n")
+            continue
+        out.append(re.sub(r"`[^`\n]*`", "", ln))
+    return "".join(out)
 
 def collect():
     files = []
@@ -35,7 +55,7 @@ def collect():
     return files
 
 for md in collect():
-    text = md.read_text(encoding="utf-8", errors="replace")
+    text = scrub(md.read_text(encoding="utf-8", errors="replace"))
     for m in link_re.finditer(text):
         target = m.group(2).strip().strip("<>")
         if not target or target.startswith(("#", "http://", "https://", "mailto:", "vscode:")):
