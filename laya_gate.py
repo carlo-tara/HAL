@@ -237,7 +237,15 @@ def load_calibration(artifact_path=None, directory=None, now=None, max_age_days=
         k not in doc for k in ("version", "generated_at", "sha256", "families")
     ):
         return None, "malformed"
-    body = {k: doc[k] for k in ("version", "generated_at", "families")}
+    # Contratto canonico del generatore (fit_calibrate.canon_sha / META_KEYS =
+    # calib_version, generated_at, sha256): la firma copre solo il contenuto
+    # stabile. Includere generated_at nel body significava rifiutare ogni
+    # artefatto reale (sha-mismatch perenne -> banda statica).
+    body = {
+        k: v
+        for k, v in doc.items()
+        if k not in ("calib_version", "generated_at", "sha256")
+    }
     if calibration_sha(body) != doc["sha256"]:
         return None, "sha-mismatch"
     try:
