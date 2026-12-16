@@ -11,9 +11,9 @@
     "ToDo.md",
     "product/state/handoff-graph.json"
   ],
-  "node_id": "N58",
-  "next": "N58",
-  "summary": "/graph -y ToDo.md → rv 2026-12-16: 31 nodi aperti (14 agent + 17 human). P1 HT-063, HT-077; P2 29 (incl. nuovo HT-086 vega_policy admin). Carry rv1214 30, nuovi 1 (N73 HT-086), chiusi da rv1214: HT-062 (0108ce7). Next: N58 HT-063 (riesame qwen4-35b-a3b).",
+  "node_id": "N38",
+  "next": "N38",
+  "summary": "/graph -y ToDo.md → rv 2026-12-16: 31 nodi aperti (14 agent + 17 human). P1 HT-063, HT-077; P2 29 (incl. nuovo HT-086 vega_policy admin). Carry rv1214 30, nuovi 1 (N73 HT-086), chiusi da rv1214: HT-062 (0108ce7). Next: N58 HT-063 (riesame qwen4-35b-a3b). · cicli -y 2026-12-15: N58 riesame con evidenza (trigger pendente), N59 blocked (gara worktree hal_system1), N70 defer (bake tools non sul facade); next=N38 HT-052.",
   "brief": "rv 2026-12-16 · 31 nodi · next N58",
   "token_budget": 200,
   "state": "rv 2026-12-16: 31 nodi (14 agent + 17 human), carry 30, nuovi 1",
@@ -144,14 +144,14 @@
       "prio": "P1",
       "tipo": "agent",
       "owner": "hal_system1",
-      "stato": "open, carry rv1214"
+      "stato": "open — riesame 2026-12-15 eseguito, trigger (arrivo su TP/orcarouter) non soddisfatto"
     },
     "N59": {
       "ht": "HT-077",
       "prio": "P1",
       "tipo": "agent",
       "owner": "hal_system1",
-      "stato": "open, carry rv1214"
+      "stato": "blocked — probe: target check-laya-bake assente nel Makefile; hal_system1 worktree sporco con sessione parallela attiva (9eaf2ca, ToDo/work-graph/handoff M) — regola worktree"
     },
     "N60": {
       "ht": "HT-064",
@@ -214,7 +214,7 @@
       "prio": "P2",
       "tipo": "agent",
       "owner": "hal_system1",
-      "stato": "open, carry rv1214"
+      "stato": "open — defer dichiarato: laya_bake_* non esposti sul facade (19 tool), registro resterebbe gap"
     },
     "N71": {
       "ht": "HT-082",

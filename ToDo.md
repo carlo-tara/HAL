@@ -18,6 +18,7 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
 
 
 - [ ] `HT-063` [feature] Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e switchare la lane quando arriva: al 2026-12-12 il modello è servito solo da PAYG dashscope-intl ($0,06/$0,36 per 1M, 1M free); token plan risponde `model_not_found` su id nudo e 4 varianti (probe reale, non solo liste — docs `model-prices.md` e chat). Switch quando `GET $TP/compatible-mode/v1/models` lo elenca: spostare l'entry da `qwen_payg` a `qwen` in `providers.yaml` + catalogo, `docker restart hal_system2-orchestrator`, `update_models.py --apply`. Ricetta probe: `docs/apprendimenti-token-plan-qwen-2026-12-13.md`. `#harness` · P1
+  - Nota 2026-12-15 (prova /graph -y): riesame fatto, trigger NON soddisfatto — assente su token-plan (401 con QWEN_API_KEY), assente su orcarouter.ai/v1 (222 id con chiave; presenti qwen3.5/3.6-35b-a3b e qwen4-max), presente solo su PAYG dashscope-intl. Lane non toccata (regola 2026-12-13: modelli esterni solo su decisione umana).
 
 
 
