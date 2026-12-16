@@ -149,6 +149,10 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
   - Perché utile: la soppressione T-73140 (margin piatto 36-41%) fu rimedio misurato all'accuracy ~39% della decision family; la bake nasce proprio per alzare quella misura — lasciare il gate chiuso per sempre senza re-misura sarebbe un patch d'emergenza cristallizzato in architettura.
   - Acceptance: curva margin→accuracy per famiglia E per revisione (baked/base) nel telemetry-report; decisione dell'owner sulla carta (move o N/A); test di gate aggiornati.
 
+- [ ] `HT-087` [feature] Producer del campo `offbank` nel blocco `vega` della risposta di decisione: quando la scelta è fuori dal bank calibrato (bank-mismatch, cf. nota `.cache/s1_todo.md` e `T-F04DB`), il facade allega `offbank: true` — booleano stretto, assente/fuori caso ⇒ campo omesso — sulla riga vega già governata da `HT-074` (VEGA_LADDER=1)
+  - Perché utile: hal_system2 consuma già il campo dal suo rv28 (`app/escalation.py`, commit `cd15f29`: `offbank:true` annulla ogni stay → escalate con motivo `vega_offbank`, escalate/review/abstain intatti); senza producer il flag non arriva mai e la difesa resta dormente. Contratto dichiarato in `docs/30` (hal_system2) § offbank — è il gemello producer di quella slice
+  - Acceptance: test sul percorso di decisione: bank-mismatch ⇒ `vega.offbank=true` nella payload, in-bank ⇒ campo assente o false; `VEGA_LADDER=0` invariato; probe live contro laya.local con payload fuori-bank; nota del contratto in `.cache/s1_todo.md` aggiornata col riferimento al commit consumer
+
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
