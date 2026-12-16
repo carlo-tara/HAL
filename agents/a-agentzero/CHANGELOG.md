@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.23.2] - 2026-12-16
+
+### Changed
+
+- comando `/commit` (HT-033, commit.md 1.4.2): glossa `feat` estesa — «aggiunge comportamento nuovo o modifica quello esistente, visibile all'utente **o all'agente che invoca la skill**»; era la causa delle misclassification docs/refactor su commit di skill (casi hal_mcp_docs 4f85c6ca/6554bfa6/5db64628). Registry laya: SKILL_COMMIT_RULE prompt-keyed in services/laya/mcp_laya.py (hal_system1), re-run 5/5 within acceptance; global publish rigenerato.
+
 ## [1.23.1] - 2026-12-14
 
 ### Fixed
