@@ -605,3 +605,88 @@ flowchart TD
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
 
+## rv 2026-12-17 — 30 voci aperte (13 agent + 17 human): refresh da ToDo.md; 28 carry rv1216, 2 nuovi (HT-087, HT-088), chiusi da rv1216: HT-052, HT-038, HT-043
+
+- **Sorgente**: `ToDo.md` (md5 8c17107a, 30 `- [ ]` HT; HT-087 aggiunta da sessione parallela `3be77d6`, HT-088 da /cycle N56 in-sessione) + chiusure rv1216: HT-052 `1c8089f`, HT-043 `e0db22f`, HT-038 `519f6fd`
+- **Metodo**: parsing riga-per-riga delle carte aperte, append-only (rv precedenti intatte); celle senza pipe grezzi, 9 pipe per riga verificati in generazione
+- **P1**: HT-063 (riesame qwen4-35b-a3b, gate esterno), HT-077 (gate bake nei pesi, worktree contention - ri-proba), HT-088 (test check_calibration rossi - azionabile ora) - 3 carte
+
+| id | tipo | owner | HT | bc | files (<=4) | acceptance (sintesi; body in ToDo.md) | stato |
+|---|---|---|---|---|---|---|---|
+| N37 | human | gateway | HT-032 | Sezione Environment nella skill laya canon | `agents/project-skills/laya/SKILL.md`, `LAYA_CACHE_HIT_SLIM` | riga Environment (verificato: assente) | open, carry rv1216 |
+| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | carry — (a)(b)(c) fatte 2026-12-16; n=76<150, (d) attende ~74 voti |
+| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | open, carry rv1216 |
+| N42 | human | gateway | HT-049 | `/commit` senza guardia cache: `.gitignore | `/commit`, `.gitignore`, `logs/` | cache guards | open, carry rv1216 |
+| N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | open, carry rv1216 |
+| N45 | agent | a-knowledge | HT-040 | pack documenti ufficio (pdf/docx/xlsx/pptx | `#cycle` | ingest OOXML | open, carry rv1216 |
+| N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-desig | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | open, carry rv1216 |
+| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human` | coverage PDF → gate 4 | open, carry rv1216 |
+| N48 | agent | hal_mcp_tools | HT-056 | Residui umani dell’integrazione CLI-Anythi | `hal_mcp_tools`, `MT-09`, `a-agentzero-1.20.0` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | open, carry rv1216 |
+| N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di  | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | open, carry rv1216 |
+| N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agents | `#human` | contract test MCP | open, carry rv1216 |
+| N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | open, carry rv1216 |
+| N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | open, carry rv1216 |
+| N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | open, carry rv1216 |
+| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b`  | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | open, carry rv1216 |
+| N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embeddi | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, carry rv1216 |
+| N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_model | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/ | `/var/www/hal_system2/scripts/update_models | open, carry rv1216 |
+| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | open, carry rv1216 |
+| N64 | human | hal_system1 | HT-070 | [docs] Canone: sezione «Fit + Calibrate» n | `laya`, `calibrated_set`, `noul` | [docs] Canone | open, carry rv1216 |
+| N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/ | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | open, carry rv1216 |
+| N66 | human | hal_memory | HT-072 | hal_memory — calibrazione recall lato call | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3 | open, carry rv1216 |
+| N67 | agent | hal_system1 | HT-075 | Osservazione continua della scala System 1 | `make mcp-report`, `telemetry-report`, `hal_vegaml` | Osservazione continua della scala System 1 | open, carry rv1216 |
+| N68 | human | hal_vegaml | HT-076 | Fence consumer dopo la skill canonica `veg | `vegaml`, `python3 agents/scripts/hal-contract.py`, `fence r | Fence consumer dopo la skill canonica `vegaml` 1 | open, carry rv1216 |
+| N69 | agent | hal_system1 | HT-078 | Allineare il contratto dell'artefatto di c | `fit_calibrate.py`, `sha256`, `laya_gate.calibration_sha` | Allineare il contratto dell'artefatto di calibrazione tra generatore e | open, carry rv1216 |
+| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_syste | `laya_bake_*`, `T-7C15E`, `laya_bake_status` | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E` | open, carry rv1216 |
+| N71 | human | hal_system1 | HT-082 | [docs] `docs/37` + tassonomia canonica «do | `docs/37`, `laya`, `/version` | [docs] `docs/37` + tassonomia canonica «dove scrivere una skill» | open, carry rv1216 |
+| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake ( | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | open, carry rv1216 |
+| N73 | agent | hal_system1 | HT-086 | vega_policy admin sul facade: auth/rate-limit sul percorso amministrativo (hidden ≠ protetto) | `docs/mcp-http.md`, `mcp_registry.py`, FACADE_BACKENDS | auth/rate-limit effettivo + test 401/429 + nota in docs/mcp-http.md (sintesi; body in ToDo.md) | open, carry rv1216 |
+| N74 | agent | hal_system1 | HT-087 | Producer del campo offbank nel blocco vega | `mcp_laya.py`, `VEGA_LADDER`, `decision.block` | offbank:true sulle decisioni fuori bank + test (sintesi; body in ToDo.md) | open, nuovo rv1217 |
+| N75 | agent | gateway | HT-088 | Test check_calibration rossi dopo esclusione META_KEYS nel | `tests/test_check_calibration.py`, `laya_gate.py`, `fit_calibrate.py` | 4 test verdi senza indebolire il gate (sintesi; body in ToDo.md) | open, nuovo rv1217 |
+
+```mermaid
+flowchart TD
+    ROOT["rv 2026-12-17 - 30 nodi aperti (md5 ToDo 8c17107a)"] --> G1
+    subgraph G1["P1 - gate del ciclo"]
+        N58["HT-063"]
+        N59["HT-077"]
+        N75["HT-088"]
+    end
+    subgraph G2["P2 agent"]
+        N40["HT-033"]
+        N45["HT-040"]
+        N46["HT-041"]
+        N48["HT-056"]
+        N60["HT-064"]
+        N67["HT-075"]
+        N69["HT-078"]
+        N70["HT-081"]
+        N73["HT-086"]
+        N74["HT-087"]
+    end
+    subgraph G3["P2 human"]
+        N37["HT-032"]
+        N41["HT-023"]
+        N42["HT-049"]
+        N44["HT-037"]
+        N47["HT-036"]
+        N49["HT-039"]
+        N50["HT-042"]
+        N51["HT-005"]
+        N52["HT-011"]
+        N53["HT-054"]
+        N61["HT-065"]
+        N64["HT-070"]
+        N65["HT-071"]
+        N66["HT-072"]
+        N68["HT-076"]
+        N71["HT-082"]
+        N72["HT-083"]
+    end
+    G1 --> G2
+    G2 -.-> G3
+```
+
+- **next**: N75 - HT-088 (P1; unico nodo P1 azionabile in locale, N58/N59 gate esterno)
+- **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
+- **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
