@@ -526,7 +526,7 @@ flowchart TD
 | id | tipo | owner | HT | bc | files (≤4) | acceptance (sintesi; body in ToDo.md) | stato |
 |---|---|---|---|---|---|---|---|
 | N37 | human | gateway | HT-032 | Sezione Environment nella skill laya canon | `agents/project-skills/laya/SKILL.md`, `LAYA_CACHE_HIT_SLIM` | riga Environment (verificato: assente) | open, carry rv1214 |
-| N38 | agent | gateway | HT-052 | Presa worktree a zero rumore: autostash da | `.wt/snap` | stash/pop + snap (verificato: 0 occorrenze stash) | open, carry rv1214 |
+| N38 | agent | gateway | HT-052 | Presa worktree a zero rumore: autostash da | `.wt/snap` | stash/pop + snap (verificato: 0 occorrenze stash) | closed 2026-12-16 /cycle N38 (drop stash PATCH-EQ, `.wt` rimossa) |
 | N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | open, carry rv1214 |
 | N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | open, carry rv1214 |
 | N42 | human | gateway | HT-049 | `/commit` senza guardia cache: `.gitignore | `/commit`, `.gitignore`, `logs/` | cache guards | open, carry rv1214 |

@@ -67,7 +67,8 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
 - [ ] `HT-049` — `/commit` senza guardia cache: `.gitignore` del gateway non esclude `logs/`, `__pycache__/`, `.ruff_cache/`, `.pytest_cache/` `#human` · P2 · #harness
   - Perché utile: 2026-12-11 commit di sessione pushati con 16+ file `.pyc` e log; rumore in diff e `diff-check`.
   - Acceptance: `.gitignore` + `git rm --cached` dei residui; gate `diff-check` che fallisce su `.pyc`/`__pycache__` in diff (in `scripts/diff_sanity_check.py` o pre-commit).
-- [ ] `HT-052` — Presa worktree a zero rumore: autostash da recuperare/purge, `.wt/snap` monca
+- [x] `HT-052` — Presa worktree a zero rumore: autostash da recuperare/purge, `.wt/snap` monca
+  - Esito: 2026-12-16 /cycle N38: stash unico residuo (ht-066 pre-reset) REDONDANTE — `git stash show -p` byte-identico (cmp) a `.tmp/main-wip.patch` (19017 B, persistente) → drop di 742a104d; `.wt/snap` già assente, inventario `state2.txt` → `.scratch/`, `.wt` rimosso. Gate: stash list 0, MAKE_EXIT=0 (toth).
   - Perché utile: la ricognizione worktree del 2026-12-10 ha trovato 2 autostash da pull/land di sessioni parallele con contenuto ≠ HEAD (lavoro non promosso né documentato) e 2 file scratch in `/var/www/.wt/snap/`. Finché restano, il repo non è a «zero rumore» e un residuo utile può andare perduto al primo purge.
   - Acceptance: per ogni stash `git stash show -p` → utile? promuovi `git stash branch cleanup/stash-N` e chiudi con /cycle; ridondante? drop con esito nella riga di chiusura. `.wt/snap`: archivia in `.scratch/` (gitignored) o rm. Gate: `git stash list` vuoto E `/var/www/.wt/snap/` assente o vuota.
 

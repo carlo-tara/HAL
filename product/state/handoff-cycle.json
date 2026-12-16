@@ -1,13 +1,26 @@
 {
   "kind": "cycle",
-  "cmd": "/cycle",
-  "ts": "2026-12-13T00:04:43Z",
-  "flags": {"y": false},
-  "acceptance": "HT-061: split_todo filtra il buffer Già fatto per checkbox (solo [x] flush; [ ] e figli restano) con test lock RED→GREEN; L0 1.20.1 + re-pin chain",
-  "files": "agents/a-agentzero/scripts/agent-todo.py;tests/test_agent_todo.py;agents/a-agentzero/SKILL.md;agents/a-agentzero/CHANGELOG.md;agents/a-knowledge/SKILL.md;ToDo.md;scripts/check_secrets.py;CHANGELOG.md",
-  "node_id": "N55",
-  "next": "/commit push; poi /todo flush (HT-061 [x] → CHANGELOG Fixed)",
-  "summary": "phase=ready; gate=make test-unit+make pre-commit exit 0; run=logs/test-2026-W50.log; status=ready-to-commit; closed=HT-061; check_secrets esclude .playwright-mcp (dump browser chiari terzi); race edit+gate osservata (pitfall §60); flush residuo HT-061 [x] al prossimo /todo post-commit",
-  "brief": "",
-  "token_budget": 200
+  "cmd": "/cycle N38 N40",
+  "ts": "2026-12-16T10:30:14Z",
+  "flags": {
+    "nodes": [
+      "N38",
+      "N40"
+    ]
+  },
+  "node_id": "N38",
+  "phase": "ready",
+  "ready": 1,
+  "ht": "HT-052",
+  "acceptance": "gate N38: git stash list vuoto E .wt/snap assente — osservato nel run corrente; MAKE_EXIT=0 (check-toth-index)",
+  "summary": "N38 chiusa: stash ht-066 ridondante (cmp PATCH-EQ con .tmp/main-wip.patch) → drop 742a104d; .wt rimossa, state2.txt in .scratch/. Prossimo N40 (HT-033).",
+  "brief": "/cycle N38 ready · N40 next",
+  "next": "N40",
+  "files": [
+    "ToDo.md",
+    "product/state/work-graph.md",
+    "product/state/handoff-cycle.json"
+  ],
+  "done": "HT-052",
+  "blocked": ""
 }
