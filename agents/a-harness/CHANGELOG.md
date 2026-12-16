@@ -1,6 +1,11 @@
 # Changelog
 
-## [1.12.2] - 2026-12-16
+## [1.12.3] - 2026-12-16
+
+### Added
+- (HT-038/N56) carta `references/tool-eval.md`: pattern di accettazione dei tool MCP — suite eval Q&A a disclosure progressiva (letture mirate della guida, mai il corpus intero), read-only + indipendenti, `eval_review_process.md` come deliverable, `eval_review_results.md` allegato, soglie di qualità. Distillato da anthropics/skills `skills/mcp-builder/reference/evaluation.md` (Apache-2.0, pin c82f95b); l'acronimo GEPP è etichetta HAL, dichiarata nella carta. Puntatore dal bullet «Design dei tool MCP» di SKILL.md e riga in `vendor-source-pins.md`; gate `tests/test_tool_eval_card.py`.
+
+
 
 ### Added
 

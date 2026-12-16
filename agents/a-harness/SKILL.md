@@ -1,7 +1,7 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.12.2
+version: 1.12.3
 extends-version: 1.22.0
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
@@ -37,7 +37,7 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 
 - **Costo del gate (policy L1)** — un gate lento è un gate bypassato: container effimeri che rieseguono sync impliciti di dipendenze a ogni invocazione (uv run senza `UV_NO_SYNC`, cache non volumizzata) costano 3–9 s × decine di chiamate per sessione; fixture di isolamento ricostruite per-test (migrate DB, build coorti) possono dominare l'intera suite; e i runner paralleli hanno un costo fisso di avvio che paga solo sulla suite completa, non sul ciclo RED→GREEN. Canone: sync implicito disattivato + cache volumizzata; `make sync` esplicito sul container **persistente** dei gate (in `run --rm` evapora); build dell'immagine pinnata al lockfile (COPY del lock, non risoluzione fresca); sessione-isolamento per worker con clone per-test (template) invece di ricostruzione per-test; lane di gate parallele con lock per-lane e exit reali letti da file `.ec`; target mirato su singolo test-file per il loop, suite completa solo come gate finale. Evidenza: brainbeez S131-bis/S132 (2026-11-16): `uv run` 11,0 s → 2,6 s; suite api 5'15" → 76" (template+clone per worker, xdist); `make test-unit` complessivo ≈7' → 1'18". Dettagli: `references/makefile-template.mk` §Note implementazione.
 
-- **Design dei tool MCP (policy L1)** — un MCP si giudica dai suoi tool: nome verbo-cosa, `when_to_use` in registry, ritorno compatto con artefatti su file (≤ soglia di contesto), read-only di default, errori azionabili, ≥3 eval di domanda (read-only, verificabili, stabili) e telemetria `purpose` con `make mcp-report` come contabilità. Filtro completo: `references/mcp-tool-design.md` (distillato da `anthropics/skills` mcp-builder, pin: `a-agentzero/references/anthropic-skills-source.md`).
+- **Design dei tool MCP (policy L1)** — un MCP si giudica dai suoi tool: nome verbo-cosa, `when_to_use` in registry, ritorno compatto con artefatti su file (≤ soglia di contesto), read-only di default, errori azionabili, ≥3 eval di domanda (read-only, verificabili, stabili) e telemetria `purpose` con `make mcp-report` come contabilità. Filtro completo: `references/mcp-tool-design.md` (distillato da `anthropics/skills` mcp-builder, pin: `a-agentzero/references/anthropic-skills-source.md`). Accettazione: il pattern eval Q&A a disclosure progressiva è in `references/tool-eval.md` (HT-038).
 
 - **Verifica dell'output dei gate (policy L1)** — exit 0 non è prova del contratto: ogni comando che produce artefatti (PDF, immagini, archivi, rendering, export) nei gate DEVE essere verificato programmaticamente sull'output: magic bytes (`%PDF-`), struttura ZIP/OOXML, size>0, contenuto quando possibile (frames, pixel, RMS audio, durate), print dei path artefatto. Disciplina TEST.md two-phase (piano PRIMA del codice, con workflow multi-step realistici; risultati appendati DOPO); E2E contro comando installato (force-installed mode), non solo import sorgente. Reconciliazione di layer: runtime MCP = degrado leggibile (canone HAL invariato), gate che dichiarano backend obbligatorio = fail-loud, skip sempre dichiarati e contati (mai verdi silenziosi). Dettagli: `references/output-verification.md` (distillato HKUDS/CLI-Anything `HARNESS.md`, Apache-2.0).
 

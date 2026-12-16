@@ -315,6 +315,11 @@ python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
   di sessione, come `check-secrets`.
 - Gli entry-point stdio e gli URL diretti restano validi (§8): la registry è la
   via CONSIGLIATA, non l'unica — ma ciò che passa da lì è telemetrato.
+- **Riferimenti canonici di progettazione tool** (HT-038): `agents/a-harness/references/mcp-tool-design.md`
+  (naming, `when_to_use`, budget di contesto, errori azionabili) e
+  `agents/a-harness/references/tool-eval.md` (accettazione via eval Q&A a disclosure progressiva,
+  distillato da mcp-builder). Pin della fonte: `agents/a-agentzero/references/vendor-source-pins.md`.
+
 
 ## 11. `hal_memory` — sidecar di memoria opt-in (hindsight)
 
