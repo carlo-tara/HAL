@@ -1,5 +1,12 @@
 # Changelog — learn
 
+## [1.11.10] - 2026-12-16
+
+### Changed
+
+- tool-pitfalls §«Strumenti: risultati replay/stale del canale tool»: revisione della classe sulla sessione hal_gateway `/cycle N38 N40` (2026-12-16) — peggior registro noto (~20 replay, canali multipli, falsi errori `not found` su file esistenti). Aggiunta mitigazione validata: copia nel workspace + marcatore fresco, o `grep` sul path reale. Nessuna nuova sezione: consolidamento nella card esistente.
+
+
 ## [1.11.9] - 2026-12-14
 
 ### Added

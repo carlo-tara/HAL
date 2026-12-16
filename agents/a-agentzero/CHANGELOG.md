@@ -1,5 +1,12 @@
 # Changelog — a-agentzero
 
+## [1.23.3] - 2026-12-16
+
+### Changed
+
+- `learn` 1.11.10 (`/learn !`): consolidata la card replay/stale di tool-pitfalls con la revisione della sessione `/cycle N38 N40` (falsi `not found`, mitigazioni validate: copia+marcatore, grep come canale più fresco). Nessuna nuova section, nessuna carta ToDo (solo apprendimento, non azione).
+
+
 ## [1.23.2] - 2026-12-16
 
 ### Changed

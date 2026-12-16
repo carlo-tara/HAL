@@ -1,6 +1,6 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-13 04:59 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-16 12:37 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |
@@ -21,6 +21,20 @@
 | OBS-014 | `learn_consolidate.py` parsea SOLO il log strutturato `agents/session-learnings.md` (sezioni `## [data]`): passargli il registro prose `product/session-learnings.md` azzera `observations.jsonl` senza errore — controllare il diff git dopo il run | 1 | P1 | 2026-12-13 |
 | OBS-015 | nessuno — lavoro multi-repo HAL (hal_gateway + hal_system1/hal_system2/hal_vegaml, carte versate nei ToDo proprietari) | 1 | — | 2026-12-13 |
 | OBS-016 | read_file rifiuta path fuori progetto (assoluto e non), terminal no: edit dei ToDo sibling via python heredoc con anchor count==1 assertiti — riconferma della famiglia «path fuori radice» già promossa in 1.11.2, nessuna nuova riga. | 1 | P2 | 2026-12-13 |
+| OBS-017 | **Ambito:** Progetto | 1 | — | 2026-12-14 |
+| OBS-018 | **Anchor di `edit_file` costruito da testo letto in finestra tronca** — la frase della bullet §Shell che davo per certa (da un `sed` reso come «process…») non esisteva nel file: assert python ha evitato la scrittura; riversato in tool-pitfalls §Output lunghi (finestre read_file e numerazione inaffidabili). (hal_gateway 2026-12-14) | 1 | P1 | 2026-12-14 |
+| OBS-019 | **Cosa:** dopo una compaction il riepilogo si comporta come fonte di verità: in sessione i claim ereditati (carry=18 vs 19 reale, carte HT-060/HT-061 mai nate, «il file ha già il bullet») hanno prodotto un `git checkout HEAD -- work-graph.md` distruttivo su presupposti stale e un'append duplicata poi disinnescata. Il troncamento da multibyte aggrava il quadro: il render mostra "2Ă—" al posto di "2×" e riga sola per output da 40 righe. | 1 | — | 2026-12-14 |
+| OBS-020 | **Destinazione:** skill | 1 | — | 2026-12-14 |
+| OBS-021 | **Evidenza:** `wc -l` .tp-view.txt =53 vs `cat` = 5 righe; `grep -c ghost-file` = 0 contro il bullet «Ghost-file» presente (caso Maiuscole); TP in WT = HEAD + esattamente 2 insert (nessuna lost update, misurato). | 1 | — | 2026-12-14 |
+| OBS-022 | **Recidiva «no-op che scrive snapshot stale»** — edit fallito = -9 righe (4 bullet recenti cancellate) con diff verosimile; ripristino `git checkout HEAD` + python bridge, oracolo `git diff --stat HEAD`. Conferma il canone 2026-12-10, nessuna regola nuova. (hal_gateway 2026-12-14) | 1 | P1 | 2026-12-14 |
+| OBS-023 | **Ricensimento pre-commit ribalta lo scope**: hal_laya sporco di WIP altrui a turno, pulito al commit (sessione parallela ha landato 09a83605 e pushato). Nessun file foresto assorbito; il «re-check immediatamente prima» funziona. (hal_laya 2026-12-14) | 1 | P2 | 2026-12-14 |
+| OBS-024 | **Stato:** risolto in sessione | 1 | — | 2026-12-14 |
+| OBS-025 | **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7) | 1 | — | 2026-12-14 |
+| OBS-026 | **`/commit all` non significa «tutto»**: `.cycle-skill.md` (dump snapshot skill cycle) e `inbox/tmp-billing/` (PNG billing) = provenienza estranea, esclusi dalla P-list e dichiarati all'utente. | 1 | P2 | 2026-12-14 |
+| OBS-027 | **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
+| OBS-028 | **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
+| OBS-029 | **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
+| OBS-030 | **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
 
 ## OBS-001 · HAL
 
@@ -149,3 +163,115 @@
 - **Fonti:** sessione-bake-decision-skill
 - **Tag:** #harness
 - **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+
+## OBS-017 · HAL
+
+- **Credenza:** **Ambito:** Progetto
+- **Prove:** 1
+- **Fonti:** sessione-graph-refresh-learn
+- **Tag:** —
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-018 · HAL
+
+- **Credenza:** **Anchor di `edit_file` costruito da testo letto in finestra tronca** — la frase della bullet §Shell che davo per certa (da un `sed` reso come «process…») non esisteva nel file: assert python ha evitato la scrittura; riversato in tool-pitfalls §Output lunghi (finestre read_file e numerazione inaffidabili). (hal_gateway 2026-12-14)
+- **Prove:** 1
+- **Fonti:** sessione-veilab-cycle-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-019 · HAL
+
+- **Credenza:** **Cosa:** dopo una compaction il riepilogo si comporta come fonte di verità: in sessione i claim ereditati (carry=18 vs 19 reale, carte HT-060/HT-061 mai nate, «il file ha già il bullet») hanno prodotto un `git checkout HEAD -- work-graph.md` distruttivo su presupposti stale e un'append duplicata poi disinnescata. Il troncamento da multibyte aggrava il quadro: il render mostra "2Ă—" al posto di "2×" e riga sola per output da 40 righe.
+- **Prove:** 1
+- **Fonti:** sessione-graph-refresh-learn
+- **Tag:** —
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-020 · HAL
+
+- **Credenza:** **Destinazione:** skill
+- **Prove:** 1
+- **Fonti:** sessione-graph-refresh-learn
+- **Tag:** —
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-021 · HAL
+
+- **Credenza:** **Evidenza:** `wc -l` .tp-view.txt =53 vs `cat` = 5 righe; `grep -c ghost-file` = 0 contro il bullet «Ghost-file» presente (caso Maiuscole); TP in WT = HEAD + esattamente 2 insert (nessuna lost update, misurato).
+- **Prove:** 1
+- **Fonti:** sessione-graph-refresh-learn
+- **Tag:** —
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-022 · HAL
+
+- **Credenza:** **Recidiva «no-op che scrive snapshot stale»** — edit fallito = -9 righe (4 bullet recenti cancellate) con diff verosimile; ripristino `git checkout HEAD` + python bridge, oracolo `git diff --stat HEAD`. Conferma il canone 2026-12-10, nessuna regola nuova. (hal_gateway 2026-12-14)
+- **Prove:** 1
+- **Fonti:** sessione-veilab-cycle-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-023 · HAL
+
+- **Credenza:** **Ricensimento pre-commit ribalta lo scope**: hal_laya sporco di WIP altrui a turno, pulito al commit (sessione parallela ha landato 09a83605 e pushato). Nessun file foresto assorbito; il «re-check immediatamente prima» funziona. (hal_laya 2026-12-14)
+- **Prove:** 1
+- **Fonti:** sessione-veilab-cycle-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-024 · HAL
+
+- **Credenza:** **Stato:** risolto in sessione
+- **Prove:** 1
+- **Fonti:** sessione-graph-refresh-learn
+- **Tag:** —
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-025 · HAL
+
+- **Credenza:** **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7)
+- **Prove:** 1
+- **Fonti:** sessione-graph-refresh-learn
+- **Tag:** —
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-026 · HAL
+
+- **Credenza:** **`/commit all` non significa «tutto»**: `.cycle-skill.md` (dump snapshot skill cycle) e `inbox/tmp-billing/` (PNG billing) = provenienza estranea, esclusi dalla P-list e dichiarati all'utente.
+- **Prove:** 1
+- **Fonti:** sessione-veilab-cycle-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+
+## OBS-027 · HAL
+
+- **Credenza:** **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-028 · HAL
+
+- **Credenza:** **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #decision-plane
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-029 · HAL
+
+- **Credenza:** **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
+
+## OBS-030 · HAL
+
+- **Credenza:** **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16)
+- **Prove:** 1
+- **Fonti:** sessione-cycle-n38-n40-learn
+- **Tag:** #harness
+- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
