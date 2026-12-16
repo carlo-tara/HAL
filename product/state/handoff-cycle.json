@@ -1,29 +1,37 @@
 {
   "kind": "cycle",
   "cmd": "/cycle -y",
-  "ts": "2026-12-16T15:47:20Z",
+  "ts": "2026-12-16T16:17:21Z",
   "flags": {
     "y": true
   },
-  "node_id": "N43",
+  "node_id": "N58",
   "phase": "ready",
   "ready": 1,
   "ht": "HT-043",
   "acceptance": "chiudere nodi agent della work graph in sequenza; per ogni nodo: card [x]+Esito, riga WG close, handoff next, commit push verificato, voto",
   "summary": "N38 HT-052 chiusa (1c8089f); N40 HT-033 chiuse (2577c83+hal_system1); N43 HT-043 vendor llm-ops (e0db22f); N56 HT-038 tool-eval card/pin/pointer; next N57 HT-037",
   "brief": "/cycle N38 ready · N40 next",
-  "next": "N57",
+  "next": "N59",
   "files": [
     "ToDo.md",
     "product/state/work-graph.md",
     "product/state/handoff-cycle.json"
   ],
   "done": "N56: card tool-eval.md in a-harness/references (distillato evaluation.md mcp-builder, GEPP dichiarato HAL-own), pin row, pointer SKILL a-harness 1.12.3 + docs/mcp-http §10, test 4/4",
-  "blocked": "HT-033 (d): servono ~74 voti auto_vote commit-family per soglia/kill n>=150",
+  "blocked": {
+    "N58": "HT-063: qwen4-35b-a3b assente su token-plan (401 chiave) e orcarouter (222 id, probe 2026-12-16); solo PAYG ce l'ha — riaprire al segnale d'arrivo"
+  },
   "nodes": {
     "N56": "done",
     "N57": "todo (HT-037 eval semantic drift)",
     "N58": "todo (HT-063)",
     "N59": "todo (HT-065)"
-  }
+  },
+  "done_nodes": [
+    "N38",
+    "N40",
+    "N43",
+    "N56"
+  ]
 }
