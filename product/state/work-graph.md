@@ -541,7 +541,7 @@ flowchart TD
 | N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | open, carry rv1214 |
 | N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | open, carry rv1214 |
 | N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | open, carry rv1214 |
-| N56 | agent | gateway | HT-038 | mcp-builder nel canone: portare `reference | `reference/mcp_best_practices.md`, `reference/evaluation.md` | reference Anthropic vendorate + licenza + puntatore da `docs/mcp-http. | open, closed 2026-12-16 /cycle N56 (tool-eval card mcp-builder, pin, pointer, §10) |
+| N56 | agent | gateway | HT-038 | mcp-builder nel canone: portare `reference | `reference/mcp_best_practices.md`, `reference/evaluation.md` | reference Anthropic vendorate + licenza + puntatore da `docs/mcp-http. | closed 2026-12-16 /cycle N56 (tool-eval card mcp-builder, pin, pointer, §10) |
 | N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b`  | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | open, carry rv1214 |
 | N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embeddi | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, carry rv1214 |
 | N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_model | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/ | `/var/www/hal_system2/scripts/update_models | open, carry rv1214 |
