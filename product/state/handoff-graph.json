@@ -1,7 +1,7 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-17T08:22:35Z",
+  "ts": "2026-12-17T11:43:40Z",
   "flags": {
     "y": true
   },
@@ -11,12 +11,12 @@
     "ToDo.md",
     "CHANGELOG.md"
   ],
-  "node_id": "N60",
-  "next": "N46",
-  "summary": "/graph -y 2026-12-17: nodo N60/HT-064 completo — patch ancorato in /var/www/hal_system2/scripts/update_models.py (blocco System2, commenti JSONC preservati, backup solo su changed), +1 test in test_update_models_jsonc.py (4/4 + 7/7 regression), suite gateway verde su live, commit s2 730adb5 + gw b32b768, entrambi pushati. Prossimo nodo eseguibile nel progetto: N46/HT-041 (a-design anti-slop + temi come dati); cluster hal_system1 (N58,N67,N69,N70,N73,N76) richiede slice in repo separato; N45/N48 idem (a-knowledge, hal_mcp_tools).",
+  "node_id": "N46",
+  "next": "N45",
+  "summary": "/graph -y 2026-12-17: N60/HT-064 chiusa (hal_system2 730adb5, gw b32b768/de4d0f0/d5590f7, tutto pushato). N46/HT-041 afferrato: anti-«AI slop» in uiux distinctive-aesthetics (1.3.0), temi-come-dati in charts (1.4.0, showcase section) e illustratore (1.7.0, stile-come-dati); toth rigenerato ok. Grafico-demo rigenerato offline dal file tema (.tmp/n46/). Sottoclause illustrazione bloccata: gateway .env senza LLM_MODEL_IMAGE (AUTH_ERROR). Prossimo eseguibile: N45/HT-040 pack documenti ufficio in a-knowledge (pesante), poi il cluster hal_system1 (N67,N69,N70,N73,N76).",
   "brief": "/graph -y 2026-12-17 · next N59 · chiusi N74/N75 · N73 fantasma riaperto",
   "token_budget": 200,
-  "state": "rv1217: N60/HT-064 chiusa (s2 730adb5, gw b32b768, push ok). Aperti agent: N45,N46,N48,N58,N67,N69,N70,N73,N76; blocked N40 (voti n=76<150), N59 (dopo N76). Run -y fermato a fine nodo per canale output degradato (vedi learn §replay).",
+  "state": "rv1217: N46 in_progress (illustrazione demo bloccata su LLM_MODEL_IMAGE), N60 chiusa; aperti agent: N45,N48,N58,N59(dopo N76),N67,N69,N70,N73,N76; 17 human",
   "blocked": {
     "N58": "HT-063: riesame 2026-12-16 — qwen4-35b-a3b assente su token-plan (401) e orcarouter.ai (222 id), solo PAYG; trigger non arrivato",
     "N40": "HT-033 (d): voto commit-family n=72/150, accuracy 0.388 (28c/44i)",

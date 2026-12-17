@@ -619,7 +619,7 @@ flowchart TD
 | N42 | human | gateway | HT-049 | `/commit` senza guardia cache: `.gitignore | `/commit`, `.gitignore`, `logs/` | cache guards | open, carry rv1216 |
 | N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | open, carry rv1216 |
 | N45 | agent | a-knowledge | HT-040 | pack documenti ufficio (pdf/docx/xlsx/pptx | `#cycle` | ingest OOXML | open, carry rv1216 |
-| N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-desig | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | open, carry rv1216 |
+| N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-desig | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | in_progress 2026-12-17 /graph -y: diff+bump ok (uiux 1.3.0, charts 1.4.0, illustrator 1.7.0), showcase svg da file tema (.tmp/n46/); illustrazione bloccata empiricamente: LLM_MODEL_IMAGE assente in .env gateway (AUTH_ERROR generate-image.py 2026-12-17) |
 | N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human` | coverage PDF → gate 4 | open, carry rv1216 |
 | N48 | agent | hal_mcp_tools | HT-056 | Residui umani dell’integrazione CLI-Anythi | `hal_mcp_tools`, `MT-09`, `a-agentzero-1.20.0` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | open, carry rv1216 |
 | N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di  | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | open, carry rv1216 |

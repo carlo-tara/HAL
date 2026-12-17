@@ -98,7 +98,7 @@
       "parent": null,
       "path": "agents/a-design/charts/SKILL.md",
       "present": true,
-      "version": "1.3.8"
+      "version": "1.4.0"
     },
     {
       "description": "Contact/account enrichment B2B: dual entry (CRM cohort + domain-first), ICP/fit gates, HubSpot → Apollo → LeadMagic → SQLite master, lead-research ou…",
@@ -128,7 +128,7 @@
       "parent": null,
       "path": "agents/a-design/illustrator/SKILL.md",
       "present": true,
-      "version": "1.6.2"
+      "version": "1.7.0"
     },
     {
       "description": "Job Analyst / JTBD integrato in a-product: Jobs-To-Be-Done job-first, ODI needs/unmet, continuity di flusso, job stories e scenario seeds per BDD;",
@@ -198,7 +198,7 @@
       "parent": null,
       "path": "agents/a-design/uiux/SKILL.md",
       "present": true,
-      "version": "1.2.2"
+      "version": "1.3.0"
     },
     {
       "description": "Guide to safely manage local Google Drive mirrors and prevent IDE freezes or recursive index locking",

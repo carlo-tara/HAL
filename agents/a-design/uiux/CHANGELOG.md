@@ -3,6 +3,15 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/). Versionamento: SemVer.
 Registro avviato il 2026-11-09; i bump 1.0.x precedenti sono documentati nelle catene dei figli L2 (es. `wtp-ux-ui` CHANGELOG «Skill base a-uiux HAL Gateway collegata»).
 
+## [1.3.0] - 2026-12-17
+
+### Added
+
+- **anti-ai-slop**: sezione «Anti-«AI slop» — defaults da non ereditare» in
+  `references/distinctive-aesthetics.md` (tipografia, colore, struttura=informazione,
+  motion, forme, testo) + pointer espanso in SKILL.md §Competenze integrate.
+  Da `frontend-design`, N46/HT-041. Bump minor (1.3.0).
+
 ## [1.2.2] - 2026-12-10
 
 ### Added

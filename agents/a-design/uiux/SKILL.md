@@ -1,7 +1,7 @@
 ---
 name: uiux
 parent: a-design
-version: 1.2.2
+version: 1.3.0
 competencies:
   - static-stack
   - accessibility
@@ -21,7 +21,7 @@ Skill di UI/UX per **shell pagina**, navigazione, tipografia, accessibilità WCA
 - `static-stack`: No framework pesanti per contenuto indicizzabile; M3 vanilla CSS vars
 - `accessibility`: Checklist WCAG 2.1 AA (focus, contrasto, touch targets, HTML semantico)
 - `editorial-layout`: Mobile-first, rhythm tipografico, layout pulito
-- Estetica intenzionale per pagine nuove o reshapate (direzione, tipografia, anti-default):
+- Estetica intenzionale per pagine nuove o reshapate (direzione, tipografia, anti-default, anti-«AI slop»):
   [references/distinctive-aesthetics.md](references/distinctive-aesthetics.md)
 
 ---

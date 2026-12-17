@@ -1,7 +1,7 @@
 ---
 name: charts
 parent: a-design
-version: 1.3.8
+version: 1.4.0
 competencies:
   - scelta-tipo
   - leggibilita
@@ -29,6 +29,15 @@ Priorità:
 5. **Stack progetto** — riusa token/UI esistenti
 
 ---
+
+## Temi come dati
+
+Il tema è un file dati separato (`.cursor/chart-styles/{nome}.md`, schema in
+`chart-style-template.md`): palette, font pairing e default di progetto
+vivono lì, non nel codice del grafico. Variante tema = nuovo file: skill e
+grafici esistenti non si toccano, l'asset si rigenera dal file. Il tema è
+completo solo con lo showcase di verifica (mini-grafico che usa esclusivamente
+i colori del file).
 
 ## Competenze integrate
 

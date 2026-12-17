@@ -42,3 +42,27 @@ distintivo), sceglierne una e mantenerla. Il valore è la coerenza, non la varie
 
 Il «no» è una scelta di design: meno effetti, più intenzione. Se la pagina funziona in
 bianco/nero, la gerarchia è vera; se regge solo coi colori, il problema è la struttura.
+
+## Anti-«AI slop» — defaults da non ereditare
+
+Checklist prima della messa online (distillata dalla passata `frontend-design`):
+
+- **Tipografia**: niente Inter/Roboto/system-ui «per default» o come unica
+  famiglia: una display voice con carattere + una workhorse leggibile,
+  dichiarate nel tema. Arial/Helvetica non sono una scelta.
+- **Colore**: vietato il gradiente viola/indigo su bianco come «modo default»;
+  neri/bianchi puri solo se scelti, non di libreria. La palette viene dal
+  grounding (soggetto/brand), non dal tema più usato altrove.
+- **Struttura = informazione**: niente trio hero centrato + tre card + footer
+  come schema automatico; l'ordine dei blocchi segue il significato
+  (Cosa → Perché → Come → Dove → Fiducia → Nota), non la simmetria.
+- **Motion sobrio**: transizioni ≤300ms solo su feedback e cambi di stato;
+  niente loop perpetui né decorazioni animate; rispettare
+  `prefers-reduced-motion`.
+- **Forme e ombre**: radius grandi e `shadow-md` non sono default: angoli,
+  ombre e densità coerenti con la scelta dichiarata nel tema.
+- **Testo**: niente copy-filler («Scopri il futuro…»): il titolo è
+  informazione, il resto regge contenuto reale.
+
+Se una scelta non sa giustificarsi contro queste righe, è slop del modello,
+non design.
