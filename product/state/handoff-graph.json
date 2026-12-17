@@ -1,7 +1,7 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-17T00:21:59Z",
+  "ts": "2026-12-17T04:11:37Z",
   "flags": {
     "y": true
   },
@@ -11,9 +11,9 @@
     "ToDo.md",
     "product/state/handoff-graph.json"
   ],
-  "node_id": "N59",
-  "next": "N59",
-  "summary": "/graph -y 2026-12-17: rv1217 30 nodi (13 agent + 17 human). Chiusi dal refresh: N74 HT-087 (offbank in laya_bank/router + test 3/3) e N75 HT-088 (fixture allineata al contratto sha META_KEYS; make test-unit 574 OK, gate reale rc=0, nessun indebolimento). N73 resta aperto (chiusura rivendicata da commit fantasma 710d457). next=N59 (HT-077, target make check-laya-bake assente in hal_system1 — probe 2026-12-17).",
+  "node_id": "N60",
+  "next": "N60",
+  "summary": "/graph -y 2026-12-17: rv1217 30 nodi (13 agent + 17 human). Chiusi dal refresh: N74 HT-087 (offbank in laya_bank/router + test 3/3) e N75 HT-088 (fixture allineata al contratto sha META_KEYS; make test-unit 574 OK, gate reale rc=0, nessun indebolimento). N73 resta aperto (chiusura rivendicata da commit fantasma 710d457). next=N59 (HT-077, target make check-laya-bake assente in hal_system1 — probe 2026-12-17). · stralcio HT-077: carta ristretta al gate (shadow-only) + nuova HT-089/N76 (producer manifest bake, hal_system1); next=N60 (HT-064, hal_system2).",
   "brief": "/graph -y 2026-12-17 · next N59 · chiusi N74/N75 · N73 fantasma riaperto",
   "token_budget": 200,
   "state": "rv 2026-12-17: 28 aperti (2 closed, 0 blocked)",

@@ -628,7 +628,8 @@ flowchart TD
 | N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | open, carry rv1216 |
 | N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | open, carry rv1216 |
 | N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b`  | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | open, carry rv1216 |
-| N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embeddi | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, carry rv1216 |
+| N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embeddi | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, gate-only (shadow) — strict dopo N76 |
+
 | N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_model | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/ | `/var/www/hal_system2/scripts/update_models | open, carry rv1216 |
 | N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | open, carry rv1216 |
 | N64 | human | hal_system1 | HT-070 | [docs] Canone: sezione «Fit + Calibrate» n | `laya`, `calibrated_set`, `noul` | [docs] Canone | open, carry rv1216 |
@@ -643,6 +644,7 @@ flowchart TD
 | N73 | agent | hal_system1 | HT-086 | vega_policy admin sul facade: auth/rate-limit sul percorso amministrativo (hidden ≠ protetto) | `docs/mcp-http.md`, `mcp_registry.py`, FACADE_BACKENDS | auth/rate-limit effettivo + test 401/429 + nota in docs/mcp-http.md (sintesi; body in ToDo.md) | open, carry rv1216 |
 | N74 | agent | hal_system1 | HT-087 | Producer del campo offbank nel blocco vega | `mcp_laya.py`, `VEGA_LADDER`, `decision.block` | offbank:true sulle decisioni fuori bank + test (sintesi; body in ToDo.md) | closed 2026-12-17 /graph -y (offbank in laya_bank.py/router.py + test_laya_bank 3/3, hal_system1 293de41) |
 | N75 | agent | gateway | HT-088 | Test check_calibration rossi dopo esclusione META_KEYS nel | `tests/test_check_calibration.py`, `laya_gate.py`, `fit_calibrate.py` | 4 test verdi senza indebolire il gate (sintesi; body in ToDo.md) | closed 2026-12-17 /cycle N75 (fixture allineata al contratto sha canonico; 574 OK, gate reale rc=0) |
+| N76 | agent | hal_system1 | HT-089 | Producer manifest bake: signature ed25519 + `template_hash/kl/ece/n_decision` nella voce bake | `worker.py`, `LAYA_BAKE_TRUSTED_KEYS`, `services/sthiti/tests/` | gate strict verde su fixture firmata; entry storica tollerata in shadow (sintesi; body in ToDo.md) | open, nuovo rv1217 |
 
 ```mermaid
 flowchart TD
@@ -663,6 +665,7 @@ flowchart TD
         N70["HT-081"]
         N73["HT-086"]
         N74["HT-087"]
+        N76["HT-089"]
     end
     subgraph G3["P2 human"]
         N37["HT-032"]
@@ -687,8 +690,8 @@ flowchart TD
     G2 -.-> G3
 ```
 
-- **next**: N59 — HT-077 (P1; `make check-laya-bake` da creare in hal_system1 — target assente,
-  probe 2026-12-17); N73 (HT-086) resta aperto: la chiusura rivendicata da commit `710d457` è
+- **next**: N60 — HT-064 fix `update_models.py` (hal_system2); HT-077 (gate-only) e N76/HT-089
+  (producer) restano aperti in hal_system1; N58 blocked (trigger), N73 aperto
   un fantasma di canale — l'hash non esiste in hal_gateway né in hal_system1
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)

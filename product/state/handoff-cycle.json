@@ -1,18 +1,18 @@
 {
   "kind": "cycle",
   "cmd": "/cycle -y",
-  "ts": "2026-12-17T00:21:59Z",
+  "ts": "2026-12-17T04:11:37Z",
   "flags": {
     "y": true
   },
-  "node_id": "N59",
-  "phase": "ready",
-  "ready": 1,
+  "node_id": "N60",
+  "phase": "planned",
+  "ready": 0,
   "ht": "HT-088",
   "acceptance": "N75 chiusa: fixture sul contratto sha canonico; make test-unit verde osservato nel run corrente (574 OK, skipped=1); gate reale check_calibration --dir hal_state/laya/benchmarks → status ok rc=0",
-  "summary": "N38 HT-052 chiusa (1c8089f); N40 HT-033 chiuse (2577c83+hal_system1); N43 HT-043 vendor llm-ops (e0db22f); N56 HT-038 tool-eval card/pin/pointer; next N57 HT-037 · N75 HT-088 chiusa (fixture META_KEYS; 574 OK TU_RC=0; N74 offbank verificato 3/3; N73 riaperto: 710d457 fantasma). next N59.",
+  "summary": "N38 HT-052 chiusa (1c8089f); N40 HT-033 chiuse (2577c83+hal_system1); N43 HT-043 vendor llm-ops (e0db22f); N56 HT-038 tool-eval card/pin/pointer; next N57 HT-037 · N75 HT-088 chiusa (fixture META_KEYS; 574 OK TU_RC=0; N74 offbank verificato 3/3; N73 riaperto: 710d457 fantasma). next N59. · N59 stralciata (gate-only + N76 producer); next N60.",
   "brief": "/cycle N38 ready · N40 next",
-  "next": "N59",
+  "next": "N60",
   "files": [
     "ToDo.md",
     "product/state/work-graph.md",
