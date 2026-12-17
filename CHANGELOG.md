@@ -8,6 +8,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- **tag**: release `a-agentzero-1.20.0` e `a-harness-1.12.0` (HT-056/N48): tag annotati creati su `0366ae0` e pushati su `origin`; la catena L2→L1→L0 dei consumer è ora verificabile (L2 `harness-hal-mcp-tools` extends `a-harness @ 1.12.0`).
 - **skill**: a-knowledge 1.3.5 — N45/HT-040 slice 2: reference `office-pack.md`
   (distillazione on-demand dei 4 bundle vendor office, Apache-2.0) + righe
   XLSX/PPTX in `extraction-matrix.md`; test dispatch 6/6.

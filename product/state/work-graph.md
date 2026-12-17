@@ -605,7 +605,7 @@ flowchart TD
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
 
-## rv 2026-12-17 — 29 voci aperte (12 agent + 17 human): refresh da ToDo.md; 28 carry rv1216, 2 nuovi (HT-087, HT-088), chiusi da rv1216: HT-052, HT-038, HT-043
+## rv 2026-12-17 — 28 voci aperte (11 agent + 17 human): refresh da ToDo.md; 28 carry rv1216, 2 nuovi (HT-087, HT-088), chiusi da rv1216: HT-052, HT-038, HT-043 — chiusa in-cycle 2026-12-17: N48/HT-056 (tag 1.20.0/1.12.0 pushati).
 
 - **Sorgente**: `ToDo.md` (md5 8c17107a, 30 `- [ ]` HT; HT-087 aggiunta da sessione parallela `3be77d6`, HT-088 da /cycle N56 in-sessione) + chiusure rv1216: HT-052 `1c8089f`, HT-043 `e0db22f`, HT-038 `519f6fd`
 - **Metodo**: parsing riga-per-riga delle carte aperte, append-only (rv precedenti intatte); celle senza pipe grezzi, 9 pipe per riga verificati in generazione
@@ -621,7 +621,7 @@ flowchart TD
 | N45 | agent | a-knowledge | HT-040 | pack documenti ufficio (pdf/docx/xlsx/pptx | `#cycle` | ingest OOXML | closed 2026-12-17 /graph -y da n45 (slice 1 dispatch fix `mode=`+bs4 in `scripts/extract.py`; slice 2 estrattori OOXML xlsx/pptx + reference `office-pack.md`, a-knowledge 1.3.5, test `test_extract_dispatch_n45` 6/6) |
 | N46 | agent | gateway | HT-041 | frontend-design + theme-factory in a-desig | `agents/a-design/uiux`, `.cursor/chart-styles/`, `#docs` | soglie + 1 eval scenario | closed 2026-12-17 /graph -y da n45: anti-slop in `uiux/references/distinctive-aesthetics.md` +24 (uiux 1.3.0), «temi come dati»+showcase in charts 1.4.0, illustrator 1.7.0 (cicala via `build_prompt`, prompt 1141 char, solo colori da file); showcase svg offline 7 colori/0 fuori stile; immagine bloccata da `LLM_MODEL_IMAGE` assente |
 | N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human` | coverage PDF → gate 4 | open, carry rv1216 |
-| N48 | agent | hal_mcp_tools | HT-056 | Residui umani dell’integrazione CLI-Anythi | `hal_mcp_tools`, `MT-09`, `a-agentzero-1.20.0` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | open, carry rv1216 |
+| N48 | agent | hal_mcp_tools | HT-056 | Residui umani dell’integrazione CLI-Anythi | `hal_mcp_tools`, `MT-09`, `a-agentzero-1.20.0` | spec MCP: scope tool, purpose, subprocess (gate human /cycle) | done 2026-12-17 (tag pushati) |
 | N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di  | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | open, carry rv1216 |
 | N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agents | `#human` | contract test MCP | open, carry rv1216 |
 | N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | open, carry rv1216 |
