@@ -1,13 +1,18 @@
 {
   "kind": "todo",
   "cmd": "/todo",
-  "ts": "2026-12-14T00:01:23Z",
-  "flags": {"y": false},
+  "ts": "2026-12-17T10:53:52Z",
+  "flags": {
+    "flush": true
+  },
   "acceptance": "ToDo.md senza [x] residue (flush 2026-12-14: HT-053, HT-055, HT-057, HT-058) e 31 carte aperte",
-  "files": "ToDo.md, CHANGELOG.md",
-  "node_id": "N57",
-  "next": "/cycle N57",
-  "summary": "/todo flush 2026-12-14: 4 voci fuse in CHANGELOG [Unreleased] (HT-055/HT-053/HT-057/HT-058), 31 aperte; graph rv 2026-12-14 rigenerato (31 nodi, next N57); learn 1.11.7",
+  "files": [
+    "ToDo.md",
+    "CHANGELOG.md"
+  ],
+  "node_id": null,
+  "next": "/graph -y N46",
+  "summary": "/todo flush 2026-12-17 (master): 5 carte [x] mosse (HT-052/HT-038/HT-043/HT-088/HT-064, ToDo.md −22 righe). Nel CHANGELOG restano come record unici: HT-052/HT-038 aggiunte ora (### Changed 186-187); HT-043 già registrata (vendor:13), HT-088 già registrata (tests:203), HT-064 già registrata (models:195) → righe flush duplicate rimosse (dedup HT-030 non copre bullet ricchi). 29 carte aperte in ToDo.",
   "brief": "flush ok 4/31; next N57",
   "token_budget": 200
 }
