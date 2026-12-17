@@ -16,11 +16,15 @@ Delta 2026-12-13 da blog embedding.in (https://embedding.in/blog/a-decision-skil
 
 ## P1
 
-- [ ] `HT-088` [bug] tests/test_check_calibration è rosso su HEAD: 4 errori di contratto sha.
+- [x] `HT-088` [bug] tests/test_check_calibration è rosso su HEAD: 4 errori di contratto sha.
   - Perché utile: la suite rossa acceca i gate delle slice successive; il drift non è di N56 ma preesistente.
   - Dettaglio: 4e24f38 ha cambiato `calibration_sha` (esclude META_KEYS, conforme a fit_calibrate.canon_sha
     hal_system1 3661989) ma i test si aspettano il vecchio comportamento: 'stale' vs 'sha-mismatch',
     rc valido≠0. Accetta: aggiornare i test (o il gate) al nuovo contratto e verde su make test-unit.
+  - Esito: 2026-12-17 /cycle N75 GREEN-first: la fixture firmava il payload intero; allineata al contratto
+    canonico (sha = body meno META_KEYS calib_version/generated_at/sha256, fit_calibrate 3661989/4e24f38).
+    Gate non indebolito: artefatto reale v1 (generated_at 2026-12-16T07:48Z) sha_ok=True,
+    check_calibration --dir → status ok rc=0; make test-unit → 574 OK (skipped=1).
 
 - [ ] `HT-063` [feature] Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e switchare la lane quando arriva: al 2026-12-12 il modello è servito solo da PAYG dashscope-intl ($0,06/$0,36 per 1M, 1M free); token plan risponde `model_not_found` su id nudo e 4 varianti (probe reale, non solo liste — docs `model-prices.md` e chat). Switch quando `GET $TP/compatible-mode/v1/models` lo elenca: spostare l'entry da `qwen_payg` a `qwen` in `providers.yaml` + catalogo, `docker restart hal_system2-orchestrator`, `update_models.py --apply`. Ricetta probe: `docs/apprendimenti-token-plan-qwen-2026-12-13.md`. `#harness` · P1
   - Nota 2026-12-15 (prova /graph -y): riesame fatto, trigger NON soddisfatto — assente su token-plan (401 con QWEN_API_KEY), assente su orcarouter.ai/v1 (222 id con chiave; presenti qwen3.5/3.6-35b-a3b e qwen4-max), presente solo su PAYG dashscope-intl. Lane non toccata (regola 2026-12-13: modelli esterni solo su decisione umana).

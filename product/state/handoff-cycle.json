@@ -1,16 +1,16 @@
 {
   "kind": "cycle",
   "cmd": "/cycle -y",
-  "ts": "2026-12-16T16:17:21Z",
+  "ts": "2026-12-17T00:21:59Z",
   "flags": {
     "y": true
   },
-  "node_id": "N58",
+  "node_id": "N59",
   "phase": "ready",
   "ready": 1,
-  "ht": "HT-043",
-  "acceptance": "chiudere nodi agent della work graph in sequenza; per ogni nodo: card [x]+Esito, riga WG close, handoff next, commit push verificato, voto",
-  "summary": "N38 HT-052 chiusa (1c8089f); N40 HT-033 chiuse (2577c83+hal_system1); N43 HT-043 vendor llm-ops (e0db22f); N56 HT-038 tool-eval card/pin/pointer; next N57 HT-037",
+  "ht": "HT-088",
+  "acceptance": "N75 chiusa: fixture sul contratto sha canonico; make test-unit verde osservato nel run corrente (574 OK, skipped=1); gate reale check_calibration --dir hal_state/laya/benchmarks → status ok rc=0",
+  "summary": "N38 HT-052 chiusa (1c8089f); N40 HT-033 chiuse (2577c83+hal_system1); N43 HT-043 vendor llm-ops (e0db22f); N56 HT-038 tool-eval card/pin/pointer; next N57 HT-037 · N75 HT-088 chiusa (fixture META_KEYS; 574 OK TU_RC=0; N74 offbank verificato 3/3; N73 riaperto: 710d457 fantasma). next N59.",
   "brief": "/cycle N38 ready · N40 next",
   "next": "N59",
   "files": [
@@ -18,10 +18,8 @@
     "product/state/work-graph.md",
     "product/state/handoff-cycle.json"
   ],
-  "done": "N56: card tool-eval.md in a-harness/references (distillato evaluation.md mcp-builder, GEPP dichiarato HAL-own), pin row, pointer SKILL a-harness 1.12.3 + docs/mcp-http §10, test 4/4",
-  "blocked": {
-    "N58": "HT-063: qwen4-35b-a3b assente su token-plan (401 chiave) e orcarouter (222 id, probe 2026-12-16); solo PAYG ce l'ha — riaprire al segnale d'arrivo"
-  },
+  "done": "N56: card tool-eval.md in a-harness/references (distillato evaluation.md mcp-builder, GEPP dichiarato HAL-own), pin row, pointer SKILL a-harness 1.12.3 + docs/mcp-http §10, test 4/4; N75 (HT-088)",
+  "blocked": "N58 (HT-063) trigger esterno; N73 (HT-086) da implementare",
   "nodes": {
     "N56": "done",
     "N57": "todo (HT-037 eval semantic drift)",

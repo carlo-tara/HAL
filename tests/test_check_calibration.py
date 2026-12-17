@@ -34,7 +34,11 @@ def _artifact(families, version="v1", age_days=1, sign=True):
         "families": families,
     }
     doc = dict(payload)
-    doc["sha256"] = laya_gate.calibration_sha(payload) if sign else "0" * 64
+    # 4e24f38: il gate digere il body senza META_KEYS (calib_version,
+    # generated_at, sha256); la fixture firma la stessa forma.
+    body = {k: v for k, v in payload.items()
+            if k not in ("calib_version", "generated_at", "sha256")}
+    doc["sha256"] = laya_gate.calibration_sha(body) if sign else "0" * 64
     return doc
 
 

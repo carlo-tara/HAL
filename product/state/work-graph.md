@@ -641,8 +641,8 @@ flowchart TD
 | N71 | human | hal_system1 | HT-082 | [docs] `docs/37` + tassonomia canonica «do | `docs/37`, `laya`, `/version` | [docs] `docs/37` + tassonomia canonica «dove scrivere una skill» | open, carry rv1216 |
 | N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake ( | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | open, carry rv1216 |
 | N73 | agent | hal_system1 | HT-086 | vega_policy admin sul facade: auth/rate-limit sul percorso amministrativo (hidden ≠ protetto) | `docs/mcp-http.md`, `mcp_registry.py`, FACADE_BACKENDS | auth/rate-limit effettivo + test 401/429 + nota in docs/mcp-http.md (sintesi; body in ToDo.md) | open, carry rv1216 |
-| N74 | agent | hal_system1 | HT-087 | Producer del campo offbank nel blocco vega | `mcp_laya.py`, `VEGA_LADDER`, `decision.block` | offbank:true sulle decisioni fuori bank + test (sintesi; body in ToDo.md) | open, nuovo rv1217 |
-| N75 | agent | gateway | HT-088 | Test check_calibration rossi dopo esclusione META_KEYS nel | `tests/test_check_calibration.py`, `laya_gate.py`, `fit_calibrate.py` | 4 test verdi senza indebolire il gate (sintesi; body in ToDo.md) | open, nuovo rv1217 |
+| N74 | agent | hal_system1 | HT-087 | Producer del campo offbank nel blocco vega | `mcp_laya.py`, `VEGA_LADDER`, `decision.block` | offbank:true sulle decisioni fuori bank + test (sintesi; body in ToDo.md) | closed 2026-12-17 /graph -y (offbank in laya_bank.py/router.py + test_laya_bank 3/3, hal_system1 293de41) |
+| N75 | agent | gateway | HT-088 | Test check_calibration rossi dopo esclusione META_KEYS nel | `tests/test_check_calibration.py`, `laya_gate.py`, `fit_calibrate.py` | 4 test verdi senza indebolire il gate (sintesi; body in ToDo.md) | closed 2026-12-17 /cycle N75 (fixture allineata al contratto sha canonico; 574 OK, gate reale rc=0) |
 
 ```mermaid
 flowchart TD
@@ -687,6 +687,8 @@ flowchart TD
     G2 -.-> G3
 ```
 
-- **next**: N75 - HT-088 (P1; unico nodo P1 azionabile in locale, N58/N59 gate esterno)
+- **next**: N59 — HT-077 (P1; `make check-laya-bake` da creare in hal_system1 — target assente,
+  probe 2026-12-17); N73 (HT-086) resta aperto: la chiusura rivendicata da commit `710d457` è
+  un fantasma di canale — l'hash non esiste in hal_gateway né in hal_system1
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
