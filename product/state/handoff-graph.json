@@ -1,7 +1,7 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-17T04:11:37Z",
+  "ts": "2026-12-17T08:22:35Z",
   "flags": {
     "y": true
   },
@@ -9,14 +9,14 @@
   "files": [
     "product/state/work-graph.md",
     "ToDo.md",
-    "product/state/handoff-graph.json"
+    "CHANGELOG.md"
   ],
   "node_id": "N60",
-  "next": "N60",
-  "summary": "/graph -y 2026-12-17: rv1217 30 nodi (13 agent + 17 human). Chiusi dal refresh: N74 HT-087 (offbank in laya_bank/router + test 3/3) e N75 HT-088 (fixture allineata al contratto sha META_KEYS; make test-unit 574 OK, gate reale rc=0, nessun indebolimento). N73 resta aperto (chiusura rivendicata da commit fantasma 710d457). next=N59 (HT-077, target make check-laya-bake assente in hal_system1 — probe 2026-12-17). · stralcio HT-077: carta ristretta al gate (shadow-only) + nuova HT-089/N76 (producer manifest bake, hal_system1); next=N60 (HT-064, hal_system2).",
+  "next": "N46",
+  "summary": "/graph -y 2026-12-17: nodo N60/HT-064 completo — patch ancorato in /var/www/hal_system2/scripts/update_models.py (blocco System2, commenti JSONC preservati, backup solo su changed), +1 test in test_update_models_jsonc.py (4/4 + 7/7 regression), suite gateway verde su live, commit s2 730adb5 + gw b32b768, entrambi pushati. Prossimo nodo eseguibile nel progetto: N46/HT-041 (a-design anti-slop + temi come dati); cluster hal_system1 (N58,N67,N69,N70,N73,N76) richiede slice in repo separato; N45/N48 idem (a-knowledge, hal_mcp_tools).",
   "brief": "/graph -y 2026-12-17 · next N59 · chiusi N74/N75 · N73 fantasma riaperto",
   "token_budget": 200,
-  "state": "rv 2026-12-17: 28 aperti (2 closed, 0 blocked)",
+  "state": "rv1217: N60/HT-064 chiusa (s2 730adb5, gw b32b768, push ok). Aperti agent: N45,N46,N48,N58,N67,N69,N70,N73,N76; blocked N40 (voti n=76<150), N59 (dopo N76). Run -y fermato a fine nodo per canale output degradato (vedi learn §replay).",
   "blocked": {
     "N58": "HT-063: riesame 2026-12-16 — qwen4-35b-a3b assente su token-plan (401) e orcarouter.ai (222 id), solo PAYG; trigger non arrivato",
     "N40": "HT-033 (d): voto commit-family n=72/150, accuracy 0.388 (28c/44i)",
