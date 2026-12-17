@@ -64,6 +64,15 @@ GATE_WINDOW_DAYS = int(os.environ.get("LAYA_GATE_WINDOW_DAYS", "30"))
 GATE_MIN_VOTES = int(os.environ.get("LAYA_GATE_MIN_VOTES", "20"))
 GATE_ACC_THRESHOLD = float(os.environ.get("LAYA_GATE_ACC_THRESHOLD", "0.75"))
 GATE_ESCALATION_CAP = float(os.environ.get("LAYA_GATE_ESCALATION_CAP", "0.90"))
+# Policy PO (mcp_laya.py header, 2026-12-01): mcp_choice non va mai override —
+# i suoi voti alimentano la calibrazione e forzarla a S2 li prosciuga (loop di
+# feedback: niente inferenza → niente hash → niente voti → unflag → rientro).
+# La lista resta configurabile via env per Future PO.
+GATE_NEVER_OVERRIDE = tuple(
+    x.strip()
+    for x in os.environ.get("LAYA_GATE_NEVER_OVERRIDE", "mcp_choice").split(",")
+    if x.strip()
+)
 GATE_ENV_KEY = "LAYA_FAMILY_ESCALATION_OVERRIDES"
 GATE_ENV_MARKER = "# auto:laya-family-gate (T-A57AA)"
 
@@ -175,11 +184,16 @@ def family_gate_status(
     min_votes: int = GATE_MIN_VOTES,
     acc_threshold: float = GATE_ACC_THRESHOLD,
     escalation_cap: float = GATE_ESCALATION_CAP,
+    never_override: tuple[str, ...] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Per ogni function_name nella finestra: voti a verità esterna, accuratezza
     (con Wilson LB) e tasso di escalation osservato. flagged = n≥min_votes E
     wilson_lb<soglia E escalation<cap (se già esala tutto, l'override non
-    aggiunge nulla). DB assente/illeggibile → {} — mai un'eccezione."""
+    aggiunge nulla). Le funzioni in never_override (default
+    LAYA_GATE_NEVER_OVERRIDE) restano flagged=False con esclusione marcata —
+    la policy PO sul flusso dei voti prevale sul segnale. DB assente/illeggibile
+    → {} — mai un'eccezione."""
+    never = set(GATE_NEVER_OVERRIDE if never_override is None else never_override)
     cutoff = (datetime.now(UTC) - timedelta(days=days)).date().isoformat()
     agg: dict[str, dict[str, int]] = {}
     try:
@@ -226,8 +240,10 @@ def family_gate_status(
             "accuracy": acc,
             "wilson_lb": lb,
             "escalation_rate": rate,
+            "excluded": fn in never,
             "flagged": bool(
-                votes >= min_votes
+                fn not in never
+                and votes >= min_votes
                 and lb is not None
                 and lb < acc_threshold
                 and rate < escalation_cap
@@ -251,6 +267,7 @@ def escalation_sweep(
     min_votes: int = GATE_MIN_VOTES,
     acc_threshold: float = GATE_ACC_THRESHOLD,
     escalation_cap: float = GATE_ESCALATION_CAP,
+    never_override: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     """T-A57AA: calcola le famiglie sotto soglia e le persiste — store JSON
     (lista auto + dettagli, audit e lettura live del servizio) e riga
@@ -263,6 +280,7 @@ def escalation_sweep(
         min_votes=min_votes,
         acc_threshold=acc_threshold,
         escalation_cap=escalation_cap,
+        never_override=never_override,
     )
     flagged = sorted(fn for fn, stt in status.items() if stt["flagged"])
     details = {fn: status[fn] for fn in flagged}
@@ -297,6 +315,13 @@ def escalation_sweep(
                 "min_votes": min_votes,
                 "acc_threshold": acc_threshold,
                 "escalation_cap": escalation_cap,
+                "never_override": sorted(
+                    set(
+                        GATE_NEVER_OVERRIDE
+                        if never_override is None
+                        else never_override
+                    )
+                ),
             },
             "auto": flagged,
             "manual": manual,
@@ -615,7 +640,18 @@ def _cli() -> int:
     sw.add_argument("--min-votes", type=int, default=GATE_MIN_VOTES)
     sw.add_argument("--acc-threshold", type=float, default=GATE_ACC_THRESHOLD)
     sw.add_argument("--escalation-cap", type=float, default=GATE_ESCALATION_CAP)
+    sw.add_argument(
+        "--never-override",
+        default="",
+        help="lista virgolata di funzioni mai override (default: env "
+        "LAYA_GATE_NEVER_OVERRIDE, che nasce su mcp_choice per policy PO)",
+    )
     args = parser.parse_args()
+    never = (
+        tuple(x.strip() for x in args.never_override.split(",") if x.strip())
+        if args.never_override
+        else None
+    )
     res = escalation_sweep(
         args.db,
         args.store,
@@ -624,6 +660,7 @@ def _cli() -> int:
         min_votes=args.min_votes,
         acc_threshold=args.acc_threshold,
         escalation_cap=args.escalation_cap,
+        never_override=never,
     )
     if res["flagged"]:
         print("family-gate: famiglie sotto soglia (verità esterna, Wilson LB):")
