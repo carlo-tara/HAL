@@ -8,8 +8,12 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- **a-knowledge** (HT-040/N45, slice 1): extractor OOXML `xlsx` (openpyxl → fallback
+  zipfile+XML) e `pptx` (zipfile+XML `a:t`) in `scripts/extract.py`; test di regressione
+  `tests/test_extract_dispatch_n45.py` (6 casi). Versione a-knowledge 1.3.4.
 
--- **skill**: uiux 1.3.0, charts 1.4.0, illustrator 1.7.0 — N46/HT-041 «temi come dati»:
+
+- **skill**: uiux 1.3.0, charts 1.4.0, illustrator 1.7.0 — N46/HT-041 «temi come dati»:
   `references/distinctive-aesthetics.md` guadagna la sezione anti-«AI slop» (defaults
   tipografici/cromatici/strutturali/motion da non ereditare, pointer in SKILL);
   `charts/SKILL.md` + `chart-style-template.md` formalizzano il tema come file dati
@@ -198,6 +202,12 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 - Skill L2 `project-skills/harness-agentfactory` rimossa dal canone (repo sorgente definitivamente fuori uso): eliminati i symlink consumer (`hal_gateway`, `brainbeez`, `InnerCircle`, `hal_system1`, `liberating.it`), ritirati `MIGRATION.md` e i 15 symlink rotti `~/.cursor/agents/*.md`; riferimenti operativi sostituiti con HAL in AGENTS.md root/agents, README, `docs/operativo.md` (gate mapping→`harness-hal`, brand→`brands/hal.md`), `bounded-contexts.md`, `glossary.md`. Registro storico (CHANGELOG, session-learnings) intatto. [sync:safe]
 
 ### Fixed
+- **a-knowledge**: dispatch rotto di `scripts/extract.py` — `extractor(..., mode=mode)`
+  passava la kwarg solo accettata da `extract_pdf_text` (TypeError su txt/html/docx);
+  ora la call-site ispeziona la firma. Inoltre `check_python_package("beautifulsoup4")`
+  usava il nome della distribution al posto del modulo `bs4`: fallback html
+  irraggiungibile senza trafilatura.
+
 
 - **models** (HT-064/N60): `scripts/update_models.py --apply` non riscrive più l'intero
   `~/.config/zed/settings.json` con `json.dumps` (perdeva i commenti e le chiavi non modelle,

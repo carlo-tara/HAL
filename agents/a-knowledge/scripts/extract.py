@@ -15,6 +15,7 @@ Usage:
 
 import argparse
 import hashlib
+import inspect
 import json
 import os
 import shutil
@@ -96,6 +97,22 @@ FORMAT_TOOLS: dict[str, dict[str, Any]] = {
         "cost_cpu": "~0",
         "description": "DOCX / Word",
     },
+    "xlsx": {
+        "primary": "openpyxl",
+        "fallbacks": ["zipfile"],
+        "apt": [],
+        "pip": ["openpyxl"],
+        "cost_cpu": "~0",
+        "description": "XLSX / Excel",
+    },
+    "pptx": {
+        "primary": "python-pptx",
+        "fallbacks": ["zipfile"],
+        "apt": [],
+        "pip": ["python-pptx"],
+        "cost_cpu": "~0",
+        "description": "PPTX / PowerPoint",
+    },
     "html": {
         "primary": "trafilatura",
         "fallbacks": ["beautifulsoup4", "stdlib"],
@@ -135,6 +152,8 @@ EXTENSION_MAP: dict[str, str] = {
     ".pdf": "pdf_text",
     ".epub": "epub",
     ".docx": "docx",
+    ".xlsx": "xlsx",
+    ".pptx": "pptx",
     ".html": "html",
     ".htm": "html",
     ".rtf": "rtf",
@@ -486,6 +505,117 @@ def extract_docx(input_path: str, output_path: str) -> bool:
     return False
 
 
+def extract_xlsx(input_path: str, output_path: str) -> bool:
+    """Estrae testo da XLSX usando openpyxl o fallback zipfile/XML."""
+    if check_python_package("openpyxl"):
+        try:
+            import openpyxl
+
+            wb = openpyxl.load_workbook(input_path, read_only=True, data_only=True)
+            with open(output_path, "w", encoding="utf-8") as f:
+                for ws in wb.worksheets:
+                    f.write(f"# {ws.title}\n")
+                    for row in ws.iter_rows(values_only=True):
+                        cells = [str(c) for c in row if c is not None]
+                        if cells:
+                            f.write(" | ".join(cells) + "\n")
+            return True
+        except Exception as exc:
+            print(f"  openpyxl fallback: {exc}", file=sys.stderr)
+
+    # Fallback: zipfile + parsing XML (sharedStrings + celle delle sheet)
+    try:
+        import re
+        import xml.etree.ElementTree as ET
+
+        ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+        with zipfile.ZipFile(input_path, "r") as z:
+            shared: list[str] = []
+            if "xl/sharedStrings.xml" in z.namelist():
+                root = ET.fromstring(z.read("xl/sharedStrings.xml").decode("utf-8"))
+                for si in root.iter(f"{ns}si"):
+                    shared.append("".join(t.text or "" for t in si.iter(f"{ns}t")))
+            lines: list[str] = []
+            sheets = sorted(
+                (n for n in z.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", n)),
+                key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[-1]).group(1)),
+            )
+            for name in sheets:
+                root = ET.fromstring(z.read(name).decode("utf-8"))
+                lines.append(f"# {name.rsplit('/', 1)[-1]}")
+                for row in root.iter(f"{ns}row"):
+                    cells = []
+                    for c in row.iter(f"{ns}c"):
+                        v = c.find(f"{ns}v")
+                        if v is None or v.text is None:
+                            continue
+                        if c.get("t") == "s":
+                            idx = int(v.text)
+                            cells.append(shared[idx] if idx < len(shared) else v.text)
+                        else:
+                            cells.append(v.text)
+                    if cells:
+                        lines.append(" | ".join(cells))
+            with open(output_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+            return True
+    except Exception as exc:
+        print(f"  XLSX fallback XML fallito: {exc}", file=sys.stderr)
+
+    return False
+
+
+def extract_pptx(input_path: str, output_path: str) -> bool:
+    """Estrae testo da PPTX usando python-pptx o fallback zipfile/XML."""
+    if check_python_package("pptx"):
+        try:
+            from pptx import Presentation
+
+            prs = Presentation(input_path)
+            with open(output_path, "w", encoding="utf-8") as f:
+                for i, slide in enumerate(prs.slides, 1):
+                    f.write(f"# Slide {i}\n")
+                    for shape in slide.shapes:
+                        if shape.has_text_frame:
+                            for para in shape.text_frame.paragraphs:
+                                text = "".join(r.text for r in para.runs)
+                                if text.strip():
+                                    f.write(text + "\n")
+            return True
+        except Exception as exc:
+            print(f"  python-pptx fallback: {exc}", file=sys.stderr)
+
+    # Fallback: zipfile + parsing XML (elementi a:t nelle slide)
+    try:
+        import re
+        import xml.etree.ElementTree as ET
+
+        with zipfile.ZipFile(input_path, "r") as z:
+            slides = sorted(
+                (n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)),
+                key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[-1]).group(1)),
+            )
+            lines: list[str] = []
+            for idx, name in enumerate(slides, 1):
+                root = ET.fromstring(z.read(name).decode("utf-8"))
+                texts = [
+                    el.text
+                    for el in root.iter(
+                        "{http://schemas.openxmlformats.org/drawingml/2006/main}t"
+                    )
+                    if el.text
+                ]
+                lines.append(f"# Slide {idx}")
+                lines.extend(t for t in texts if t.strip())
+            with open(output_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+            return True
+    except Exception as exc:
+        print(f"  PPTX fallback XML fallito: {exc}", file=sys.stderr)
+
+    return False
+
+
 def extract_txt(input_path: str, output_path: str) -> bool:
     """Copia file TXT/MD/RST direttamente."""
     try:
@@ -512,7 +642,7 @@ def extract_html(input_path: str, output_path: str) -> bool:
         except Exception as exc:
             print(f"  trafilatura fallito: {exc}, provo fallback...", file=sys.stderr)
 
-    if check_python_package("beautifulsoup4"):
+    if check_python_package("bs4"):  # nome di import, non il nome pip
         try:
             from bs4 import BeautifulSoup
 
@@ -537,6 +667,8 @@ def run_extraction(
         "pdf_tech": extract_pdf_text,
         "epub": extract_epub,
         "docx": extract_docx,
+        "xlsx": extract_xlsx,
+        "pptx": extract_pptx,
         "html": extract_html,
         "txt_md_rst": extract_txt,
         "rtf": extract_txt,  # Simplified: RTF requires striprtf, fallback to copy
@@ -554,7 +686,11 @@ def run_extraction(
     tool, desc = select_extractor(fmt, mode)
     print(f"  Estrattore: {tool} — {desc}")
 
-    return extractor(input_path, output_path, mode=mode)
+    # HT-040/N45: solo alcuni estrattori accettano mode (oggi solo pdf_text);
+    # chiamata signature-aware per non rompere epub/docx/txt/html.
+    if "mode" in inspect.signature(extractor).parameters:
+        return extractor(input_path, output_path, mode=mode)
+    return extractor(input_path, output_path)
 
 
 # ── Routing capitolo Laya ───────────────────────────────────────────────────

@@ -1,5 +1,22 @@
 # Changelog — a-knowledge
 
+## [1.3.4] - 2026-12-17
+
+### Fixed
+- Dispatch di `scripts/extract.py`: `run_extraction` passava la kwarg `mode=mode` a
+  tutti gli estrattori, ma solo `extract_pdf_text` la accetta → `TypeError` su
+  txt/md/rst, html, docx, epub. Ora la call-site ispega la firma (`inspect.signature`)
+  e passa `mode` solo dove esiste.
+- Fallback html: `check_python_package("beautifulsoup4")` importava il nome della
+  distribution, non del modulo → senza trafilatura il ramo bs4 era irraggiungibile
+  ("ERRORE: estrazione fallita" anche con bs4 installato). Corretto in `"bs4"`.
+
+### Added
+- Estrattori OOXML: `extract_xlsx` (openpyxl primario, fallback `zipfile`+XML
+  sharedStrings/sheet) e `extract_pptx` (`zipfile`+XML, testo da elemento `a:t`),
+  cablati in `EXTENSION_MAP` e `FORMAT_TOOLS`. Test di regressione nel consumer:
+  `tests/test_extract_dispatch_n45.py` (6 casi, green).
+
 ## [1.3.3] - 2026-12-13
 
 ### Changed

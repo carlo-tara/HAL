@@ -29,3 +29,4 @@ sys
 
 # artefatti di debug di sessione
 .cache/
+.book_skill_cache/
