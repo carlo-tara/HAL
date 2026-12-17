@@ -1,5 +1,13 @@
 # Changelog — a-knowledge
 
+## [1.3.5] - 2026-12-17
+
+### Added
+- Reference `references/office-pack.md`: i 4 bundle vendor anthropics/skills
+  (pdf, docx, xlsx, pptx + doc-coauthoring) mappati su `a-knowledge`/`pdf-ops`:
+  cosa distillare on-demand, path locali, licenza Apache-2.0 citata.
+- `references/extraction-matrix.md`: righe XLSX e PPTX nella matrice formato→tool.
+
 ## [1.3.4] - 2026-12-17
 
 ### Fixed

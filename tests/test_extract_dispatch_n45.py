@@ -25,6 +25,7 @@ def _run_cli(src: Path, out: Path) -> subprocess.CompletedProcess:
         capture_output=True,
         text=True,
         timeout=120,
+        check=False,  # il test asserisce su returncode e output
     )
 
 
@@ -32,10 +33,8 @@ def _minimal_docx(path: Path, text: str) -> None:
     body = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-        "<w:body><w:p><w:r><w:t>{}</w:t></w:r></w:p></w:body></w:document>"
-        "</w:document>".format(text).replace(
-            "</w:document></w:document>", "</w:document>"
-        )
+        f"<w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body>"
+        "</w:document>"
     )
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("[Content_Types].xml", "<Types/>")
@@ -88,8 +87,10 @@ def test_docx_minimo(tmp_path):
 
 def write_xlsx(path):
     from openpyxl import Workbook
+
     wb = Workbook()
     ws = wb.active
+    assert ws is not None  # Workbook() crea sempre un foglio attivo
     ws.append(["Prodotto", "Prezzo"])
     ws.append(["Tenda", 49.9])
     wb.save(path)
@@ -97,8 +98,11 @@ def write_xlsx(path):
 
 def write_pptx(path):
     import zipfile
-    ns = ('xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
-          'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"')
+
+    ns = (
+        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+    )
     slide = (
         '<?xml version="1.0"?><p:sld ' + ns + ">"
         "<p:cSld><p:spTree>"
@@ -120,7 +124,9 @@ def write_pptx(path):
         z.writestr("ppt/slides/slide1.xml", slide)
 
 
-@pytest.mark.parametrize("suffix, writer", [(".xlsx", write_xlsx), (".pptx", write_pptx)])
+@pytest.mark.parametrize(
+    "suffix, writer", [(".xlsx", write_xlsx), (".pptx", write_pptx)]
+)
 def test_office_senza_typeerror(tmp_path, suffix, writer):
     """N45/HT-040: gli office non danno TypeError e estraggono testo."""
     doc = tmp_path / ("doc" + suffix)

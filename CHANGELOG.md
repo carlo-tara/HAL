@@ -8,6 +8,9 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- **skill**: a-knowledge 1.3.5 — N45/HT-040 slice 2: reference `office-pack.md`
+  (distillazione on-demand dei 4 bundle vendor office, Apache-2.0) + righe
+  XLSX/PPTX in `extraction-matrix.md`; test dispatch 6/6.
 - **a-knowledge** (HT-040/N45, slice 1): extractor OOXML `xlsx` (openpyxl → fallback
   zipfile+XML) e `pptx` (zipfile+XML `a:t`) in `scripts/extract.py`; test di regressione
   `tests/test_extract_dispatch_n45.py` (6 casi). Versione a-knowledge 1.3.4.

@@ -1,7 +1,7 @@
 ---
 name: a-knowledge
 extends: a-agentzero
-version: 1.3.4
+version: 1.3.5
 extends-version: 1.22.0
 description: >-
   Reason why: senza una pipeline locale e a disclosure progressiva, ogni libro
@@ -19,7 +19,7 @@ Orchestratore L1. Eredita da **a-agentzero**. Converte testi tecnici in **skill 
 
 **Caricamento Dinamico & System 1 (Laya):**
 
-- **Progressive disclosure** — carica solo la reference pertinente (`pipeline`, `extraction-matrix`, `context-budget`, `modes`); mai tutte.
+- **Progressive disclosure** — carica solo la reference pertinente (`pipeline`, `extraction-matrix`, `context-budget`, `modes`, `office-pack`); mai tutte.
 - **System 1 gating:** pre-filtro a zero token con `python3 router.py triage`/`score` per scegliere modalità (extract vs distill vs query) e capitolo, prima di qualunque chiamata a System 2.
 
 ## Principio (regola ferrea)
