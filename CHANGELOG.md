@@ -8,6 +8,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+
 - **skill**: learn 1.11.11 — tool-pitfalls: «assenza falsa» da canale in replay (scritture idempotenti + git-oracolo post-commit), sezione Playwright-bridge, helper `auto_vote_commit.py` con oracolo `laya_calls`, «un «si» auto-prodotto non è prova (riferimenti incrociati da riaffermare sul bersaglio), pytest bare dalla root che raccoglie `agents/vendor`. A-agentzero 1.23.4.
 - **vendor**: HT-043 chiusa (/cycle N43) — 15 reference LLM-ops da `claude-api/shared/` (anthropics/skills `c82f95b`, Apache-2.0) in `agents/a-harness/references/llm-ops/` con testata di provenienza per file; `index.md` → carte `T-9A4F7`/`T-2E8D4`/`T-B83F6`/`T-DF7D2`; a-harness 1.12.2, gate `tests/test_llm_ops_vendor.py` 5/5.
 
@@ -76,7 +77,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
   handoff `next=N57`); execute bit su `agents/scripts/hal-contract.py` (fix warning shebang Zed).
 - `HT-055` — Flush del ToDo (agent-todo.py): le sezioni chiuse vanno **fuse per tipo** nel CHANGELOG (una sola `### Added`/`### Changed
 - **state**: stralcio HT-077/N59 (gate-only in shadow) + carta nuova HT-089/N76 (producer manifest bake con signature ed25519 e campi template_hash/kl/ece/n_decision, hal_system1); handoff next=N60.
- per release, ordine KAC Added→Changed→Deprecated→Removed→Fixed→Security), non accodate come blocchi separati. Motivazione (hal_mcp_docs 2026-12-11): release 1.1.0 del consumer ha ereditato `### Added` triplicati dal flush; il consumer ha intanto introdotto `scripts/check_changelog.py` come gate (spec keepaChangelog 1.1.0) — il fix del flush rende il gate sempre verde alla prima scrittura. Acceptance: `agent-todo.py flush` produce CHANGELOG conforme a `check_changelog` sul caso multi-`[x]` stesso tipo; test nel canone; /version bump. · chiuso 2026-12-13: merge per tipo in [Unreleased] (0606f6c, a-agentzero 1.17.4) con test duplicazione; check-changelog verde nel gate; [Unreleased] ha 1 sola sezione ### Added; «Già fatto» è solo buffer
+  per release, ordine KAC Added→Changed→Deprecated→Removed→Fixed→Security), non accodate come blocchi separati. Motivazione (hal_mcp_docs 2026-12-11): release 1.1.0 del consumer ha ereditato `### Added` triplicati dal flush; il consumer ha intanto introdotto `scripts/check_changelog.py` come gate (spec keepaChangelog 1.1.0) — il fix del flush rende il gate sempre verde alla prima scrittura. Acceptance: `agent-todo.py flush` produce CHANGELOG conforme a `check_changelog` sul caso multi-`[x]` stesso tipo; test nel canone; /version bump. · chiuso 2026-12-13: merge per tipo in [Unreleased] (0606f6c, a-agentzero 1.17.4) con test duplicazione; check-changelog verde nel gate; [Unreleased] ha 1 sola sezione ### Added; «Già fatto» è solo buffer
 - `a-agentzero/learn` 1.11.8 — tool-pitfalls: ricorrenza «index git disallineato: grep su HEAD non è prova»; allineati i rimandi di percorso alla migration `hal_system1` → `hal_laya` (Makefile, deploy, docs, benchmark).
 - `HT-084` Facade unica System 1: il bridge hal_system1 (:9090) espone solo `laya_*`; `sthiti_*` (:8096) non è aggregato e vegaml entra solo come campo `vega` dei verdetti (VEGA_LADDER=1) — hal_laya 3d41fc5b (mcp_http: tools/list fuso con cache TTL 30s, tools/call inoltrato a :8096, auth pass-through; 6 test TDD red→green) + hal_system1 38f7b05 (STHITI_MCP_URL; smoke :9090 = 15 tool); registry: tools facade 15 + proxy_deny hal_sthiti/hal_vegaml; skill hal-docs 1.0.4.
 
@@ -191,6 +192,13 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Fixed
 
+- **models** (HT-064/N60): `scripts/update_models.py --apply` non riscrive più l'intero
+  `~/.config/zed/settings.json` con `json.dumps` (perdeva i commenti e le chiavi non modelle,
+  es. il blocco provider `Laya` in `language_models.openai_compatible`): patch ancorata al solo blocco
+  `language_models.openai_compatible.System2.available_models` con scanner JSONC offset-based
+  (anchor non univoco/assente → fallback dichiarato, ERRORE senza scrittura); backup solo se
+  cambia davvero; e2e su copia del settings reale: blocchi fuori anchor byte-identici.
+  hal_system2 `730adb5`, `test_update_models_jsonc` 4/4 + suite 1148 pass.
 - **tests**: `tests/test_check_calibration.py` allineato al contratto sha canonico (body meno
   META_KEYS `calib_version/generated_at/sha256`, fit_calibrate 3661989 → mirror gateway 4e24f38):
   la fixture firmava il payload intero → 4 rossi. Gate non indebolito — artefatto reale v1

@@ -605,7 +605,7 @@ flowchart TD
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
 
-## rv 2026-12-17 — 30 voci aperte (13 agent + 17 human): refresh da ToDo.md; 28 carry rv1216, 2 nuovi (HT-087, HT-088), chiusi da rv1216: HT-052, HT-038, HT-043
+## rv 2026-12-17 — 29 voci aperte (12 agent + 17 human): refresh da ToDo.md; 28 carry rv1216, 2 nuovi (HT-087, HT-088), chiusi da rv1216: HT-052, HT-038, HT-043
 
 - **Sorgente**: `ToDo.md` (md5 8c17107a, 30 `- [ ]` HT; HT-087 aggiunta da sessione parallela `3be77d6`, HT-088 da /cycle N56 in-sessione) + chiusure rv1216: HT-052 `1c8089f`, HT-043 `e0db22f`, HT-038 `519f6fd`
 - **Metodo**: parsing riga-per-riga delle carte aperte, append-only (rv precedenti intatte); celle senza pipe grezzi, 9 pipe per riga verificati in generazione
@@ -630,7 +630,7 @@ flowchart TD
 | N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b`  | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | open, carry rv1216 |
 | N59 | agent | hal_system1 | HT-077 | Gate della bake nei pesi (articolo embeddi | `T-B4C0D`, `make check-laya-bake`, `LAYA_BAKE_TRUSTED_KEYS` | Gate della bake nei pesi (articolo embedding | open, gate-only (shadow) — strict dopo N76 |
 
-| N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_model | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/ | `/var/www/hal_system2/scripts/update_models | open, carry rv1216 |
+| N60 | agent | gateway | HT-064 | `/var/www/hal_system2/scripts/update_model | `/var/www/hal_system2/scripts/update_models.py --apply`, `~/ | `/var/www/hal_system2/scripts/update_models | closed 2026-12-17 /graph -y (anchor patch del blocco System2 in update_models.py, commenti JSONC preservati; hal_system2 730adb5, test 4/4 + suite 1148 pass; e2e su copia settings reale: byte-identici i blocchi fuori anchor) |
 | N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | open, carry rv1216 |
 | N64 | human | hal_system1 | HT-070 | [docs] Canone: sezione «Fit + Calibrate» n | `laya`, `calibrated_set`, `noul` | [docs] Canone | open, carry rv1216 |
 | N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/ | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | open, carry rv1216 |
