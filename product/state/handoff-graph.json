@@ -1,7 +1,7 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-17T13:20:20Z",
+  "ts": "2026-12-17T13:48:54Z",
   "flags": {
     "y": true
   },
@@ -12,12 +12,12 @@
     "agents/a-knowledge/SKILL.md",
     "CHANGELOG.md"
   ],
-  "node_id": "N45",
-  "next": "N40",
-  "summary": "/graph -y 2026-12-17: N60/HT-064 chiusa (hal_system2 730adb5, gw b32b768/de4d0f0/d5590f7, tutto pushato). N46/HT-041 afferrato: anti-«AI slop» in uiux distinctive-aesthetics (1.3.0), temi-come-dati in charts (1.4.0, showcase section) e illustratore (1.7.0, stile-come-dati); toth rigenerato ok. Grafico-demo rigenerato offline dal file tema (.tmp/n46/). Sottoclause illustrazione bloccata: gateway .env senza LLM_MODEL_IMAGE (AUTH_ERROR). Prossimo eseguibile: N45/HT-040 pack documenti ufficio in a-knowledge (pesante), poi il cluster hal_system1 (N67,N69,N70,N73,N76).",
+  "node_id": "N46",
+  "next": "N48",
+  "summary": "/graph -y 2026-12-17: N60/HT-064 chiusa (hal_system2 730adb5, gw b32b768/de4d0f0/d5590f7, tutto pushato). N46/HT-041 afferrato: anti-«AI slop» in uiux distinctive-aesthetics (1.3.0), temi-come-dati in charts (1.4.0, showcase section) e illustratore (1.7.0, stile-come-dati); toth rigenerato ok. Grafico-demo rigenerato offline dal file tema (.tmp/n46/). Sottoclause illustrazione bloccata: gateway .env senza LLM_MODEL_IMAGE (AUTH_ERROR). Prossimo eseguibile: N45/HT-040 pack documenti ufficio in a-knowledge (pesante), poi il cluster hal_system1 (N67,N69,N70,N73,N76). Chiusa N46: temi come dati (chart/illustration style file), anti-slop uiux, showcase rigenerabile offline; demo immagine rinviata a env con LLM_MODEL_IMAGE.",
   "brief": "/graph -y 2026-12-17 · next N59 · chiusi N74/N75 · N73 fantasma riaperto",
   "token_budget": 200,
-  "state": "rv 2026-12-17: N45/HT-040 chiuso (slice 1 dispatch fix + slice 2 OOXML xlsx/pptx, a-knowledge 1.3.5); agent aperti: N40, N46, N48, N58, N59, N67, N69, N70, N73, N76",
+  "state": "rv 2026-12-17: N46/HT-041 chiusa (commit 63225fa + registri close). N40 data-blocked (n=76<150, attende ~74 vote outcome): saltato. Prossimo eseguibile N48.",
   "blocked": {
     "N58": "HT-063: riesame 2026-12-16 — qwen4-35b-a3b assente su token-plan (401) e orcarouter.ai (222 id), solo PAYG; trigger non arrivato",
     "N40": "HT-033 (d): voto commit-family n=72/150, accuracy 0.388 (28c/44i)",
