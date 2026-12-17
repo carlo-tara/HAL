@@ -32,7 +32,9 @@ import json
 import math
 import os
 import re
-from datetime import UTC
+import sqlite3
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 # Decision thresholds on the top-1 vs top-2 probability margin.
@@ -52,6 +54,18 @@ DIRECT_MIN_TOP1 = float(os.environ.get("LAYA_DIRECT_MIN_TOP1", "0.8"))
 # T-73140 (ok PO 2026-11-09): a k ≥ cap System 1 non è un decisore — il
 # ranking top-N è il suo output autoritativo, la scelta finale è System 2.
 SHORTLIST_TOP_N = 2
+
+# T-A57AA — gate auto-regolante: accuratezza su verità esterna (stesse fonti
+# dei voti auto_vote commit/routing) sotto soglia su finestra mobile, con
+# escalation non già al cap → override automatico. Soglie override-by-env.
+EXTERNAL_TRUTH_SOURCES = ("explicit", "commit", "routing")
+ESCALATION_DECISIONS = ("escalate", "escalate_system2", "system2_full")
+GATE_WINDOW_DAYS = int(os.environ.get("LAYA_GATE_WINDOW_DAYS", "30"))
+GATE_MIN_VOTES = int(os.environ.get("LAYA_GATE_MIN_VOTES", "20"))
+GATE_ACC_THRESHOLD = float(os.environ.get("LAYA_GATE_ACC_THRESHOLD", "0.75"))
+GATE_ESCALATION_CAP = float(os.environ.get("LAYA_GATE_ESCALATION_CAP", "0.90"))
+GATE_ENV_KEY = "LAYA_FAMILY_ESCALATION_OVERRIDES"
+GATE_ENV_MARKER = "# auto:laya-family-gate (T-A57AA)"
 
 
 def shortlist_forced(n_options: int) -> bool:
@@ -73,11 +87,243 @@ def top_shortlist(
 def family_forced_escalation(function_family: str | None) -> bool:
     """rv8 f4 (C1'): LAYA_FAMILY_ESCALATION_OVERRIDES — lista virgolata di
     famiglie (mcp_routing, mcp_choice, ...) forzate a escalate_system2 dai
-    binding. Lettura live dall'env: il gate si regola senza toccare codice."""
+    binding. Lettura live dall'env: il gate si regola senza toccare codice.
+    T-A57AA: l'env resta il canale manuale; lo store persistente del gate
+    (LAYA_FAMILY_OVERRIDE_STORE) è un'unione — le famiglie flaggate dallo
+    sweep scalano l'escalation senza ricreare i container."""
     if not function_family:
         return False
-    raw = os.environ.get("LAYA_FAMILY_ESCALATION_OVERRIDES", "")
-    return function_family in {item.strip() for item in raw.split(",") if item.strip()}
+    raw = os.environ.get(GATE_ENV_KEY, "")
+    if function_family in {item.strip() for item in raw.split(",") if item.strip()}:
+        return True
+    return function_family in _store_override_names()
+
+
+_STORE_CACHE: dict[str, tuple[float, int, frozenset]] = {}
+
+
+def _store_override_names() -> frozenset:
+    """Famiglie auto-flaggate dallo store persistente del gate (T-A57AA).
+    Lettura live con cache (mtime, size): l'override si applica senza restart;
+    ogni fallimento degrada a insieme vuoto — il gate non è mai un modo di
+    fallimento della richiesta."""
+    path = os.environ.get("LAYA_FAMILY_OVERRIDE_STORE", "").strip()
+    if not path:
+        return frozenset()
+    try:
+        st = os.stat(path)
+    except OSError:
+        _STORE_CACHE.pop(path, None)
+        return frozenset()
+    hit = _STORE_CACHE.get(path)
+    if hit and hit[0] == st.st_mtime and hit[1] == st.st_size:
+        return hit[2]
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+        names = frozenset(
+            str(x).strip() for x in payload.get("auto", []) if str(x).strip()
+        )
+    except (OSError, ValueError):
+        return frozenset()
+    _STORE_CACHE[path] = (st.st_mtime, st.st_size, names)
+    return names
+
+
+def wilson_lower_bound(successes: int, total: int, z: float = 1.96) -> float:
+    """Limite inferiore Wilson al 95%: accuratezza conservativa, il campione
+    sottile non vale un flag. Nessun dato → 0 (assenza di prove ≠ perfetti)."""
+    if total <= 0:
+        return 0.0
+    phat = max(0.0, min(1.0, successes / total))
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    centre = phat + z2 / (2.0 * total)
+    spread = z * math.sqrt((phat * (1.0 - phat) + z2 / (4.0 * total)) / total)
+    return (centre - spread) / denom
+
+
+def _decision_value(response_json: Any) -> str | None:
+    """decision/recommendation dalla risposta (stessa forma nidificata
+    answers.decision.* di export_s1_corpus; piatta come fallback)."""
+    if not response_json:
+        return None
+    data = response_json
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except ValueError:
+            return None
+    if not isinstance(data, dict):
+        return None
+    answers = data.get("answers")
+    answers = answers if isinstance(answers, dict) else {}
+    node = answers.get("decision")
+    node = node if isinstance(node, dict) else {}
+    for holder in (node, answers, data):
+        for key in ("decision", "recommendation"):
+            val = holder.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+    return None
+
+
+def family_gate_status(
+    db_path,
+    *,
+    days: int = GATE_WINDOW_DAYS,
+    min_votes: int = GATE_MIN_VOTES,
+    acc_threshold: float = GATE_ACC_THRESHOLD,
+    escalation_cap: float = GATE_ESCALATION_CAP,
+) -> dict[str, dict[str, Any]]:
+    """Per ogni function_name nella finestra: voti a verità esterna, accuratezza
+    (con Wilson LB) e tasso di escalation osservato. flagged = n≥min_votes E
+    wilson_lb<soglia E escalation<cap (se già esala tutto, l'override non
+    aggiunge nulla). DB assente/illeggibile → {} — mai un'eccezione."""
+    cutoff = (datetime.now(UTC) - timedelta(days=days)).date().isoformat()
+    agg: dict[str, dict[str, int]] = {}
+    try:
+        conn = sqlite3.connect(f"file:{os.fspath(db_path)}?mode=ro", uri=True)
+    except sqlite3.Error:
+        return {}
+    try:
+        conn.row_factory = sqlite3.Row
+        try:
+            cur = conn.execute(
+                "SELECT function_name, response_json, outcome, outcome_source,"
+                " substr(timestamp, 1, 10) AS day FROM laya_calls"
+                " WHERE day IS NOT NULL AND day >= ?",
+                (cutoff,),
+            )
+        except sqlite3.Error:
+            return {}
+        for row in cur:
+            fn = (row["function_name"] or "").strip()
+            if not fn:
+                continue
+            d = agg.setdefault(fn, {"ext": 0, "ok": 0, "dec": 0, "esc": 0})
+            if (row["outcome_source"] or "") in EXTERNAL_TRUTH_SOURCES and (
+                row["outcome"] or ""
+            ) in ("correct", "incorrect"):
+                d["ext"] += 1
+                if row["outcome"] == "correct":
+                    d["ok"] += 1
+            dec = _decision_value(row["response_json"])
+            if dec:
+                d["dec"] += 1
+                if dec in ESCALATION_DECISIONS:
+                    d["esc"] += 1
+    finally:
+        conn.close()
+    out: dict[str, dict[str, Any]] = {}
+    for fn, d in agg.items():
+        votes = d["ext"]
+        acc = (d["ok"] / votes) if votes else None
+        lb = wilson_lower_bound(d["ok"], votes) if votes else None
+        rate = (d["esc"] / d["dec"]) if d["dec"] else 0.0
+        out[fn] = {
+            "votes": votes,
+            "accuracy": acc,
+            "wilson_lb": lb,
+            "escalation_rate": rate,
+            "flagged": bool(
+                votes >= min_votes
+                and lb is not None
+                and lb < acc_threshold
+                and rate < escalation_cap
+            ),
+        }
+    return out
+
+
+def _atomic_write(path, content: str) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def escalation_sweep(
+    db_path,
+    store_path,
+    env_path=None,
+    *,
+    days: int = GATE_WINDOW_DAYS,
+    min_votes: int = GATE_MIN_VOTES,
+    acc_threshold: float = GATE_ACC_THRESHOLD,
+    escalation_cap: float = GATE_ESCALATION_CAP,
+) -> dict[str, Any]:
+    """T-A57AA: calcola le famiglie sotto soglia e le persiste — store JSON
+    (lista auto + dettagli, audit e lettura live del servizio) e riga
+    ``LAYA_FAMILY_ESCALATION_OVERRIDES`` nel file env dato (interpolazione
+    compose), preservando i valori manuali (ciò che nell'env attuale non era
+    già in auto). Idempotente: a stato invariato non cambia nulla."""
+    status = family_gate_status(
+        db_path,
+        days=days,
+        min_votes=min_votes,
+        acc_threshold=acc_threshold,
+        escalation_cap=escalation_cap,
+    )
+    flagged = sorted(fn for fn, stt in status.items() if stt["flagged"])
+    details = {fn: status[fn] for fn in flagged}
+    store = Path(store_path) if store_path else None
+    prev_auto: list[str] = []
+    if store is not None and store.exists():
+        try:
+            prev_auto = [
+                str(x)
+                for x in json.loads(store.read_text(encoding="utf-8")).get("auto", [])
+            ]
+        except (OSError, ValueError):
+            prev_auto = []
+    env = Path(env_path) if env_path else None
+    old_value = ""
+    old_lines: list[str] = []
+    if env is not None and env.exists():
+        old_lines = env.read_text(encoding="utf-8").splitlines()
+        for line in old_lines:
+            s = line.strip()
+            if s.startswith(GATE_ENV_KEY + "="):
+                old_value = s.split("=", 1)[1].strip()
+    old_set = sorted({x.strip() for x in old_value.split(",") if x.strip()})
+    manual = sorted(set(old_set) - set(prev_auto))
+    effective = sorted(set(manual) | set(flagged))
+    changed = sorted(prev_auto) != flagged or effective != old_set
+    if store is not None:
+        payload = {
+            "updated_at": datetime.now(UTC).isoformat(),
+            "params": {
+                "window_days": days,
+                "min_votes": min_votes,
+                "acc_threshold": acc_threshold,
+                "escalation_cap": escalation_cap,
+            },
+            "auto": flagged,
+            "manual": manual,
+            "effective": effective,
+            "details": details,
+        }
+        store.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(store, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    if env is not None:
+        kept = [
+            ln
+            for ln in old_lines
+            if not ln.strip().startswith(GATE_ENV_KEY + "=")
+            and ln.strip() != GATE_ENV_MARKER
+        ]
+        if effective:
+            kept.append(GATE_ENV_MARKER)
+            kept.append(GATE_ENV_KEY + "=" + ",".join(effective))
+        env.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(env, ("\n".join(kept) + "\n") if kept else "")
+    return {
+        "flagged": flagged,
+        "manual": manual,
+        "effective": effective,
+        "changed": changed,
+        "details": details,
+    }
 
 
 def _answer_probs(response: Any, options: list[str]) -> dict[str, float] | None:
@@ -349,3 +595,52 @@ def apply_calibration_band(recommendation: str, verdict, k_forced: bool = False)
     if verdict == "escalate":
         return "escalate_system2"
     return recommendation
+
+
+def _cli() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="laya_gate — gate System 1 canonico (T-A57AA: escalation-sweep)"
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sw = sub.add_parser(
+        "escalation-sweep",
+        help="famiglie sotto soglia da telemetria → store + riga env (mai bloccante)",
+    )
+    sw.add_argument("--db", default=os.environ.get("LAYA_DB_PATH", "data/log.sqlite"))
+    sw.add_argument("--store", default=os.environ.get("LAYA_FAMILY_OVERRIDE_STORE", ""))
+    sw.add_argument("--env-file", default="")
+    sw.add_argument("--days", type=int, default=GATE_WINDOW_DAYS)
+    sw.add_argument("--min-votes", type=int, default=GATE_MIN_VOTES)
+    sw.add_argument("--acc-threshold", type=float, default=GATE_ACC_THRESHOLD)
+    sw.add_argument("--escalation-cap", type=float, default=GATE_ESCALATION_CAP)
+    args = parser.parse_args()
+    res = escalation_sweep(
+        args.db,
+        args.store,
+        args.env_file or None,
+        days=args.days,
+        min_votes=args.min_votes,
+        acc_threshold=args.acc_threshold,
+        escalation_cap=args.escalation_cap,
+    )
+    if res["flagged"]:
+        print("family-gate: famiglie sotto soglia (verità esterna, Wilson LB):")
+        for fn in res["flagged"]:
+            d = res["details"][fn]
+            print(
+                f"  {fn}: acc={d['accuracy']:.2f} lb={d['wilson_lb']:.2f}"
+                f" n={d['votes']} escalation={d['escalation_rate']:.2f}"
+            )
+    else:
+        print("family-gate: nessuna famiglia sotto soglia")
+    print(
+        f"effective: {','.join(res['effective']) or '(vuoto)'}"
+        f" | changed: {str(res['changed']).lower()}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())
