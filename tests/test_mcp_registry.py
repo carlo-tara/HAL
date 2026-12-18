@@ -350,8 +350,7 @@ class McpRegistryTestCase(unittest.TestCase):
             },
         ]
         with open(self.log_path, "w", encoding="utf-8") as fh:
-            for row in rows:
-                fh.write(json.dumps(row) + "\n")
+            fh.writelines(json.dumps(row) + "\n" for row in rows)
         v = mcp_registry.report()["_vega_"]
         self.assertEqual(v["calls"], 2)
         self.assertEqual(v["errors"], 1)
@@ -373,8 +372,7 @@ class McpRegistryTestCase(unittest.TestCase):
             }
         ]
         with open(self.log_path, "w", encoding="utf-8") as fh:
-            for row in rows:
-                fh.write(json.dumps(row) + "\n")
+            fh.writelines(json.dumps(row) + "\n" for row in rows)
         v = mcp_registry.report()["_vega_"]
         self.assertEqual(v["calls"], 0)
         self.assertIn("nullo", v)
@@ -477,7 +475,7 @@ class McpRegistryTestCase(unittest.TestCase):
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(StubServer.last_headers.get("x-hal-trace-id"), "f" * 16)
-        self.assertEqual(len(StubServer.last_headers.get("x-hal-span-id")), 8)
+        self.assertEqual(len(StubServer.last_headers["x-hal-span-id"]), 8)
         self.assertEqual(StubServer.last_headers.get("x-hal-parent-span-id"), "d" * 8)
         self.assertEqual(res["trace"]["trace_id"], "f" * 16)
         ev = mcp_registry.read_events()[-1]
@@ -495,7 +493,7 @@ class McpRegistryTestCase(unittest.TestCase):
         self.assertEqual(
             StubServer.last_headers.get("x-hal-trace-id"), res["trace"]["trace_id"]
         )
-        self.assertEqual(len(StubServer.last_headers.get("x-hal-span-id")), 8)
+        self.assertEqual(len(StubServer.last_headers["x-hal-span-id"]), 8)
         self.assertNotIn("x-hal-parent-span-id", StubServer.last_headers)
         ev = mcp_registry.read_events()[-1]
         self.assertEqual(ev["trace_id"], res["trace"]["trace_id"])
@@ -623,7 +621,7 @@ class TestGate(McpRegistryTestCase):
         )
 
     def test_no_drift_non_tocca_i_server(self):
-        stub = self._gate_ctx("toolslist-laya_routing", ["laya_routing"])
+        self._gate_ctx("toolslist-laya_routing", ["laya_routing"])
         StubServer.last_request = {}
         res = mcp_registry.gate(check_drift=False)
         self.assertTrue(res["ok"])
@@ -656,6 +654,7 @@ class TestGate(McpRegistryTestCase):
             text=True,
             env=env,
             timeout=30,
+            check=False,
         )
         self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
         # verde: stesso file ma status ok con scopo dichiarato
@@ -679,6 +678,7 @@ class TestGate(McpRegistryTestCase):
             text=True,
             env=env,
             timeout=30,
+            check=False,
         )
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
 
