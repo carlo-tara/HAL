@@ -1,13 +1,15 @@
 {
   "kind": "graph",
   "cmd": "/graph -y",
-  "ts": "2026-12-18T17:37:51Z",
+  "ts": "2026-12-18T18:41:18Z",
   "flags": {
     "y": true
   },
-  "acceptance": "ogni riga della tabella corrente del work-graph è verificata contro ToDo.md (stato reale misurato, non memorizzato); handoff allineato alla tabella",
+  "acceptance": "ogni riga della tabella rv1218 verificata contro ToDo.md; delta sera (HT-080 + follow-up produttore) registrato; handoff allineato alla tabella",
   "nodes": [
     "N58",
+    "N63",
+    "N62",
     "N61",
     "N51",
     "N52",
@@ -26,7 +28,7 @@
     "N72"
   ],
   "session": "graph-2026-12-18-rv1218",
-  "node_id": "N62",
+  "node_id": "N63",
   "next": "N67",
   "open": [
     "HT-063",
@@ -81,7 +83,7 @@
     "HT-087",
     "HT-089"
   ],
-  "notes": "rv1218: 17 aperte (4 agent + 13 human). Prossimo eseguibile: HT-075 (sezione _vega_* in make mcp-report — i log del facade aggregato ora esistono). HT-081: prerequisito HT-077 chiuso (gate canone+mirror), trigger = bake vera con kl/ece dal producer. Lezione: mai ricostruire le liste a memoria — ToDo reale + tabella rv sono la fonte.",
+  "notes": "rv1218 + delta sera: 17 aperte (4 agent + 13 human). HT-080 chiusa (gate forget per firma+freschezza, produttore firma i forget — hal_system1 28f3e89). WARN attesi e dichiarati: 1 legacy forget pre-HT-089 (shadow, by design); check-calibration N/A nel gateway (artefatto canonico vive in hal_system1/benchmarks, gitignored; LAYA_CALIBRATION_DIR lo rende verde). Prossimo eseguibile: HT-075 (sezione _vega_* in make mcp-report). HT-081: trigger = bake vera con Δ>0 e kl/ece esposti.",
   "artifacts": {
     "graph": "product/state/work-graph.md",
     "todo": "ToDo.md"
