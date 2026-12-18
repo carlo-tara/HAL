@@ -1,6 +1,6 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-18 19:23 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-18 23:08 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |
@@ -45,8 +45,11 @@
 | OBS-038 | **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
 | OBS-039 | **pytest bare dalla root = falsa suite rossa** — `python3 -m pytest` senza path raccoglie `agents/vendor/**` (google-skills, import a livello di modulo `promql_parser`) → INTERNALERROR ~14 errori che non riguardano i test. Gate = `make test-unit` o `pytest tests/<file>`; un «rosso» da collezione si diagnostica prima di cardarlo. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
 | OBS-040 | **Assenze dichiarate da memoria → oracoli meccanici** — per tutta la sessione le letture del canale tool hanno frammentato righe (lezione già in canone); la variante nuova è l'assenza: `find` senza risultati su un file che poi `wc -l` conferma esistente, o `ls agents/scripts/agent-commit.sh` vuoto mentre il canonico vive in `agents/a-agentzero/scripts/`. Ogni «non esiste» prima di una carta chiusa o di un fix richiede il secondo oracolo (`find` per nome, `git ls-files`) in una chiamata separata. P1. | 1 | — | 2026-12-18 |
-| OBS-041 | **Pattern gitignore nudi che inghiottono directory (hal_gateway, e65dc28)** — quattro righe `argparse/os/re/sys` (intenzionate per gli artefatti PostScript delle preview PDF) senza prefisso corrispondevano a QUALSIASI path con quei nomi a ogni profondità: `scripts/os/`, `scripts/sys/`, `tests/re/`, `agents/scripts/os/` risultavano ignorati, invisibili a `git status` e a `check-ignore` frettoloso — e intanto 12 MB × 8 di .ps reali (nomi modulo Python, output `gsc`/`pdflatex` in radice e in `agents/`) ristagnavano untracked. Regola: i pattern di artefatti generati vanno ancorati (`/nome`, `/dir/*` o estensione) e ogni pattern nudo nel .gitignore è un debito: verificare con `git check-ignore -v <path>` su directory note prima di asserire «la directory non esiste». P2. | 1 | — | 2026-12-18 |
-| OBS-042 | **Rificorrenza fixture-buggy (T-PRB4S → T-8E3F1)** — il restate delle 19:00 ha committato 4 file mentre il worktree ne conteneva 2 (diff vuoto), e il `rm -f` via bash -c sembrava riuscito su file rimasti sul disco: stesso vettore, canale di lettura/writing che risponde a stato cache anziché a disco. Mitigazione applicata: dopo ogni write/rm, verifica indipendente (`test -e`, `git status --short`) prima di asserire; mai fondare il commit su echo interno dello script di patch. P1. | 1 | — | 2026-12-18 |
+| OBS-041 | **Canale tool instabile → prove su file, non su echo** — output troncati a una riga, replay di risultati precedenti, exit code mescolati tra chiamate parallele: ogni asserzione di stato (file scritto, patch applicata, test verde) va misurata con comando dedicato e marker unico (`RC=$?` su riga separata, `grep -c` su file), mai fidandosi dell'ultimo frammento visibile; sweep CJK a chiusura (anche sui testi propri: un ideogramma CJK sfuggito nell'handoff e ripulito). P1. | 1 | — | 2026-12-18 |
+| OBS-042 | **Manopola morta nel posto sbagliato (VEGA_BAND)** — il compose dichiarava `VEGA_BAND: "0.08"` nel blocco laya-mcp, ma il facade non legge quella variabile (la banda vive nel servizio vegaml, default 0,55): una taratura così è invisibile — 58/102 astensioni con il knob «a 0,08» mai consultato. Regola: ogni env va nel servizio che lo legge, e una taratura claimata richiede grep del reader prima di essere considerata attiva. Il knob giusto per il facade era `VEGA_LADDER_TIMEOUT` (tarato 6s su n=102: p50 2,6s, p95 4,8s). P1. | 1 | — | 2026-12-18 |
+| OBS-043 | **Pattern gitignore nudi che inghiottono directory (hal_gateway, e65dc28)** — quattro righe `argparse/os/re/sys` (intenzionate per gli artefatti PostScript delle preview PDF) senza prefisso corrispondevano a QUALSIASI path con quei nomi a ogni profondità: `scripts/os/`, `scripts/sys/`, `tests/re/`, `agents/scripts/os/` risultavano ignorati, invisibili a `git status` e a `check-ignore` frettoloso — e intanto 12 MB × 8 di .ps reali (nomi modulo Python, output `gsc`/`pdflatex` in radice e in `agents/`) ristagnavano untracked. Regola: i pattern di artefatti generati vanno ancorati (`/nome`, `/dir/*` o estensione) e ogni pattern nudo nel .gitignore è un debito: verificare con `git check-ignore -v <path>` su directory note prima di asserire «la directory non esiste». P2. | 1 | — | 2026-12-18 |
+| OBS-044 | **Rificorrenza fixture-buggy (T-PRB4S → T-8E3F1)** — il restate delle 19:00 ha committato 4 file mentre il worktree ne conteneva 2 (diff vuoto), e il `rm -f` via bash -c sembrava riuscito su file rimasti sul disco: stesso vettore, canale di lettura/writing che risponde a stato cache anziché a disco. Mitigazione applicata: dopo ogni write/rm, verifica indipendente (`test -e`, `git status --short`) prima di asserire; mai fondare il commit su echo interno dello script di patch. P1. | 1 | — | 2026-12-18 |
+| OBS-045 | **Sessione parallela sullo stesso worktree (analyze_telemetry.py)** — tra la lettura dell'anchor e l'applicazione della patch un'altra sessione ha sovrascritto due volte il file (+54 poi +147 righe, WIP `cost_per_task` con CJK): il patch con anchor assertati ha fallito in modo sicuro (nessuna scrittura parziale). Ricetta applicata: variante da `git show HEAD:<file>` (blob surgery §6), commit a index isolato, poi re-inject della propria patch via `git merge-file` per preservare la WIP altrui nel worktree; «HEAD == sha nota» riverificato immediatamente prima di `update-index`. P1. | 1 | — | 2026-12-18 |
 
 ## OBS-001 · HAL
 
@@ -370,16 +373,40 @@
 
 ## OBS-041 · HAL
 
+- **Credenza:** **Canale tool instabile → prove su file, non su echo** — output troncati a una riga, replay di risultati precedenti, exit code mescolati tra chiamate parallele: ogni asserzione di stato (file scritto, patch applicata, test verde) va misurata con comando dedicato e marker unico (`RC=$?` su riga separata, `grep -c` su file), mai fidandosi dell'ultimo frammento visibile; sweep CJK a chiusura (anche sui testi propri: un ideogramma CJK sfuggito nell'handoff e ripulito). P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht075-consumer
+- **Tag:** #canale, #verifica
+- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
+
+## OBS-042 · HAL
+
+- **Credenza:** **Manopola morta nel posto sbagliato (VEGA_BAND)** — il compose dichiarava `VEGA_BAND: "0.08"` nel blocco laya-mcp, ma il facade non legge quella variabile (la banda vive nel servizio vegaml, default 0,55): una taratura così è invisibile — 58/102 astensioni con il knob «a 0,08» mai consultato. Regola: ogni env va nel servizio che lo legge, e una taratura claimata richiede grep del reader prima di essere considerata attiva. Il knob giusto per il facade era `VEGA_LADDER_TIMEOUT` (tarato 6s su n=102: p50 2,6s, p95 4,8s). P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht075-consumer
+- **Tag:** #config, #ops
+- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
+
+## OBS-043 · HAL
+
 - **Credenza:** **Pattern gitignore nudi che inghiottono directory (hal_gateway, e65dc28)** — quattro righe `argparse/os/re/sys` (intenzionate per gli artefatti PostScript delle preview PDF) senza prefisso corrispondevano a QUALSIASI path con quei nomi a ogni profondità: `scripts/os/`, `scripts/sys/`, `tests/re/`, `agents/scripts/os/` risultavano ignorati, invisibili a `git status` e a `check-ignore` frettoloso — e intanto 12 MB × 8 di .ps reali (nomi modulo Python, output `gsc`/`pdflatex` in radice e in `agents/`) ristagnavano untracked. Regola: i pattern di artefatti generati vanno ancorati (`/nome`, `/dir/*` o estensione) e ogni pattern nudo nel .gitignore è un debito: verificare con `git check-ignore -v <path>` su directory note prima di asserire «la directory non esiste». P2.
 - **Prove:** 1
 - **Fonti:** sessione-todo-graph-learn-notturna
 - **Tag:** #git, #igiene
 - **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
 
-## OBS-042 · HAL
+## OBS-044 · HAL
 
 - **Credenza:** **Rificorrenza fixture-buggy (T-PRB4S → T-8E3F1)** — il restate delle 19:00 ha committato 4 file mentre il worktree ne conteneva 2 (diff vuoto), e il `rm -f` via bash -c sembrava riuscito su file rimasti sul disco: stesso vettore, canale di lettura/writing che risponde a stato cache anziché a disco. Mitigazione applicata: dopo ogni write/rm, verifica indipendente (`test -e`, `git status --short`) prima di asserire; mai fondare il commit su echo interno dello script di patch. P1.
 - **Prove:** 1
 - **Fonti:** sessione-todo-graph-learn-notturna
 - **Tag:** #canale
+- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
+
+## OBS-045 · HAL
+
+- **Credenza:** **Sessione parallela sullo stesso worktree (analyze_telemetry.py)** — tra la lettura dell'anchor e l'applicazione della patch un'altra sessione ha sovrascritto due volte il file (+54 poi +147 righe, WIP `cost_per_task` con CJK): il patch con anchor assertati ha fallito in modo sicuro (nessuna scrittura parziale). Ricetta applicata: variante da `git show HEAD:<file>` (blob surgery §6), commit a index isolato, poi re-inject della propria patch via `git merge-file` per preservare la WIP altrui nel worktree; «HEAD == sha nota» riverificato immediatamente prima di `update-index`. P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht075-consumer
+- **Tag:** #canale, #git
 - **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
