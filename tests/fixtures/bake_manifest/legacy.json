@@ -1,0 +1,22 @@
+{
+ "current": {
+  "checkpoint": "/ck/x",
+  "facts": "eeeeeeeeeeee",
+  "model": "m1",
+  "revision": 1
+ },
+ "bakes": [
+  {
+   "job_id": "forge_bake_legacy",
+   "ts": 1732700000,
+   "doc_id": "d0",
+   "model": "m0",
+   "facts_sha": "eeeeeeeeeeee",
+   "written": 40,
+   "skipped": 0,
+   "failed": 0,
+   "checkpoint": "/ck/old",
+   "status": "done"
+  }
+ ]
+}

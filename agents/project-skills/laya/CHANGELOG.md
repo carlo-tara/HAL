@@ -1,5 +1,13 @@
 # Changelog — laya (System 1 Service)
 
+## [2.5.0] - 2026-12-18
+
+### Added
+
+- **Sezione «Fit + Calibrate»** (HT-070): il ciclo calibrazione scritto come contratto — Fit (produttore, `hal_system1/scripts/fit_calibrate.py`: artefatto `calibration-v<N>.json` con `T`/`fit_n`/`holdout_n`/`ece_*` per famiglia, CPU, mai fixture) separato da Calibrate (consumatore, `laya_gate.py`: `load_calibration` + `calibration_band`/`apply_calibration_band`, firma sha256 sul body senza metadati). Regole vincolanti documentate: direct solo se banda auto-consistente; review → escalate con set calibrato allegato (`calib_version`); mai fitare su righe usate per il fit; auto-voti `noul` fuori bande; artefatto assente/stale oltre `LAYA_CALIBRATION_MAX_AGE_DAYS` (14) → statico dichiarato.
+- **Regola canone «_rebuild, not retrain_»** in `AGENTS.md`: i voti outcome giornalieri rigenerano l'artefatto, non i pesi — freeze dei profili e `LLM_EXTERNAL_MODE=0` restano; soglia review del commit non più numero fisso 0.40 ma banda calibrata con fallback statico documentato (`ROUTE_SELF_CONSISTENT` 0.4 / `ROUTE_FAST` 0.6 solo fallback).
+- **Sezione «Ambiente (knob del servizio)»** (HT-032): tabella dei knob `LAYA_*` con posizione nel codice, default ed effetto (`SINGLE_FLIGHT`/`_WAIT`, `CACHE_HIT_SLIM`, `CACHE_NOTES_PILOT`/`_FAMILIES`, `DB_BUSY_MS`, `FIT_TABLE`), hot-load (restart per i knob, stamp-guardato per l'artefatto), mount compose 2026-12-13 (`/var/www/hal_state/laya/{data,benchmarks}` → `/app/host/...`) e riferimento alla carta completa `product/env-knobs.md` (audit T-4A7E2, 50 knob).
+
 ## [2.4.1] - 2026-12-14
 
 ### Fixed

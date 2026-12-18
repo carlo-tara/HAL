@@ -1,0 +1,29 @@
+{
+ "current": {
+  "checkpoint": "/ck/x",
+  "facts": "ffffffffffffffff",
+  "model": "m1",
+  "revision": 1
+ },
+ "bakes": [
+  {
+   "job_id": "bake_fixture_bank",
+   "ts": 1734500000,
+   "doc_id": "d1",
+   "model": "m1",
+   "facts_sha": "ffffffffffffffff",
+   "written": 4,
+   "skipped": 0,
+   "failed": 0,
+   "checkpoint": "/ck/x",
+   "status": "done",
+   "template_hash": "0000000000000000",
+   "kl": 0.02,
+   "ece": 0.05,
+   "n_decision": 310,
+   "signed": true,
+   "sig_alg": "ed25519",
+   "signature": null
+  }
+ ]
+}

@@ -17,10 +17,12 @@ La fonte canonica di agenti e skill è `agents/`.
   - `noul`: elaborazione o pre-filtro rapido di primo livello (`python3 router.py noul "<testo>"`).
     _Regola per l'agente_: Prima di procedere con decisioni discrezionali di classificazione, triage o scelta tra alternative operative, l'agente deve consultare Laya System 1 tramite CLI (`python3 router.py ...` o modulo Python `router`).
 
+- **Calibrazione System 1 — _rebuild, not retrain_ (regola di canone, 2026-12-18)**: i dati nuovi (voti outcome giornalieri) alimentano il loop di calibrazione, non riqualificazioni del modello. Il fit (`hal_system1/scripts/fit_calibrate.py`) rigenera l'artefatto `benchmarks/calibration-v<N>.json` (CPU, ~1 s, mai fixture); il gate del canone (`laya_gate.py`) lo consuma con bande per famiglia: direct solo se banda auto-consistente, review → escalate con set calibrato allegato, mai fitare su righe usate per il fit, auto-voti di `noul` fuori dalle bande, `calib_version` assente/stale oltre `LAYA_CALIBRATION_MAX_AGE_DAYS` → statico documentato e dichiarato. Freeze dei profili modello e `LLM_EXTERNAL_MODE=0` restano: le soglie cambiano nell'artefatto, non nei pesi. Contratto: skill `laya` §Fit + Calibrate; verifica: `make check-calibration` (+ `check-diff-sanity` per l'igiene del diff).
+
 - **System 2 (Agente / Active Model)**: Riservato al ragionamento complesso: pianificazione approfondita, generazione e modifica del codice, refactoring, esecuzione e analisi dei test, verifica semantica e decisioni architetturali vincolanti.
 - **System 1.5 (Vega / hal_vegaml)**: engine decisionale calibrato (`vegaml`, non-autogressivo, zero token generativi, CPU) da usare quando la decisione ha alternative enumerabili e serve astensione esplicita, rischio numerico o trace. Ingresso di canone: solo hal_system1 — tool `vega_*` aggregati nel facade
-(via `VEGA_MCP_URL`, HT-085) e campo `vega` nei verdetti `laya_*`; mai il backend :8094
-direttamente. NON sostituisce Laya (testo→label resta a `laya_*`) e non è un runtime alternativo. Scala opt-in: con `VEGA_LADDER=1` il verdetto `escalate_system2` di `laya_choice`/`laya_routing` allega nel payload il campo `vega` senza toccare la raccomandazione — l'escalation resta decisione del chiamante. Operatività: `/update-vega` (hal_system1, due script bash standalone, cron 06:00: build+gate+smoke e fit batch delle policy dalle vote outcome).
+  (via `VEGA_MCP_URL`, HT-085) e campo `vega` nei verdetti `laya_*`; mai il backend :8094
+  direttamente. NON sostituisce Laya (testo→label resta a `laya_*`) e non è un runtime alternativo. Scala opt-in: con `VEGA_LADDER=1` il verdetto `escalate_system2` di `laya_choice`/`laya_routing` allega nel payload il campo `vega` senza toccare la raccomandazione — l'escalation resta decisione del chiamante. Operatività: `/update-vega` (hal_system1, due script bash standalone, cron 06:00: build+gate+smoke e fit batch delle policy dalle vote outcome).
 
 ## Feature Flag Modelli Esterni (OrcaRouter)
 
@@ -74,19 +76,19 @@ anche tecnica: i tool dei backend sono in `proxy_deny` nel registro gateway, qui
 cablaggi interni (compose, script di profilo, `global_config`/`laya_service`): la
 regola vincola i consumer, non la gestione del piano di controllo.
 
-| Serve…                                                               | MCP           | Tool tipici                                                                  |
-| -------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
-| Skill/agente del canone                                              | hal_gateway   | `skills_list`, `skill_read`                                                  |
-| Decisione preliminare (routing/choice…) | hal_system1 (facade unico) | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul`  |
-| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_system1 (facade :9090 — `vega_*` nativi + ladder `vega` nei verdetti; backend in `proxy_deny`) | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health` |
-| Documenti/libri → chunk e capitolo                                   | hal_mcp_docs  | `doc_extract`, `doc_search`, `chapter_route`                                 |
-| QA SEO on-page e import SeoZoom                                      | hal_seo       | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`           |
-| Traduzione a costo zero                                              | hal_translate | `translate`, `probe`, `select_backend`                                       |
-| Audio da testo                                                       | hal_tts       | `tts_synth`, `tts_status`                                                    |
-| Test/gate fuori contesto, scrape, sync                               | hal_mcp_tools | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`        |
-| Generazione System 2 delegata                                        | hal_system2   | `system2_chat`, `system2_models`                                             |
-| Memoria che apprende tra sessioni (opt-in)                           | hal_memory    | `retain`, `recall`, `reflect` (un endpoint MCP per bank)                     |
-| Fatti che vivono nei pesi (memoria parametrica, opt-in) | hal_system1 (facade :9090 — `sthiti_*` aggregati; backend in `proxy_deny`) | `sthiti_bake`, `sthiti_ask`, `sthiti_facts`, `sthiti_stats`, `sthiti_forget` |
+| Serve…                                                               | MCP                                                                                                | Tool tipici                                                                  |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Skill/agente del canone                                              | hal_gateway                                                                                        | `skills_list`, `skill_read`                                                  |
+| Decisione preliminare (routing/choice…)                              | hal_system1 (facade unico)                                                                         | `laya_routing`, `laya_choice`, `laya_score`, `laya_confidence`, `laya_noul`  |
+| Decisione calibrata su opzioni discrete (astensione, rischio, trace) | hal_system1 (facade :9090 — `vega_*` nativi + ladder `vega` nei verdetti; backend in `proxy_deny`) | `vega_decide`, `vega_risk`, `vega_policy`, `vega_health`                     |
+| Documenti/libri → chunk e capitolo                                   | hal_mcp_docs                                                                                       | `doc_extract`, `doc_search`, `chapter_route`                                 |
+| QA SEO on-page e import SeoZoom                                      | hal_seo                                                                                            | `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`           |
+| Traduzione a costo zero                                              | hal_translate                                                                                      | `translate`, `probe`, `select_backend`                                       |
+| Audio da testo                                                       | hal_tts                                                                                            | `tts_synth`, `tts_status`                                                    |
+| Test/gate fuori contesto, scrape, sync                               | hal_mcp_tools                                                                                      | `test_run`, `scrape`, `sync_report`, `version_pending`, `impersonate`        |
+| Generazione System 2 delegata                                        | hal_system2                                                                                        | `system2_chat`, `system2_models`                                             |
+| Memoria che apprende tra sessioni (opt-in)                           | hal_memory                                                                                         | `retain`, `recall`, `reflect` (un endpoint MCP per bank)                     |
+| Fatti che vivono nei pesi (memoria parametrica, opt-in)              | hal_system1 (facade :9090 — `sthiti_*` aggregati; backend in `proxy_deny`)                         | `sthiti_bake`, `sthiti_ask`, `sthiti_facts`, `sthiti_stats`, `sthiti_forget` |
 
 **Telemetria (obbligo)**: ogni chiamata uscente porta `purpose` (lo scopo, una riga) —
 `python3 mcp_registry.py call <server> <tool> '<json>' --purpose "..."`; i `tools/call`

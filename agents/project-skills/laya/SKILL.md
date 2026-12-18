@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.4.1
+version: 2.5.0
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI python3 router.py, modulo Python router o come tool MCP in Zed (mcp_laya.py).
 ---
@@ -136,6 +136,27 @@ Oltre alla CLI, Laya è esposta in Zed come **context server MCP**: `mcp_laya.py
 - **Cache decision-family (S5, 2.0.0)**: headroom misurato da `make telemetry` (call `noul` reuse 91,8% vs decision-family 1,4%); replay opt-in per similarità delle note con fingerprint delle questions identico: `LAYA_CACHE_NOTES_SIMILARITY` (default 0 = spento, comportamento invariato) e `LAYA_CACHE_NOTES_SCAN` (righe esaminate, default 400). Le righe `fresh` (secondo pass) non sono mai sorgente di replay.
 - **A/B di modello (S7, 2.0.0)**: `make blind-eval ARGS=--model typed-decisions` giudica il set blind su un modello congelato; `make blind-eval-models` (o `MODELS=a,b`) esegue lo stesso set su più modelli e scrive `benchmarks/blind-eval-model-ab.json` — exit 1 se QUALSIASI modello porta una famiglia a rosso; la promozione resta decisione umana.
 
+## Fit + Calibrate
+
+Il ciclo è una catena corta con due ruoli separati: **Fit** produce l'artefatto, **Calibrate** lo consuma. Sono fasi diverse con momenti diversi: il fit gira off-line quando ci sono voti nuovi, la calibrazione è in linea a ogni chiamata.
+
+**Fit** — `scripts/fit_calibrate.py` (hal_system1). Dai voti outcome storicizzati (punteggio Laya vs verità esterna dell'epilogo) produce l'artefatto di fit: un `T` (soglia) per famiglia di decisione, con contatori `fit_n`/`holdout_n` ed errori calibrati (`ece_raw`/`ece_scaled`). È un fit CPU su dati di telemetria reali, mai fixture: `make calibrate` rigenera l'artefatto, niente GPU e niente retraining. `calib_version` (`v<N>:<sha12>`) entra in ogni riga di telemetria, così ogni decisione dice con quale fit è stata giudicata.
+
+**Calibrate** — `laya_gate.py` (canone). `load_calibration()` individua l'artefatto (esplicito via `LAYA_CALIBRATION_DIR`, poi i percorsi del prodotto, default `$HAL_ROOT/benchmarks`) e ne riverifica la firma (`calibration_sha` = sha256 sul body, chiavi di metadato `generated_at`/`sha256`/`calib_version` escluse — includerle significherebbe rifiutare ogni artefatto reale); `calibration_band()` e `apply_calibration_band()` usano il `T` di famiglia come _override_ della zona cauta, solo se la famiglia ha storia (≥10 decisioni e ≥3 voti per esito), e dichiarano sempre cosa fanno (`band`, `calib_action`, `calib_reason`).
+
+Regole vincolanti (tutte già nel codice, qui diventano contratto):
+
+1. **direct solo se banda=auto** — un verdetto `system1_direct` con banda calibrata che non ha ancora abbastanza storia per l'override non è diretto: è cautela dichiarata (`calib_reason: no-history`/`no-band`). Il binding della raccomandazione vale solo quando la banda è auto-consistente col margine.
+2. **review → escalate con `calibrated_set` allegato** — quando la banda sposta il verdetto verso l'alto, la risposta trasporta la banda applicata e la versione del fit (`calib_version`), non solo il verdetto: System 2 riceve il set calibrato con cui la scelta è stata giudicata.
+3. **mai fitare sulle righe usate per il fit** — l'artefatto separa `fit_n` da `holdout_n`: le soglie sono stimate su una parte, la validazione (errore calibrato `ece_*`) sull'altra. Un fit senza separazione non è pubblicabile.
+4. **voti self di `noul` fuori dalle bande** — `noul` è il pre-filtro, non un decisore: i suoi auto-voti restano in telemetria ma non alimentano né `T` né `calibrated_confidence` di nessuna banda.
+5. **`calib_version` assente/stale oltre N giorni → cautela** — artefatto mancante, firma non corrispondente o più vecchio di `LAYA_CALIBRATION_MAX_AGE_DAYS` (default 14): il gate torna al comportamento statico e lo dichiara (`reason: absent`/`sha-mismatch`/`stale`); `make check-calibration` nel gateway lo verifica in CI.
+6. **la soglia di review del commit non è più il numero fisso 0.40** — le statiche (zona cauta `MARGIN_CAUTION` 0.2 / `MARGIN_FAST` 0.4, `ROUTE_SELF_CONSISTENT` 0.4 / `ROUTE_FAST` 0.6 per il routing) restano **fallback documentato**: il valore effettivo per famiglia è il `T` dell'artefatto, e la provenienza di ogni soglia applicata è tracciata nella risposta (`calib_reason`).
+
+### _Rebuild, not retrain_
+
+I dati nuovi ogni giorno alimentano il loop di calibrazione (fit → artefatto → bande), **non** riqualificazioni del modello: freeze dei profili e `LLM_EXTERNAL_MODE=0` restano; nessuna promessa di retraining. L'adattamento di Laya è ricostruire l'artefatto CPU in ~1 s, mai toccare i pesi — i fatti che vivono nei pesi sono un altro progetto (`hal_sthiti`), con il suo gate di promozione meccanico (HT-077).
+
 ## Best Practices per Agenti (Ottimizzazione L1)
 
 Per massimizzare la confidenza e l'efficacia di Laya, la skill `smart_choice` implementa automaticamente le seguenti strategie:
@@ -246,6 +267,24 @@ ctx = handle_context("richiesta utente con dettagli...")
 ```
 
 ---
+
+## Ambiente (knob del servizio)
+
+Il servizio legge variabili `LAYA_*`; la carta completa (50 knob letti nel codice, nessuno ghost — audit hal_system1 T-4A7E2, `product/env-knobs.md` rigenerabile via `product/env_doc.py`) è la fonte; qui stanno i knob che un caller del canone deve conoscere:
+
+| Knob                              | Dove (codice)          | Default                          | Effetto                                                                                                                                                                  |
+| --------------------------------- | ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LAYA_SINGLE_FLIGHT`              | `single_flight.py:29`  | `1`                              | kill switch della deduplica dei call in-flight: a `0` ogni richiedente ricalcola (fallback comportamentale).                                                             |
+| `LAYA_SINGLE_FLIGHT_WAIT`         | `single_flight.py:30`  | `120` (s)                        | budget del follower: se il leader non risponde entro il budget, il follower calcola comunque — la coordinazione non perde mai una richiesta.                             |
+| `LAYA_CACHE_HIT_SLIM`             | `laya_logger.py:55`    | `1`                              | a `1` le righe `cache_hit` registrano solo il replay, non il payload duplicato (misura: 202 MB/288 MB di DB, ~12× righe per hash prima del taglio).                      |
+| `LAYA_CACHE_NOTES_PILOT`          | `laya_logger.py:41`    | `0.9`                            | soglia di similarità del pilota note-cache; `0` = pilota spento.                                                                                                         |
+| `LAYA_CACHE_NOTES_PILOT_FAMILIES` | `laya_logger.py:42-45` | `mcp_choice,smart_option`        | famiglie del pilota; la guardia opt-in globale resta `LAYA_CACHE_NOTES_SIMILARITY` (default 0).                                                                          |
+| `LAYA_DB_BUSY_MS`                 | `laya_logger.py:58`    | `15000` (ms)                     | busy_timeout SQLite: il DB è scritto dal container e letto da processi host concorrenti (`journal_mode=delete`); senza timeout i lettori fallivano «database is locked». |
+| `LAYA_FIT_TABLE`                  | `laya_logger.py:60+`   | `benchmarks/calibration-v1.json` | tabella di fit letta per allegare `calib_version` alla telemetria; il gate del canone carica il proprio via `LAYA_CALIBRATION_DIR`.                                      |
+
+- **Hot-load**: i knob `single_flight`/`cache_*`/`db_busy` sono letti all'import del modulo → richiedono restart del servizio (`docker compose restart laya`); l'artefatto di fit/calibrazione è invece letto a runtime con stamp guardato → rigenerarlo ha effetto senza restart.
+- **Mount compose (assetto 2026-12-13)**: lo stato vive fuori repo su path dell'host montati nel container — `/var/www/hal_state/laya/data` → `/app/host/data` (`laya.db` + sidecar `events.d/`) e `/var/www/hal_state/laya/benchmarks` → `/app/host/benchmarks` (`calibration-v1.json`); il gateway legge lo stesso artefatto dalla sua posizione di default (`$HAL_ROOT/benchmarks`).
+- **Versionamento dell'artefatto**: il fit rigenerato è `calibration-v<N>.json` (oggi v1); `make check-calibration` nel gateway ne verifica integrità/freshness prima che il consumo diventi normativo.
 
 ## Diagnosi rapida — ABSTAIN / GPU
 

@@ -115,7 +115,11 @@ def format_rows(rows: list[dict]) -> str:
                 f"{r['name']:<22} {r['kind']:<9} {'-':>7} {'-':>5}  {'-':^6}  MANCANTE"
             )
             continue
-        note = "FENCE!" if r["fence_pendente"] else ("" if r.get("git", True) else "NO-GIT")
+        note = (
+            "FENCE!"
+            if r["fence_pendente"]
+            else ("" if r.get("git", True) else "NO-GIT")
+        )
         ahead = "-" if r["ahead"] is None else str(r["ahead"])
         sporchi = "-" if r["sporchi"] is None else str(r["sporchi"])
         agents = "S" if r["agents"] else "."
@@ -123,6 +127,29 @@ def format_rows(rows: list[dict]) -> str:
             f"{r['name']:<22} {r['kind']:<9} {sporchi:>7} {ahead:>5}  {agents:^6}  {note}"
         )
     return "\n".join(lines)
+
+
+def bake_section() -> list[str]:
+    """Sezione bake-HT-077: la riga corrente del manifest (report, mai bloccante).
+
+    Il gate vive in scripts/check_laya_bake.py; qui solo la vista riassuntiva per
+    `make status-all`. Manifest assente = riga dichiarata, exit invariato.
+    """
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "check_laya_bake", Path(__file__).resolve().parent / "check_laya_bake.py"
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        manifest = None
+        mp = Path(mod.DEFAULT_MANIFEST)
+        if mp.is_file():
+            manifest = json.loads(mp.read_text(encoding="utf-8"))
+        entry, findings = mod.evaluate(manifest, strict=False)
+        report = mod.format_report(entry, findings, strict=False)
+        return ["| " + line for line in report.splitlines()]
+    except Exception as exc:  # noqa: BLE001 — la sezione non deve rompere lo status
+        return [f"| bake: sezione non disponibile ({type(exc).__name__})"]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -146,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(rows, ensure_ascii=False))
     else:
         print(format_rows(rows))
+        for line in bake_section():
+            print(line)
     offenders = evaluate(rows)
     if offenders:
         print(

@@ -9,9 +9,9 @@ PYTHON := python3
 QUIET ?= 1
 LOG_DIR := logs
 
-.PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast check-calibration \
+.PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast check-calibration check-diff-sanity \
 	mcp-http mcp-catalog mcp-health mcp-report mcp-gate status-all \
-	docs-skill check-docs-skill \
+	docs-skill check-docs-skill check-laya-bake laya-bake-report \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
 
 help: ## Mostra i target della Platform API
@@ -24,6 +24,15 @@ check-secrets: ## Secret scanner (scripts/check_secrets.py)
 
 check-calibration: ## Gate artefatto calibrazione (integrita+freshness; N/A se assente)
 	$(PYTHON) scripts/check_calibration.py
+
+check-diff-sanity: ## Gate diff: .pyc/__pycache__/cache dir mai nel diff (HT-049)
+	$(PYTHON) scripts/diff_sanity_check.py
+
+check-laya-bake: ## Gate bake nei pesi (HT-077; shadow default, flip: LAYA_STRICT_BAKE_GATE=1)
+	$(PYTHON) scripts/check_laya_bake.py
+
+laya-bake-report: ## Riassunto umana della bake corrente (job, età, firma, metriche)
+	@$(PYTHON) scripts/check_laya_bake.py --report
 
 check-deps: ## Dependency audit (scripts/check_deps.py)
 	$(PYTHON) scripts/check_deps.py
@@ -47,6 +56,7 @@ mcp-catalog: ## Registro MCP HAL: servizi, endpoint, when_to_use, tool (docs/mcp
 
 mcp-health: ## Sonda GET /health di tutti gli MCP HTTP locali (exit 1 se uno è down)
 	@python3 mcp_registry.py health || true
+	@echo '— bake corrente (HT-077):'; python3 scripts/check_laya_bake.py --report || true
 
 mcp-report: ## Telemetria MCP: quando, quali server:tool, con quale scopo (events/mcp-calls.jsonl)
 	@python3 mcp_registry.py report
@@ -123,7 +133,7 @@ seed-data: ## N/A — vedi L2 harness-hal
 
 # --- Gate ---
 
-pre-commit: check-secrets check-deps check-sast check-docs-skill check-calibration ## DevSecOps (CI-first) + syntax gate (compileall)
+pre-commit: check-secrets check-deps check-sast check-docs-skill check-calibration check-diff-sanity check-laya-bake ## DevSecOps (CI-first) + syntax gate (compileall)
 	$(PYTHON) -m compileall -q *.py scripts
 
 check-standards: pre-commit ## Alias pre-commit

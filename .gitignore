@@ -12,6 +12,9 @@ events/
 # Igiene: bytecode Python mai in tracking
 __pycache__/
 *.pyc
+# Cache tooling (HT-049): ruff/pytest cache directory mai in tracking
+.ruff_cache/
+.pytest_cache/
 
 # Protocollo worktree/land: stati temporanei di sessione (regola 3)
 .tmp/
