@@ -1,5 +1,9 @@
 # Changelog — learn
 
+## [1.11.12] - 2026-12-18
+### Changed
+- `references/tool-pitfalls.md`: sotto-caso **fake-checkpoint** nel bullet ghost-file — un hash di commit citato in una carta come prova di chiusura è un claim da verificare con `git log -1` prima di fidarsi o chiudere (evidenza T-6A1CD: carta HT-086 con commit 710d457 inesistente; lavoro rifatto con suite reale e 3 test verdi). Registrazione `/learn !` 2026-12-18 in `agents/session-learnings.md`.
+
 ## [1.11.11] - 2026-12-16
 
 ### Added
