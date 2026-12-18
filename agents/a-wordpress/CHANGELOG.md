@@ -1,5 +1,11 @@
 # Changelog — a-wordpress
 
+## [1.4.17] - 2026-12-18
+
+### Changed
+
+- - Sync selettivo [sync:safe]: re-pin `extends-version` 1.22.0->1.23.4 (delta del padre L0 1.23.0-1.23.4: contenuti reference/command ereditati senza contrasto — ghost-file tool-pitfalls (HT-057), fix flush tag a squadrella (HT-062), glossa feat in /commit 1.4.2 (HT-033), learn 1.11.10-1.11.11; nessun [sync:breaking] nel range, nessun percorso di mount citato nel figlio -> body invariato, regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.4.16] - 2026-12-13
 
 ### Changed

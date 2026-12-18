@@ -1,8 +1,8 @@
 ---
 name: a-product
 extends: a-agentzero
-version: 2.3.3
-extends-version: 1.22.0
+version: 2.3.4
+extends-version: 1.23.4
 description: >-
   Reason why: senza un punto unificato di prodotto, discovery, PO, ricerca utente e BDD frammentano il lavoro.
   Agente L1 Product Management: discovery, PO (PRD, Lean Canvas, priorità, validazione), JTBD, Personas e BDD Spec.
