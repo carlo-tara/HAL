@@ -1,8 +1,8 @@
 ---
 name: harness-hal
 extends: a-harness
-version: 1.1.11
-extends-version: 1.12.1
+version: 1.1.12
+extends-version: 1.12.4
 description: >-
   Reason why: senza specchio CI e bootstrap, ogni sessione sul gateway re-inventa i gate.
   Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path
@@ -13,6 +13,13 @@ description: >-
 # Harness — estensione progetto (L2) — HAL Gateway
 
 Skill figlia (L2). Eredita da `a-harness`. All'avvio: L0 → L1 → **questo file**.
+
+**Fonte canonica (famiglia harness — `/sync <` 2026-12-18)**: template sezioni
+`agents/a-harness/extension-template.md`; bootstrap
+`agents/a-harness/references/harness-scaffold.md`; Platform API
+`agents/a-harness/references/makefile-template.mk`; igiene consumer
+`agents/a-harness/references/consumer-platform-hygiene.md`. Questo file è il
+capofamiglia: le skill figlie `harness-*` dei consumer puntano qui e al template.
 
 **Plugin** = override/path. **Preset** = `standard` (bootstrap 2026-10-25).
 

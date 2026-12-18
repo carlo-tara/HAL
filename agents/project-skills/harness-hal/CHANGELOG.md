@@ -2,6 +2,12 @@
 
 Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync:review]`, `[sync:breaking]`.
 
+## [1.1.12] - 2026-12-18
+
+### Added
+
+- Blocco `Fonte canonica (famiglia harness — `/sync <` 2026-12-18)` come
+  capofamiglia; pin `extends-version` 1.12.1 → 1.12.4.
 ## [1.1.11] - 2026-12-13
 
 ### Changed
