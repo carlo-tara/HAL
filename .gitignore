@@ -25,10 +25,19 @@ __pycache__/
 
 # Scratch locale di build npm/esbuild (slice diagram-js, 2026-12-01): node_modules e sorgenti di bundle
 .scratch/
-argparse
-os
-re
-sys
+# Artefatti PostScript delle preview doc (introduzione 0c7b442, 2026-12-10): file
+# senza estensione a nome di modulo Python. Pattern ancorati al path: senza ancora
+# `os`, `re`, `sys`, `argparse` avrebbero ignorato qualsiasi file o DIRECTORY con
+# quei nomi in tutto il repo (es. `agents/` sotto una cartella `os/`). Gli artefatti
+# sono stati rimossi il 2026-12-18; i pattern restano ancorati per la stessa ragione.
+/argparse
+/os
+/re
+/sys
+/agents/argparse
+/agents/os
+/agents/re
+/agents/sys
 
 # artefatti di debug di sessione
 .cache/
