@@ -1,8 +1,15 @@
 # Changelog — laya (System 1 Service)
 
+## [2.5.2] - 2026-12-18
+
+### Added
+
+- **§Scala cognitiva (System 1.5, opt-in)** (HT-075): attivazione `VEGA_LADDER=1` sul facade, campo `vega` allegato ai verdetti senza cambio di raccomandazione, errore/timeout = astensione dichiarata. Documentati il budget `VEGA_LADDER_TIMEOUT` (6s nel compose, tarato su n=102 hop reali: p50 2,6s / p95 4,8s), la convergenza con la banda calibrata (in disaccordo prevale la banda, divergenza come dato) e l'osservazione dei report: `vega_routes` in telemetry-report (bucket + percentuali a costo zero, finestra predatata dichiarata) e `_vega_` in mcp-report (chiamate/errori/p50/p95 delle `vega_*` dal gateway).
+
 ## [2.5.1] - 2026-12-18
 
 ### Added
+
 - **§Fit punto 7 — contratto producer → consumer** (`/learn !` sessione 2026-12-18, evidenza T-CONS1): quando cambia il payload di `fit_calibrate.py`, l'artefatto su disco resta firmato col vecchio producer e `laya_gate.py` lo respinge con `sha-mismatch` (banda statica dichiarata). La modifica del producer non è chiusa finché `check-calibration` non è verde sull'artefatto rigenerato; `benchmarks/` è gitignored, quindi lo ricorda solo il gate.
 
 ## [2.5.0] - 2026-12-18

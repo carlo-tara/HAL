@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.5.1
+version: 2.5.2
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI python3 router.py, modulo Python router o come tool MCP in Zed (mcp_laya.py).
 ---
@@ -135,6 +135,13 @@ Oltre alla CLI, Laya è esposta in Zed come **context server MCP**: `mcp_laya.py
 - **KPI top-2 coverage (S3, 2.0.0)**: a k≥cap il prodotto autoritativo di S1 è il ranking, non la scelta — il KPI onesto della famiglia è la **copertura top-2** sulle verità esterne (`analyze_telemetry.top2_coverage`), non l'accuracy top-1. Sotto `SHORTLIST_COVERAGE_FLOOR` (0,80) il gate giallo suggerisce `LAYA_FAMILY_ESCALATION_OVERRIDES` e set di opzioni più stretti; la misura al 2026-11-16 era 30–36% (il presupposto «top-2 quasi sempre contenente» è falsificato dai dati).
 - **Cache decision-family (S5, 2.0.0)**: headroom misurato da `make telemetry` (call `noul` reuse 91,8% vs decision-family 1,4%); replay opt-in per similarità delle note con fingerprint delle questions identico: `LAYA_CACHE_NOTES_SIMILARITY` (default 0 = spento, comportamento invariato) e `LAYA_CACHE_NOTES_SCAN` (righe esaminate, default 400). Le righe `fresh` (secondo pass) non sono mai sorgente di replay.
 - **A/B di modello (S7, 2.0.0)**: `make blind-eval ARGS=--model typed-decisions` giudica il set blind su un modello congelato; `make blind-eval-models` (o `MODELS=a,b`) esegue lo stesso set su più modelli e scrive `benchmarks/blind-eval-model-ab.json` — exit 1 se QUALSIASI modello porta una famiglia a rosso; la promozione resta decisione umana.
+
+## Scala cognitiva (System 1.5, opt-in)
+
+- **Attivazione**: `VEGA_LADDER=1` sul facade (hal_system1 `mcp_laya`). I verdetti di `laya_routing`/`laya_choice` allegano il campo `vega` — secondo parere di `hal_vegaml` via MCP (`VEGA_MCP_URL`, `VEGA_TOKEN`) — senza mai cambiare la raccomandazione: l'escalation resta decisione del chiamante. Errore/timeout del backend = astensione: il campo semplicemente non compare.
+- **Budget**: `VEGA_LADDER_TIMEOUT` è il tempo massimo del secondo parere; nel compose vale 6s, tarato su traffico reale (n=102 hop: p50 2,6s, p95 4,8s, max 7,8s). La banda di confidenza non è un knob del facade: vive nel servizio vegaml (`VEGA_BAND`, default 0,55).
+- **Convergenza con la banda (HT-075)**: `vega.route` (`auto`|`review`) e la banda calibrata di `laya_gate` condividono la semantica; in disaccordo prevale la banda e il verdetto non cambia — la divergenza è dichiarata nelle `notes` e resta come dato, non come decisione.
+- **Osservazione (HT-075, chiusa 2026-12-18)**: ogni hop della scala registra nel meta `route` e `offbank`. `make telemetry-report` (hal_system1) espone `vega_routes`: bucket auto/review/astensione/senza-meta con le percentuali a costo zero (denominatore solo le righe con rotta dichiarata; finestra predatata → verdetto esplicito, mai una quota calcolata sul buio). `make mcp-report` (gateway) espone `_vega_`: chiamate, errori e p50/p95 delle `vega_*` uscite dal gateway — gli hop interni del facade non passano di lì, la quota route vive nel telemetry-report.
 
 ## Fit + Calibrate
 

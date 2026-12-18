@@ -315,6 +315,28 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
             latencies.setdefault(key, []).append(float(lat))
     lat_p50 = {k: _percentile(v, 0.50) for k, v in latencies.items()}
     lat_p95 = {k: _percentile(v, 0.95) for k, v in latencies.items()}
+    # HT-075 — la scala System 1.5 (vega_*) ha sezione propria: contatore, errori
+    # e latenze delle chiamate vega_* uscite dal gateway (il facade è l'unico
+    # ingresso, i backend sono in proxy_deny). Gli hop interni della scala non
+    # passano di qui: la quota route/auto vive in make telemetry-report.
+    vega_keys = sorted(
+        k
+        for k in set(by_tool) | set(errors) | set(latencies)
+        if k.split(":", 1)[0] == "hal_vegaml" or k.split(":", 1)[-1].startswith("vega_")
+    )
+    vega_lat = [ms for k in vega_keys for ms in latencies.get(k, [])]
+    _vega: dict[str, Any] = {
+        "calls": sum(by_tool.get(k, 0) for k in vega_keys),
+        "errors": sum(errors.get(k, 0) for k in vega_keys),
+        "p50_ms": _percentile(vega_lat, 0.50) if vega_lat else None,
+        "p95_ms": _percentile(vega_lat, 0.95) if vega_lat else None,
+        "by_tool": {k: by_tool[k] for k in vega_keys if k in by_tool},
+    }
+    if not _vega["calls"]:
+        _vega["nullo"] = (
+            "scala opt-in (VEGA_LADDER): nessuna chiamata vega_* nel gateway; la "
+            "quota route/auto degli hop è in make telemetry-report (HT-075)"
+        )
     window = {"from": rows[0]["ts"], "to": rows[-1]["ts"]} if rows else None
     return {
         "status": "OK",
@@ -329,6 +351,7 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
         "errors": dict(sorted(errors.items(), key=lambda kv: -kv[1])),
         "latency_ms_p50": lat_p50,
         "latency_ms_p95": lat_p95,
+        "_vega_": _vega,
         "log_file": str(TELEMETRY_PATH),
     }
 
@@ -863,6 +886,14 @@ def _cmd_report(args: argparse.Namespace) -> int:
     if rep["window"]:
         print(f"finestra: {rep['window']['from']} → {rep['window']['to']}")
     print(f"log: {rep['log_file']}")
+    v = rep.get("_vega_") or {}
+    if v.get("calls"):
+        print(
+            f"scala vega (HT-075): {v['calls']} chiamate vega_* "
+            f"({v['errors']} errori), p50={v['p50_ms']}ms p95={v['p95_ms']}ms"
+        )
+    elif v.get("nullo"):
+        print(f"scala vega (HT-075): {v['nullo']}")
     for title, data in (
         ("per server", rep["by_server"]),
         ("per server:tool", rep["by_tool"]),

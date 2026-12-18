@@ -1,13 +1,13 @@
 {
   "kind": "graph",
   "cmd": "/graph",
-  "ts": "2026-12-18T19:16:16Z",
-  "flags": {"y": false},
+  "ts": "2026-12-18T23:05:00Z",
+  "flags": {"y": true},
   "acceptance": "",
-  "files": "",
+  "files": ["ToDo.md"],
   "node_id": "",
   "next": "",
-  "summary": "",
-  "brief": "",
+  "summary": "HT-075 chiusa 2026-12-18 (producer route/offbank 3e15113, consumer vega_routes/_vega_ 1318827, gateway c07b2c7; skill laya 2.5.2 §Scala cognitiva). Nodi agent restanti bloccati: N58 (qwen4-35b-a3b non nel piano, umano/blocked), N70 (gate bake su banchi reali), N40 (carry: sweep gate C1 mhtml). Umani: 13.",
+  "brief": "16 voci aperte (3 agent + 13 human)",
   "token_budget": 200
 }

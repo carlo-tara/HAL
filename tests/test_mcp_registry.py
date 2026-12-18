@@ -317,6 +317,68 @@ class McpRegistryTestCase(unittest.TestCase):
         self.assertEqual(rep["latency_ms_p95"]["hal_system1:laya_routing"], 90.0)
         self.assertIsNotNone(rep["window"])
 
+    def test_report_sezione_vega(self) -> None:
+        # HT-075 — "_vega_": contatore/latenze delle chiamate vega_* uscite dal
+        # gateway; tool normali non entrano nella sezione.
+        rows = [
+            {
+                "ts": "2026-12-18T10:00:00+01:00",
+                "caller": "c1",
+                "server": "hal_system1",
+                "tool": "vega_decide",
+                "purpose": "scala",
+                "status": "ok",
+                "latency_ms": 200,
+            },
+            {
+                "ts": "2026-12-18T10:00:01+01:00",
+                "caller": "c1",
+                "server": "hal_system1",
+                "tool": "vega_decide",
+                "purpose": "scala",
+                "status": "error",
+                "latency_ms": 3000,
+            },
+            {
+                "ts": "2026-12-18T10:00:02+01:00",
+                "caller": "c1",
+                "server": "hal_system1",
+                "tool": "laya_choice",
+                "purpose": "scelta",
+                "status": "ok",
+                "latency_ms": 50,
+            },
+        ]
+        with open(self.log_path, "w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row) + "\n")
+        v = mcp_registry.report()["_vega_"]
+        self.assertEqual(v["calls"], 2)
+        self.assertEqual(v["errors"], 1)
+        self.assertEqual(v["by_tool"], {"hal_system1:vega_decide": 2})
+        self.assertEqual(v["p50_ms"], 200.0)
+        self.assertEqual(v["p95_ms"], 3000.0)
+        self.assertNotIn("nullo", v)
+
+    def test_report_sezione_vega_nulla(self) -> None:
+        rows = [
+            {
+                "ts": "2026-12-18T10:00:00+01:00",
+                "caller": "c1",
+                "server": "hal_translate",
+                "tool": "translate",
+                "purpose": "traduco",
+                "status": "ok",
+                "latency_ms": 5,
+            }
+        ]
+        with open(self.log_path, "w", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row) + "\n")
+        v = mcp_registry.report()["_vega_"]
+        self.assertEqual(v["calls"], 0)
+        self.assertIn("nullo", v)
+
     def test_report_finestra_last(self) -> None:
         for i in range(5):
             mcp_registry.record(

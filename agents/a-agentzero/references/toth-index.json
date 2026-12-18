@@ -218,7 +218,7 @@
       "parent": null,
       "path": "agents/project-skills/laya/SKILL.md",
       "present": true,
-      "version": "2.5.1"
+      "version": "2.5.2"
     },
     {
       "description": "Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…",
@@ -228,7 +228,7 @@
       "parent": null,
       "path": "agents/project-skills/harness-hal/SKILL.md",
       "present": true,
-      "version": "1.1.11"
+      "version": "1.1.12"
     },
     {
       "description": "json e docs/mcp-http",
