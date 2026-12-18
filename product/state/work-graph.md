@@ -730,6 +730,8 @@ graph TD
 - **Delta sera (N63/HT-080 + follow-up)**: gate bake — le entry `forget` sono giudicate per firma+freschezza, non a metrici protette (invariantemente assenti nel produttore); dedup `campo-assente` per campo, `bank-mismatch` solo con hash non vuoto, riga `current` onesta in `--report`. Produttore (hal_system1 28f3e89): `_forget` firma l'entry e registra `template_hash` come la bake; mirror test gateway (forget firmata strict-verde / scoperta in shadow). Report reale: 1 WARN `legacy` (forget pre-HT-089, by design), exit 0. Ruff: `check_calibration.py` +x, noqa puliti, %-format → f-string. Commits gateway: 56872de → 00da8cd → e22d0ef.
 - **Nuovi**: HT-042 conformità agentskills.io (human P2); HT-071 testa ICP fitata via MT-12 (agent, dato-dipendente); HT-072 hal_memory: repo sidecar inesistente (human); HT-083 ricalibrazione T-73140 post-bake (human, n≥300 canary).
 - **Registrazioni**: HT-081 resta aperta ma il prerequisito meccanico (gate HT-077) ora esiste — trigger: bake vera con Δ>0 e kl/ece esposti. HT-075 diventa eseguibile: il facade aggrega i tool `vega_*` dal 2026-12-14, quindi `make mcp-report` può conteggiarli.
+- **Delta notte (N62 follow-up — igiene working tree)**: `.gitignore` aveva pattern nudi `argparse/os/re/sys` (anti-PostScript del 0c7b442) che inghiottivano omonime directory reali → ancorati a `/` e `agents/` (e65dc28); rimossi 8 file PostScript da 12 MB travestiti da moduli Python. Lezione in `session-learnings.md` (sessione-todo-graph-learn-notturna) + OBSERVATIONS rigenerata.
+
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente.
 - **Error triage**: recuperabile = gate rosso (rieseguire locale); non recuperabile = dipendenza assente.
 

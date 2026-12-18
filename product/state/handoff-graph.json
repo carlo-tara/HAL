@@ -1,7 +1,7 @@
 {
   "kind": "graph",
   "cmd": "/graph -y",
-  "ts": "2026-12-18T18:41:18Z",
+  "ts": "2026-12-18T19:06:25Z",
   "flags": {
     "y": true
   },
@@ -94,5 +94,6 @@
     "human": 13,
     "new": 0,
     "closed_rv": 14
-  }
+  },
+  "phase": "rv1218 + delta notte (gitignore ancorato, PostScript rimossi, learn notturno consolidato)"
 }
