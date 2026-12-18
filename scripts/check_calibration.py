@@ -4,7 +4,9 @@
 Verifica il `calibration-vN.json` che il gate consuma: integrità sha256,
 freschezza, guardia «mai auto per decreto» (banda auto solo con n>=n_min e
 wilson_lb>=target_precision). Artefatto assente = exit 0 con N/A dichiarato
-(T-CF110 non ancora nato): il gate non può essere rosso prima del generatore.
+il gate non blocca il checkout senza artefatto: il canone vive in
+`hal_system1/benchmarks/` (gitignored); il verde reale si misura con
+`LAYA_CALIBRATION_DIR` puntato al canone (CI) o nel consumer.
 
 Uso: python3 scripts/check_calibration.py [--dir BENCH] [--json]
 """
@@ -21,7 +23,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import laya_gate  # noqa: E402
-
 
 
 def resolve_directory(directory: str | None) -> str | None:
@@ -46,7 +47,11 @@ def check(directory: str | None = None) -> tuple[int, dict]:
     )
     if artifact is None:
         if reason is None:
-            return 0, {"status": "na", "note": "artefatto assente (T-CF110 pending)"}
+            return 0, {
+                "status": "na",
+                "note": "artefatto assente in ROOT (canone: hal_system1/benchmarks; "
+                "CI: LAYA_CALIBRATION_DIR)",
+            }
         return 1, {"status": "invalid", "reason": reason}
     problems: list[str] = []
     fams = artifact.get("families") or {}

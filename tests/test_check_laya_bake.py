@@ -9,29 +9,20 @@ from __future__ import annotations
 import json
 import sys
 import time
-from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_laya_bake as gate  # noqa: E402
-from cryptography.hazmat.primitives.asymmetric.ed25519 import (
-    Ed25519PrivateKey,
-)  # noqa: E402
-from cryptography.hazmat.primitives.serialization import (  # noqa: E402
-    Encoding,
-    NoEncryption,
-    PrivateFormat,
-    PublicFormat,
-)
+import check_laya_bake as gate
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 FX = ROOT / "tests" / "fixtures" / "bake_manifest"
 
 
 def _keypair(tmp_path: Path) -> tuple[str, str]:
     key = Ed25519PrivateKey.generate()
-    priv = key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
     pub = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
     pem = tmp_path / "bake_pub.pem"
     pem.write_bytes(pub)
@@ -73,7 +64,7 @@ def test_valid_firmata_strict_verde(tmp_path, monkeypatch):
 
 
 def test_stale_strict_rosso(tmp_path, monkeypatch):
-    key, pub = _keypair(tmp_path)
+    _, pub = _keypair(tmp_path)
     _env(monkeypatch, pub)
     stale = _load("stale.json")["bakes"][0]
     _, findings = gate.evaluate({"bakes": [stale]}, strict=True)
@@ -81,7 +72,7 @@ def test_stale_strict_rosso(tmp_path, monkeypatch):
 
 
 def test_firma_sbagliata_strict_rosso(tmp_path, monkeypatch):
-    key, pub = _keypair(tmp_path)
+    _, pub = _keypair(tmp_path)
     _env(monkeypatch, pub)
     bad = _fresh(_load("firma_sbagliata.json")["bakes"][0])
     _, findings = gate.evaluate({"bakes": [bad]}, strict=True)
@@ -89,7 +80,7 @@ def test_firma_sbagliata_strict_rosso(tmp_path, monkeypatch):
 
 
 def test_bank_sbagliata_strict_rosso(tmp_path, monkeypatch):
-    key, pub = _keypair(tmp_path)
+    _, pub = _keypair(tmp_path)
     _env(monkeypatch, pub)
     bk = _fresh(_load("bank_sbagliata.json")["bakes"][0])
     _, findings = gate.evaluate({"bakes": [bk]}, strict=True)
@@ -97,7 +88,7 @@ def test_bank_sbagliata_strict_rosso(tmp_path, monkeypatch):
 
 
 def test_legacy_strict_rosso_shadow_warn(tmp_path, monkeypatch):
-    key, pub = _keypair(tmp_path)
+    _, pub = _keypair(tmp_path)
     _env(monkeypatch, pub)
     leg = _load("legacy.json")["bakes"][0]
     _, strict_f = gate.evaluate({"bakes": [leg]}, strict=True)
