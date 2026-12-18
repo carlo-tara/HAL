@@ -191,7 +191,7 @@ CREDENTIALS_HINT = ("no credentials, nothing sent: ANTHROPIC_API_KEY and ANTHROP
                     "the request with the application's own client instead, or have the user set one of the two variables and re-run "
                     "(neither is ever printed)")
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
-PROXY_HINT = ("HTTPS_PROXY could not be parsed, nothing sent: give it as http://host:port or http://user:password@host:port, and "
+PROXY_HINT = ("HTTPS_PROXY could not be parsed, nothing sent: give it as http://host:port or http://user:password@host:port, and "  # pragma: allowlist secret
               "percent-encode special characters in its login")
 PROXY_SCHEME_HINT = ("HTTPS_PROXY names a proxy that is not http://, which this script can't use; nothing sent. Time the request with the "
                      "application's own client instead")

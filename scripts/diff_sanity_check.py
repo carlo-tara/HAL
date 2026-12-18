@@ -40,7 +40,7 @@ def tracked_paths(all_mode: bool) -> list[str]:
         paths += _git("diff", "--name-only").splitlines()
     else:
         paths += _git("ls-files", "--others", "--exclude-standard").splitlines()
-    return sorted(set(p for p in paths if p))
+    return sorted({p for p in paths if p})
 
 
 def offenders(paths: list[str]) -> list[str]:

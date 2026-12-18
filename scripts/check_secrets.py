@@ -45,6 +45,9 @@ EXCLUDED_PATHS = {
     "vendor",
     "CHANGELOG.md",
     ".playwright-mcp",
+    # artifacts transienti gitignored (pagine scrape, specchi docs): mai in commit,
+    # scansionarli è solo rumore (stessa ragione di .playwright-mcp, HT-062)
+    ".cache",
 }
 SELF_FILES = {"check_secrets.py", "hal_secrets.py"}
 
@@ -70,6 +73,10 @@ def scan_file(filepath: str) -> list[tuple[int, str]]:
                 for pattern, name in SECRET_PATTERNS:
                     if "PRIVATE KEY" in pattern:
                         continue  # gestita in modalità multiriga
+                    if "allowlist secret" in line.lower():
+                        continue  # falsi positivi documentati (convenzione detect-secrets)
+                    if "hal-secret-ok" in line:
+                        continue  # pragma riga: falso positivo documentato (N64)
                     if re.search(pattern, line):
                         findings.append((line_no, name))
             for pattern, name in _MULTILINE:

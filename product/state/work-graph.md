@@ -695,3 +695,42 @@ flowchart TD
   un fantasma di canale — l'hash non esiste in hal_gateway né in hal_system1
 - **Termination**: tutte le chiuse al prossimo refresh, o `next` assente
 - **Error triage**: recuperabile = gate rosso post-nodo (fix nello slice); hard blocker = working tree non committato prima di /graph (nuovo ciclo)
+## rv 2026-12-18 — 17 voci aperte (4 agent + 13 human): refresh da ToDo.md; carry rv1217, 0 nuovi, chiuse da rv1217: HT-032, HT-040, HT-041, HT-049, HT-056, HT-064, HT-070, HT-076, HT-077, HT-078, HT-086, HT-087, HT-088, HT-089
+
+| id | tipo | owner | HT | bc | files (<=4) | acceptance (sintesi; body in ToDo.md) | stato |
+|---|---|---|---|---|---|---|---|
+| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b` | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | blocked (trigger esterno: disponibilità qwen4-35b-a3b) |
+| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | blocked (host GPU esterno ≥40GB) |
+| N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | blocked (~200 casi/famiglia da etichettare a mano) |
+| N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | carry — dipende da HT-010; soglie calibrate ora nell'artefatto v1 (HT-078) |
+| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | decisione human: import potati vs integrazione demo |
+| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | carry — (a)(b)(c) fatte, n=76<150; bande calibrate in `calibration-v1.json` |
+| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human` | coverage PDF → gate 4 | carry rv1217 (3 carte P1) |
+| N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | carry rv1217 |
+| N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | carry rv1217 |
+| N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | carry rv1216 |
+| N67 | agent | hal_system1 | HT-075 | Osservazione continua della scala System 1 | `make mcp-report`, `telemetry-report`, `hal_vegaml` | Osservazione continua della scala System 1 | agent eseguibile: sezione `_vega_*` in `make mcp-report` (facade aggrega i tool dal 2026-12-14) |
+| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_syste | `laya_bake_*`, `T-7C15E`, `laya_bake_status` | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E` | blocked — prerequisito HT-077 ora soddisfatto (gate canone+mirror): trigger = bake vera con Δ>0 e kl/ece dal producer |
+| N71 | human | hal_system1 | HT-082 | [docs] `docs/37` + tassonomia canonica «do | `docs/37`, `laya`, `/version` | [docs] `docs/37` + tassonomia canonica «dove scrivere una skill» | carry rv1217 human: docs/37 + tassonomia |
+| N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agents | `#human` | contract test MCP | open, carry rv1216 |
+| N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/ | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | open, carry rv1216 |
+| N66 | human | hal_memory | HT-072 | hal_memory — calibrazione recall lato call | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3 | open, carry rv1216 |
+| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake ( | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | open, carry rv1216 |
+
+```mermaid
+graph TD
+ subgraph G1["aperte rv1218"]
+  N58["HT-063"] N61["HT-065"] N51["HT-005"] N52["HT-011"] N41["HT-023"] N40["HT-033"] N47["HT-036"] N44["HT-037"] N49["HT-039"] N53["HT-054"] N67["HT-075"] N70["HT-081"] N71["HT-082"] N50["HT-042"] N65["HT-071"] N66["HT-072"] N72["HT-083"]
+ end
+ G1 --> done([chiuse → CHANGELOG])
+```
+
+- **Chiusure di sessione (2026-12-18, thread HT-049/032/070/076/077/078/086/087/089)**: laya skill 2.4.1→2.5.1 (sezioni «Ambiente» + «Fit + Calibrate», HT-032/070); gate diff-sanity + `.gitignore` cache (HT-049); `hal-contract.py --apply` 14 fence + toth re-index (HT-076); `calibration-v1.json` rigenerato dal producer corrente, 1550 voti, T-CONS1 (HT-078); gate bake canone `scripts/check_laya_bake.py` strict/shadow + Makefile + mirror (HT-077); producer `laya_bake_*` con firma ed25519 in worker sthiti (HT-089); guardie admin `vega_policy` nel facade (HT-086); flag `vega.offbank` nella seconda opinione (HT-087). Suite: laya 557 verdi, unit gateway 574 verdi.
+- **Igiene N61**: `check_secrets.py` esclude `.cache`/`.scratch` + pragma `hal-secret-ok` (3 test, 1291 file verdi); ruff pulito sui file toccati in sessione.
+- **Nuovi**: HT-042 conformità agentskills.io (human P2); HT-071 testa ICP fitata via MT-12 (agent, dato-dipendente); HT-072 hal_memory: repo sidecar inesistente (human); HT-083 ricalibrazione T-73140 post-bake (human, n≥300 canary).
+- **Registrazioni**: HT-081 resta aperta ma il prerequisito meccanico (gate HT-077) ora esiste — trigger: bake vera con Δ>0 e kl/ece esposti. HT-075 diventa eseguibile: il facade aggrega i tool `vega_*` dal 2026-12-14, quindi `make mcp-report` può conteggiarli.
+- **Termination**: tutte le chiuse al prossimo refresh, o `next` assente.
+- **Error triage**: recuperabile = gate rosso (rieseguire locale); non recuperabile = dipendenza assente.
+
+- **Prossimo refresh**: carry rv1218 — 17 aperte (4 agent + 13 human); nuovi possibili da telemetria offbank/ladder (campo posato da HT-087, osservazione è HT-075).
+
