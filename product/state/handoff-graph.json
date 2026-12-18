@@ -26,7 +26,7 @@
     "N72"
   ],
   "session": "graph-2026-12-18-rv1218",
-  "node_id": "N67",
+  "node_id": "N62",
   "next": "N67",
   "open": [
     "HT-063",
@@ -90,7 +90,7 @@
     "nodes": 17,
     "agent": 4,
     "human": 13,
-    "new": 4,
-    "closed_rv": 24
+    "new": 0,
+    "closed_rv": 14
   }
 }
