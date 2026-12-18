@@ -8,36 +8,51 @@ blocca il CI prima della nascita del generatore (T-CF110).
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from check_calibration import check  # noqa: E402
 
-import laya_gate  # noqa: E402
+def _load_gate():
+    """Carica scripts/check_calibration.py via importlib: il path dinamico in
+    sys.path non è visibile al checker, che altrimenti lascia l'import non risolto."""
+    spec = importlib.util.spec_from_file_location(
+        "check_calibration", ROOT / "scripts" / "check_calibration.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+check = _load_gate().check
+
+import laya_gate
 
 
 def _artifact(families, version="v1", age_days=1, sign=True):
     payload = {
         "version": version,
-        "generated_at": (
-            datetime.now(timezone.utc) - timedelta(days=age_days)
-        ).isoformat(),
+        "generated_at": (datetime.now(UTC) - timedelta(days=age_days)).isoformat(),
         "families": families,
     }
     doc = dict(payload)
     # 4e24f38: il gate digere il body senza META_KEYS (calib_version,
     # generated_at, sha256); la fixture firma la stessa forma.
-    body = {k: v for k, v in payload.items()
-            if k not in ("calib_version", "generated_at", "sha256")}
+    body = {
+        k: v
+        for k, v in payload.items()
+        if k not in ("calib_version", "generated_at", "sha256")
+    }
     doc["sha256"] = laya_gate.calibration_sha(body) if sign else "0" * 64
     return doc
 

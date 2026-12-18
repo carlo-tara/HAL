@@ -59,15 +59,23 @@ def entry_sha(entry: dict) -> str:
 
 
 def verify_signature(entry: dict, trusted_pem: str) -> bool | None:
-    """True/False con la pubblica fidata; None se entry senza firma (legacy)."""
+    """True/False con la pubblica fidata; None se entry senza firma (legacy).
+
+    La chiave è Ed25519 (firma su digest canonico dell'entry); il guard su tipo
+    soddisfa il checker, che altrimenti vede l'unione dei tipi di
+    ``public_key()`` e non prova l'esistenza di ``verify``.
+    """
     sig = entry.get("signature")
     if not sig:
         return None
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
     path = Path(str(trusted_pem))
     blob = path.read_bytes() if path.is_file() else str(trusted_pem).encode("utf-8")
     pub = load_pem_public_key(blob)
+    if not isinstance(pub, Ed25519PublicKey):
+        raise TypeError("firma bake: chiave fidata non Ed25519")
     try:
         pub.verify(bytes.fromhex(sig), entry_sha(entry).encode("ascii"))
         return True
@@ -149,7 +157,9 @@ def evaluate(
     #    (la firma sotto copre l'integrità dell'operazione).
     if entry.get("status") == "forget":
         return entry, findings
-    missing = [f for f in ("template_hash", "kl", "ece", "n_decision") if f not in entry]
+    missing = [
+        f for f in ("template_hash", "kl", "ece", "n_decision") if f not in entry
+    ]
     if missing:
         add(
             lvl("fail"),

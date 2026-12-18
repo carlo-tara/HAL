@@ -62,6 +62,7 @@ def _git(path: Path, *args: str) -> subprocess.CompletedProcess:
         capture_output=True,
         text=True,
         timeout=30,
+        check=False,
     )
 
 
@@ -139,6 +140,8 @@ def bake_section() -> list[str]:
         spec = importlib.util.spec_from_file_location(
             "check_laya_bake", Path(__file__).resolve().parent / "check_laya_bake.py"
         )
+        if spec is None or spec.loader is None:
+            raise RuntimeError("impossibile caricare check_laya_bake.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         manifest = None

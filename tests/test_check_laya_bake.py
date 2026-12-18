@@ -6,6 +6,7 @@ runtime (roundtrip con entry_sha del gate = stesso contratto del producer HT-089
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 import time
@@ -14,14 +15,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_laya_bake as gate
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+
+def _load_gate():
+    spec = importlib.util.spec_from_file_location(
+        "check_laya_bake", ROOT / "scripts" / "check_laya_bake.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+gate = _load_gate()
 
 FX = ROOT / "tests" / "fixtures" / "bake_manifest"
 
 
-def _keypair(tmp_path: Path) -> tuple[str, str]:
+def _keypair(tmp_path: Path) -> tuple[Ed25519PrivateKey, str]:
     key = Ed25519PrivateKey.generate()
     pub = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
     pem = tmp_path / "bake_pub.pem"
