@@ -131,3 +131,47 @@ def test_entry_sha_stabile_con_ordinamento():
     a = {"b": 2, "a": 1, "signature": "x", "sig_alg": "ed25519", "signed": True}
     b = {"a": 1, "b": 2}
     assert gate.entry_sha(a) == gate.entry_sha(b)
+
+
+def _forget_entry(ts: int | None = None) -> dict:
+    """Entry forget come il producer HT-089: senza metrici bake (kl/ece/n_decision)."""
+    return {
+        "job_id": "forget-1",
+        "ts": ts if ts is not None else int(time.time()),
+        "status": "forget",
+        "model": "Qwen/Qwen4-35B-A3B",
+        "subjects": ["HT-080"],
+        "template_hash": "aa11bb22cc33dd44",
+    }
+
+
+def test_forget_firmata_strict_verde(tmp_path, monkeypatch):
+    """HT-080: forget firmata e fresca passa in strict anche senza metrici bake."""
+    key, pub = _keypair(tmp_path)
+    _env(monkeypatch, pub)
+    entry = _sign_with(key, _forget_entry())
+    got, findings = gate.evaluate({"bakes": [entry]}, strict=True)
+    assert [f for f in findings if f["level"] == "fail"] == []
+    assert got is not None and got["status"] == "forget"
+
+
+def test_forget_senza_metrici_nessun_campo_assente(tmp_path, monkeypatch):
+    """Il campo-assente su n_decision non deve colpire le forget (era il WARN falso)."""
+    key, pub = _keypair(tmp_path)
+    _env(monkeypatch, pub)
+    entry = _sign_with(key, _forget_entry())
+    entry.pop("n_decision", None)
+    _, findings = gate.evaluate({"bakes": [entry]}, strict=True)
+    assert "campo-assente" not in {f["code"] for f in findings}
+
+
+def test_forget_legacy_ombra_poi_strict(tmp_path, monkeypatch):
+    """Forget storica senza firma: warn in shadow, fail legacy in strict."""
+    _, pub = _keypair(tmp_path)
+    _env(monkeypatch, pub)
+    entry = _forget_entry()
+    _, shadow = gate.evaluate({"bakes": [entry]}, strict=False)
+    assert {f["code"] for f in shadow if f["level"] == "warn"} >= {"legacy"}
+    assert [f for f in shadow if f["level"] == "fail"] == []
+    _, strict = gate.evaluate({"bakes": [entry]}, strict=True)
+    assert "legacy" in {f["code"] for f in strict if f["level"] == "fail"}

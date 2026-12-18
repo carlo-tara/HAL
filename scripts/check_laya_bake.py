@@ -144,14 +144,18 @@ def evaluate(
     except (TypeError, ValueError):
         add("fail", "ts-invalido", f"ts non interpretabile: {entry.get('ts')!r}")
 
-    # 3) campi metrici
-    for field in ("template_hash", "kl", "ece", "n_decision"):
-        if field not in entry:
-            add(
-                lvl("fail"),
-                "campo-assente",
-                f"entry predatata (field {field} non esposto dal producer)",
-            )
+    # 3) campi metrici — non si applicano al forget: non inserisce fatti,
+    #    kl/ece/n_decision sono senza oggetto e il bank non cambia stato
+    #    (la firma sotto copre l'integrità dell'operazione).
+    if entry.get("status") == "forget":
+        return entry, findings
+    missing = [f for f in ("template_hash", "kl", "ece", "n_decision") if f not in entry]
+    if missing:
+        add(
+            lvl("fail"),
+            "campo-assente",
+            f"entry predatata (campi {', '.join(missing)} non esposti dal producer)",
+        )
     kl = entry.get("kl")
     if kl is not None:
         kl_max = _envf("LAYA_BAKE_KL_MAX", 0.03)
@@ -168,7 +172,9 @@ def evaluate(
             add("fail", "ece-oltre", f"ece {ece} > {ece_max:g} (calibrazione VG-01)")
     n_dec = entry.get("n_decision")
     n_min = _envf("LAYA_BAKE_N_DECISION_MIN", 1)
-    if n_dec is None or float(n_dec or 0) < n_min:
+    if n_dec is None and "n_decision" in missing:
+        pass  # predatata: campo-assente già copre, non raddoppiare il rumore
+    elif n_dec is None or float(n_dec or 0) < n_min:
         add(
             lvl("fail"),
             "n-decision",
@@ -178,7 +184,9 @@ def evaluate(
     # 4) equivalenza runtime (T-F04DB)
     expected = os.environ.get("LAYA_BAKE_EXPECT_TEMPLATE_HASH", "")
     got = entry.get("template_hash")
-    if expected:
+    if got is None:
+        pass  # predatata (campo-assente) o forget: nulla da confrontare
+    elif expected:
         if got != expected:
             add(
                 lvl("fail"),

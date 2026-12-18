@@ -1,4 +1,4 @@
-import os  # noqa: I001
+import os
 import tempfile
 import unittest
 

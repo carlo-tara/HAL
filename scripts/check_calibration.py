@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import laya_gate  # noqa: E402
+import laya_gate
 
 
 def resolve_directory(directory: str | None) -> str | None:
@@ -66,7 +66,7 @@ def check(directory: str | None = None) -> tuple[int, dict]:
                 spec.get("target_precision", laya_gate.CALIBRATION_TARGET_DEFAULT)
             )
         except (TypeError, ValueError):
-            problems.append("%s: n_min/target_precision non numerici" % fam)
+            problems.append(f"{fam}: n_min/target_precision non numerici")
             continue
         for band in spec.get("bands") or []:
             if band.get("verdict") == "auto" and (
@@ -74,8 +74,8 @@ def check(directory: str | None = None) -> tuple[int, dict]:
                 or float(band.get("wilson_lb", 0.0)) < target
             ):
                 problems.append(
-                    "%s: banda auto per decreto (n=%s wilson_lb=%s, min n=%s target=%s)"
-                    % (fam, band.get("n"), band.get("wilson_lb"), n_min, target)
+                    f"{fam}: banda auto per decreto (n={band.get('n')} "
+                    f"wilson_lb={band.get('wilson_lb')}, min n={n_min} target={target})"
                 )
     if problems:
         return 1, {
@@ -101,15 +101,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.json:
         print(json.dumps(rep, ensure_ascii=False))
     elif rep["status"] == "na":
-        print("check-calibration: N/A — %s" % rep["note"])
+        print(f'check-calibration: N/A — {rep["note"]}')
     elif rep["status"] == "ok":
         print(
-            "check-calibration: OK (versione %s, famiglie %s)"
-            % (rep["version"], ",".join(rep["families"]))
+            f'check-calibration: OK (versione {rep["version"]}, '
+            f'famiglie {",".join(rep["families"])})'
         )
     else:
         detail = rep.get("reason") or "; ".join(rep.get("problems") or [])
-        print("check-calibration: FAIL — %s" % detail)
+        print(f"check-calibration: FAIL — {detail}")
     return code
 
 
