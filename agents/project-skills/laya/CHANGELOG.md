@@ -1,5 +1,10 @@
 # Changelog — laya (System 1 Service)
 
+## [2.5.1] - 2026-12-18
+
+### Added
+- **§Fit punto 7 — contratto producer → consumer** (`/learn !` sessione 2026-12-18, evidenza T-CONS1): quando cambia il payload di `fit_calibrate.py`, l'artefatto su disco resta firmato col vecchio producer e `laya_gate.py` lo respinge con `sha-mismatch` (banda statica dichiarata). La modifica del producer non è chiusa finché `check-calibration` non è verde sull'artefatto rigenerato; `benchmarks/` è gitignored, quindi lo ricorda solo il gate.
+
 ## [2.5.0] - 2026-12-18
 
 ### Added

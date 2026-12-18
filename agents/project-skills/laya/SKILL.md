@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.5.0
+version: 2.5.1
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI python3 router.py, modulo Python router o come tool MCP in Zed (mcp_laya.py).
 ---
@@ -152,6 +152,8 @@ Regole vincolanti (tutte già nel codice, qui diventano contratto):
 4. **voti self di `noul` fuori dalle bande** — `noul` è il pre-filtro, non un decisore: i suoi auto-voti restano in telemetria ma non alimentano né `T` né `calibrated_confidence` di nessuna banda.
 5. **`calib_version` assente/stale oltre N giorni → cautela** — artefatto mancante, firma non corrispondente o più vecchio di `LAYA_CALIBRATION_MAX_AGE_DAYS` (default 14): il gate torna al comportamento statico e lo dichiara (`reason: absent`/`sha-mismatch`/`stale`); `make check-calibration` nel gateway lo verifica in CI.
 6. **la soglia di review del commit non è più il numero fisso 0.40** — le statiche (zona cauta `MARGIN_CAUTION` 0.2 / `MARGIN_FAST` 0.4, `ROUTE_SELF_CONSISTENT` 0.4 / `ROUTE_FAST` 0.6 per il routing) restano **fallback documentato**: il valore effettivo per famiglia è il `T` dell'artefatto, e la provenienza di ogni soglia applicata è tracciata nella risposta (`calib_reason`).
+
+7. **Contratto producer → consumer: rigenera nella stessa transazione** — quando cambia il payload di `fit_calibrate.py` (chiavi, forma delle famiglie), l'artefatto già su disco resta firmato col vecchio producer e `laya_gate.py` lo respinge con `sha-mismatch` → banda statica dichiarata (regola 5). Evidenza T-CONS1 2026-12-18: chiavi `n_t`→`n_decision`/`n_context` resero orfano l'artefatto del 14/12, gate rosso sul proprio prodotto. Regola: la modifica del producer non è chiusa finché `check-calibration` non è verde sull'artefatto rigenerato (gitignored in `benchmarks/`: nessun diff lo ricorda, lo dice il gate).
 
 ### _Rebuild, not retrain_
 
