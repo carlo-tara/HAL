@@ -1,4 +1,3 @@
-
 Esegui in ordine; riscrivi i file solo a fine pass (scritture coerenti). Passo 1–8 = **pipeline deterministica** (ordine fisso).
 
 1. **Inventario** — leggi `./ToDo.md` (se assente: crea scheletro minimo sotto); elenca Attività aperte vs completate
@@ -15,59 +14,59 @@ Esegui in ordine; riscrivi i file solo a fine pass (scritture coerenti). Passo 1
 
 ```markdown
 - [ ] Titolo chiaro `#tag` · P0|P1|P2 · BC opz.
-  - Perché utile: …
-  - Acceptance: …
+  - Perché: …
+  - Si chiude quando: …
 ```
 
-| Campo | Regola |
-|-------|--------|
-| Titolo | Un outcome verificabile; termini da `docs/glossary.md` |
-| Tag | Almeno uno (vedi sotto) |
-| Priorità | P0 sblocca gate/HEAD; P1 wave/slice candidato; P2 housekeeping |
-| Perché utile | Friction, gate, evidence in progress, o valore business — non “nice to have” vuoto |
-| Acceptance | Criterio falsificabile; se manca → chiarisci prima di promuovere a `/slice` |
+| Campo            | Regola                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Titolo           | Un risultato verificabile; termini da `docs/glossary.md`                                |
+| Tag              | Almeno uno (vedi sotto)                                                                 |
+| Priorità         | P0 blocca lavoro o publicazioni; P1 si fa a breve; P2 pulizia                           |
+| Perché           | Attrito, controllo da superare, valore per il business — non un “carino da avere” vuoto |
+| Si chiude quando | Criterio che si può verificare; se manca → chiariscilo prima di promuovere a `/slice`   |
 
 ## Tag (ordinabili)
 
-| Tag | Uso |
-|-----|-----|
-| `feature` | Capacità nuova |
-| `bug` | Difetto riproducibile |
+| Tag        | Uso                        |
+| ---------- | -------------------------- |
+| `feature`  | Capacità nuova             |
+| `bug`      | Difetto riproducibile      |
 | `techdebt` | Debito / potatura / freeze |
-| `uiux` | Layout, a11y, shell UI |
-| `docs` | Manuali, glossario, BC map |
-| `infra` | Makefile, CI, hooks, sync |
-| `spike` | Esplorazione time-boxed |
+| `uiux`     | Layout, a11y, shell UI     |
+| `docs`     | Manuali, glossario, BC map |
+| `infra`    | Makefile, CI, hooks, sync  |
+| `spike`    | Esplorazione time-boxed    |
 
 Altri tag solo se già nel glossario o dichiarati in L2; non inventare sinonimi per lo stesso concetto.
 
 ## Flush «Già fatto» → `./CHANGELOG.md`
 
-Target **unico** per Attività della Mappa residui: **`./CHANGELOG.md`** (root del repo attivo).
+Target **unico** per le voci chiuse dell'elenco ToDo: **`./CHANGELOG.md`** (root del repo attivo).
 
-| Caso | Azione |
-|------|--------|
-| File assente | Crea scheletro Keep a Changelog (titolo + `## [Unreleased]` + sezioni vuote tipiche) |
-| File presente | Append sotto `## [Unreleased]` nella sottosezione corretta |
+| Caso                                                                             | Azione                                                                                                       |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| File assente                                                                     | Crea scheletro Keep a Changelog (titolo + `## [Unreleased]` + sezioni vuote tipiche)                         |
+| File presente                                                                    | Append sotto `## [Unreleased]` nella sottosezione corretta                                                   |
 | Solo fabbrica AF (Makefile/hooks/rules) e L2 punta a `docs/harness-CHANGELOG.md` | Opzionale: stesso stile lì **invece** del root, se il progetto lo documenta — default resta `./CHANGELOG.md` |
 
 **Non** scrivere Attività ToDo nei `CHANGELOG.md` degli agenti (`a-*/`, L2 skill): quelli restano ownership di `/version` + bump skill.
 
 ### Mapping tag → sezione Keep a Changelog
 
-| Tag Attività | Sezione |
-|--------------|---------|
-| `feature` | `### Added` |
-| `bug` | `### Fixed` |
-| `docs` / `infra` / `techdebt` / `uiux` / `spike` | `### Changed` |
-| rimozione esplicita / deprecazione | `### Removed` o `### Deprecated` (solo se chiaro dal titolo) |
+| Tag Attività                                     | Sezione                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------ |
+| `feature`                                        | `### Added`                                                  |
+| `bug`                                            | `### Fixed`                                                  |
+| `docs` / `infra` / `techdebt` / `uiux` / `spike` | `### Changed`                                                |
+| rimozione esplicita / deprecazione               | `### Removed` o `### Deprecated` (solo se chiaro dal titolo) |
 
 Se più tag: priorità `bug` > `feature` > altri → una sola sezione.
 
 ### Stile bullet (consono)
 
 - Una riga: outcome al passato prossimo / fatto compiuto, italiano chiaro (allineato al CHANGELOG del repo)
-- Niente `- [x]`, niente `P0|P1|P2`, niente «Perché utile» / Acceptance
+- Niente `- [x]`, niente `P0|P1|P2`, niente «Perché» / «Si chiude quando»
 - Conserva hash commit / versione già nel titolo se presenti (es. `` `7a74469` ``, `a-product 1.2.0`)
 - Prefisso tag opzionale solo se aiuta la scansione: `` `#feature` `` non obbligatorio
 - **Dedup:** non aggiungere se in `## [Unreleased]` (o ultima release) esiste già una riga con stesso commit hash o titolo sostanzialmente uguale
@@ -77,31 +76,34 @@ Esempio trasformazione:
 
 ```markdown
 # Da ToDo «Già fatto»
+
 - [x] Escaping the Build Trap → a-product Fasi 1–4 … `a-product` 1.2.0 / `7a74469` `#feature`
 
 # A CHANGELOG.md
+
 ## [Unreleased]
 
 ### Added
+
 - Escaping the Build Trap → a-product (anti–Build Trap, Product Kata light) — `a-product` 1.2.0 (`7a74469`)
 ```
 
 ## Delega semantic layer
 
-| Gap | Competenza | Azione |
-|-----|------------|--------|
+| Gap                    | Competenza            | Azione                                                    |
+| ---------------------- | --------------------- | --------------------------------------------------------- |
 | Nome / sinonimo dubbio | `ubiquitous-language` | Leggi/aggiorna glossario **prima** di rinominare Attività |
-| Confini / owner path | `bounded-context` | Dichiara BC; no silo; Fit-to-whole sulla mappa |
+| Confini / owner path   | `bounded-context`     | Dichiara BC; no silo; Fit-to-whole sulla mappa            |
 
 ## Sezioni file
 
-| Sezione | Ruolo |
-|---------|--------|
-| P0 | Sblocca gate / HEAD |
-| P1 | Candidati `/slice` con acceptance |
-| P2 | Housekeeping |
-| Track paralleli | Altri agenti/BC — non Act sul track sbagliato |
-| Già fatto | Buffer breve pre-flush CHANGELOG; dopo flush vuoto o assente |
+| Sezione         | Ruolo                                                        |
+| --------------- | ------------------------------------------------------------ |
+| P0              | Sblocca gate / HEAD                                          |
+| P1              | Candidati `/slice` con acceptance                            |
+| P2              | Housekeeping                                                 |
+| Track paralleli | Altri agenti/BC — non Act sul track sbagliato                |
+| Già fatto       | Buffer breve pre-flush CHANGELOG; dopo flush vuoto o assente |
 
 ## Anti-pattern
 

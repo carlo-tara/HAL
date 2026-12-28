@@ -283,7 +283,7 @@ def _unreleased(changelog):
 
 def _section(changelog, name):
     block = _unreleased(changelog)
-    m = re.search(rf"### {name}\n\n(.*?)(?=\n### |\Z)", block, re.S)
+    m = re.search(rf"### {name}\n\n(.*?)(?=\n### |\Z)", block, re.DOTALL)
     return m.group(1) if m else ""
 
 
@@ -291,14 +291,21 @@ def test_ht062_tag_forms_equivalent(tmp_path):
     """HT-062: tag a squadrella [bug]/[feature] e `#tag` tra backtick sono
     equivalenti per parser, sezione KAC e dedup; il titolo resta pulito."""
     assert agent_todo.extract_tags("`HT-9` [bug] x `#docs` [sync:safe]") == [
-        "bug", "docs", "sync:safe"]
+        "bug",
+        "docs",
+        "sync:safe",
+    ]
     assert agent_todo.kac_section(["bug"]) == "Fixed"
     assert agent_todo.kac_section(["feature"]) == "Added"
     assert agent_todo.kac_section(["docs"]) == "Changed"
-    assert agent_todo.clean_title("`HT-9` [bug] ripara il parser") == "`HT-9` ripara il parser"
+    assert (
+        agent_todo.clean_title("`HT-9` [bug] ripara il parser")
+        == "`HT-9` ripara il parser"
+    )
     # dedup: stessa carta nelle due forme collide
     assert agent_todo.dedup_key("- [x] `HT-9` [bug] fix flush") == agent_todo.dedup_key(
-        "- [x] `HT-9` `#bug` fix flush")
+        "- [x] `HT-9` `#bug` fix flush"
+    )
 
 
 def test_ht062_bracket_tags_flush_to_right_sections(tmp_path):
@@ -331,5 +338,26 @@ def test_ht062_esito_child_merged_into_entry(tmp_path):
     code, remaining, log = run(tmp_path, todo)
     assert code == 0
     assert "Esito" not in remaining
-    assert "- `HT-916` raccordo dei figli al flush — gate verde, figli non persi" in _section(
-        log, "Fixed")
+    assert (
+        "- `HT-916` raccordo dei figli al flush — gate verde, figli non persi"
+        in _section(log, "Fixed")
+    )
+
+
+def test_risultato_label_accepted_alongside_esito(tmp_path):
+    """/todo regen: il figlio «Risultato: …» (etichetta semplice) viene mergeato
+    come l'antico «Esito: …»; i vecchi ToDo con Esito restano parsati."""
+    todo = (
+        "## P1\n\n"
+        "- [x] `HT-917` [bug] nuova etichetta leggibile\n"
+        "  - Risultato: flush ok\n"
+        "- [x] `HT-918` [bug] etichetta storica ancora valida\n"
+        "  - Esito: flush ok\n"
+    )
+    code, remaining, log = run(tmp_path, todo)
+    assert code == 0
+    assert "- `HT-917` nuova etichetta leggibile — flush ok" in _section(log, "Fixed")
+    assert "- `HT-918` etichetta storica ancora valida — flush ok" in _section(
+        log, "Fixed"
+    )
+    assert "Esito" not in remaining and "Risultato" not in remaining

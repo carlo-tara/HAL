@@ -1,9 +1,9 @@
 ---
 name: todo
 kind: competency
-version: 1.3.0
+version: 1.3.2
 description: >-
-  Gestisce la Mappa residui ./ToDo.md: scrivere Attività chiare, ordinare priorità,
+  Gestisce l'elenco ToDo ./ToDo.md: scrivere Attività chiare, ordinare priorità,
   riconoscere ed eliminare completate, chiarire con ubiquitous-language e
   bounded-context (perché utili), risolvere ambiguità/duplicazioni/conflitti,
   taggare (feature, bug, techdebt, uiux…), flush «Già fatto» → ./CHANGELOG.md
@@ -12,7 +12,7 @@ description: >-
   invokes /todo, or residual backlog needs triage.
 ---
 
-# Competenza L1 — todo (Mappa residui)
+# Competenza L1 — todo (elenco ToDo)
 
 Custode operativo di **`./ToDo.md`** (root repo). Backlog **rinfrescabile** — ≠ Progress (`agent-progress.md`, Capture append-only) e ≠ Slice accettato.
 
@@ -28,5 +28,5 @@ Custode operativo di **`./ToDo.md`** (root repo). Backlog **rinfrescabile** — 
 - Restituisci il nuovo blocco per `ToDo.md` o aggiorna `handoff-todo.json`.
 - Restituisci sintesi `[N] Aperte, [M] Flushate in CHANGELOG` in una sola riga.
 
-Per i dettagli su tagging, formato "Perché utile/Acceptance", regole CHANGELOG e mapping:
+Per i dettagli su tagging, formato "Perché/Si chiude quando", regole CHANGELOG e mapping:
 Leggi `references/todo-extended.md`.

@@ -102,7 +102,8 @@ def make_entry(
     tags = extract_tags(text)
     title = clean_title(text)
     for child in children:
-        match = re.match(r"^\s+- Esito: (.*)$", child)
+        # «Esito» è l'etichetta storica; «Risultato» quella semplice (regen 2026-12-19).
+        match = re.match(r"^\s+- (?:Esito|Risultato): (.*)$", child)
         if match:
             title = f"{title.rstrip('.')} — {match.group(1).strip()}"
     return forced or kac_section(tags), f"- {title}"
