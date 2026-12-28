@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.24.0] - 2026-12-29
+
+### Added
+
+- **Uscita in italiano comprensibile (vincolo di canone)**: ogni output finale destinato all'utente è in italiano semplice, senza gergo, con i termini tecnici indispensabili spiegati in una riga; il vincolo vale per ogni richiesta che passa da hal_gateway e dall'ecosistema `hal_*` e riguarda la prosa verso l'umano (codice, log e payload strutturati restano nel loro formato). Ricevuto dall'utente in sessione hal_gateway (2026-12-29). §Output compatto del SKILL.md recepisce il vincolo; `agents/scripts/hal-contract.py` porta il contratto a **tpl 4** (rigola «Uscita in italiano» nel fence, check `fence_state` su `· tpl 4` così il refresh scatta anche a versione invariata; fence del canone rigenerato con `build_fence`, refresh applicato ai 21 consumer via `--apply` senza commit — ogni consumer committa il proprio AGENTS.md).
+
 ## [1.23.4] - 2026-12-16
 
 ### Changed
@@ -11,7 +17,6 @@
 ### Changed
 
 - `learn` 1.11.10 (`/learn !`): consolidata la card replay/stale di tool-pitfalls con la revisione della sessione `/cycle N38 N40` (falsi `not found`, mitigazioni validate: copia+marcatore, grep come canale più fresco). Nessuna nuova section, nessuna carta ToDo (solo apprendimento, non azione).
-
 
 ## [1.23.2] - 2026-12-16
 
@@ -64,6 +69,7 @@
 - Nuova policy §Discernimento in `SKILL.md`: nudge di 2-3 domande di verifica dopo risposte sostanziali attivabili, una sola volta per conversazione, con le esclusioni upstream (didattica, formato, codice eseguito, verifica già chiesta). Distillato da `anthropics/skills/discernment-nudge`.
 - `commands/document.md` 1.0.0→1.1.0: §Workflow di co-autoria per documenti nuovi (contesto a passi, raffinamento, reader testing con sub-agent senza contesto) distillato da `anthropics/skills/doc-coauthoring`.
 - Corpus esterno `anthropics/skills`: pin + mapping in `references/anthropic-skills-source.md`, update script `scripts/update-anthropic-skills-repo.sh`, sezione in `vendor/README.md`, `vendor/anthropic-skills/` e `*-workspace/` in `.gitignore`. Adozioni cross-L1 dichiarate nei rispettivi bundle (a-seozoom sheets 1.11.0; a-knowledge pdf-ops 1.3.0; a-harness mcp-tool-design 1.11.11; a-product deck/docx-authoring 2.3.0; a-design uiux 1.2.2; a-b2b interop 2.3.15). I figli restano pinnati a 1.18.0: re-pin all prossimo [sync:safe] (regola 4 `agent-versioning.md`).
+
 ## [1.18.0] - 2026-12-09
 
 ### Added

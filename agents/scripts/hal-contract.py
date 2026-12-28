@@ -35,7 +35,7 @@ CONSUMERS = (
     consumers_list.load_consumers()
 )  # single source of truth: agents/consumers.list
 SCAN_DIRS = ["agents", ".agents", ".zed", "product"]
-BEGIN = "<!-- BEGIN hal-contract: generato da a-agentzero {ver} · tpl 3 — NON EDITARE TRA I FENCE -->"
+BEGIN = "<!-- BEGIN hal-contract: generato da a-agentzero {ver} · tpl 4 — NON EDITARE TRA I FENCE -->"
 END = "<!-- END hal-contract -->"
 
 L1 = [
@@ -153,6 +153,10 @@ def build_fence(ver: str) -> str:
             "  `agents/` del canonico, mai eseguire `link-workspace-skills.sh` / `deploy-all.sh` /",
             "  `publish-global-commands.sh` (guardie: «Guardia HAL» e path assoluto), mai ricreare",
             "  symlink HAL verso `.agents`/`agents`/`.zed`/`product` — i mount sono rimossi (de-racing).",
+            "- **Uscita in italiano**: l'output finale destinato all'utente è in italiano",
+            "  comprensibile, senza gergo; i termini tecnici indispensabili vanno spiegati in una",
+            "  riga. Vincolo di canone (`a-agentzero` §Output compatto): vale per ogni richiesta",
+            "  che passa da hal_gateway e dall'ecosistema `hal_*`.",
             f"- Script L0: invocarli con path assoluto, es. `bash {HAL}/agents/a-agentzero/scripts/<script>.sh`.",
             f"- Comandi L0 {cmds}: pubblicati come skill globali (`~/.agents/skills/`,",
             "  rigenerate solo da hal_gateway via `publish-global-commands.sh`); una skill locale",
@@ -233,8 +237,8 @@ def fence_state(md: Path, ver: str) -> str:
         return "append"
     if m.group(1) != ver:
         return "refresh"
-    # tpl 3: la riga di ecosistema MCP richiede il refresh anche a versione invariata
-    return "current" if "· tpl 3" in text else "refresh"
+    # tpl 4: l'uscita in italiano è nel fence e richiede il refresh anche a versione invariata
+    return "current" if "· tpl 4" in text else "refresh"
 
 
 def install_fence(md: Path, ver: str, apply: bool) -> str:

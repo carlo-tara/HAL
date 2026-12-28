@@ -98,14 +98,17 @@ entranti nel gateway sono tracciati con caller/scopo da header `X-HAL-Caller` /
 errori e latenze p50/p95. Un MCP chiamato senza scopo dichiarato è un difetto da correggere,
 non un dettaglio: il report deve rispondere a «quando, quale, perché».
 
-<!-- BEGIN hal-contract: generato da a-agentzero 1.20.0 · tpl 3 — NON EDITARE TRA I FENCE -->
-
+<!-- BEGIN hal-contract: generato da a-agentzero 1.24.0 · tpl 4 — NON EDITARE TRA I FENCE -->
 ## HAL — contratto consumer
 
 - HAL canonico: `/var/www/hal_gateway` (repo `hal_gateway`). **Da questo progetto**: mai modificare
   `agents/` del canonico, mai eseguire `link-workspace-skills.sh` / `deploy-all.sh` /
   `publish-global-commands.sh` (guardie: «Guardia HAL» e path assoluto), mai ricreare
   symlink HAL verso `.agents`/`agents`/`.zed`/`product` — i mount sono rimossi (de-racing).
+- **Uscita in italiano**: l'output finale destinato all'utente è in italiano
+  comprensibile, senza gergo; i termini tecnici indispensabili vanno spiegati in una
+  riga. Vincolo di canone (`a-agentzero` §Output compatto): vale per ogni richiesta
+  che passa da hal_gateway e dall'ecosistema `hal_*`.
 - Script L0: invocarli con path assoluto, es. `bash /var/www/hal_gateway/agents/a-agentzero/scripts/<script>.sh`.
 - Comandi L0 `/version`, `/document`, `/review`, `/improve`, `/commit`, `/todo`, `/slice`, `/cycle`, `/graph`, `/sync`, `/learn`, `/laya`: pubblicati come skill globali (`~/.agents/skills/`,
   rigenerate solo da hal_gateway via `publish-global-commands.sh`); una skill locale
@@ -150,5 +153,5 @@ non un dettaglio: il report deve rispondere a «quando, quale, perché».
 - **laya** — Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, no…. `read /var/www/hal_gateway/agents/project-skills/laya/SKILL.md`
 - **harness-hal** (solo gateway) — Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…. `read /var/www/hal_gateway/agents/project-skills/harness-hal/SKILL.md`
 - **hal-docs** — json e docs/mcp-http. `read /var/www/hal_gateway/agents/project-skills/hal-docs/SKILL.md`
-
+- **vegaml** — Interfaccia per Vega (hal_vegaml): decisioni non-autogressive su alternative discrete con probabilità calibrate, astensione semantica, rischio numeri…. `read /var/www/hal_gateway/agents/project-skills/vegaml/SKILL.md`
 <!-- END hal-contract -->
