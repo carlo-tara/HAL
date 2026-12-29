@@ -1,5 +1,17 @@
 # Changelog — learn
 
+## [1.11.14] - 2026-12-29
+
+### Added
+
+- tool-pitfalls §«Sessioni parallele» (estensione bullet msg-file): variante 2026-12-29 — `-m` con STRINGA inline invece del path: «file messaggio inesistente», nessun commit, uscita morbida; in catena con push a valle sembra un successo («Everything up-to-date»). Regola: messaggio sempre via file con path assoluto + verifica HEAD prima della push.
+- tool-pitfalls §«Push HTTPS interattiva»: nuovo bullet — `--ff-only` non è un'opzione di `git push` (vive in pull/merge); usage troncato nel tail maschera il fallimento, la verità è `status -sb` dopo la catena (push nuda + confronto ls-remote resta il canone).
+- tool-pitfalls §«Registri condivisi: flush e guardie»: nuovo bullet — il pin del figlio è artefatto derivato dal bump del padre: a-harness 1.12.5 aveva lasciato STALE harness-hal (1.1.13); lo prende solo `make -C agents version-chains`, la cintura pre-commit del root da sola non basta.
+
+### Note
+
+- Registrazione `/learn !` 2026-12-29 in `product/session-learnings.md` (`sessione-sync-figli-harness-hal`). Esclusa dal consolidamento l'allucinazione di path/target (`agents/a-agentzero/scripts/`, target `test-contract`): fatti già nel canone.
+
 ## [1.11.13] - 2026-12-29
 
 ### Added

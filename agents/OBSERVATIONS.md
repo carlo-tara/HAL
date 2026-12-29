@@ -1,6 +1,6 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-18 23:08 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-29 08:05 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |
@@ -50,6 +50,10 @@
 | OBS-043 | **Pattern gitignore nudi che inghiottono directory (hal_gateway, e65dc28)** — quattro righe `argparse/os/re/sys` (intenzionate per gli artefatti PostScript delle preview PDF) senza prefisso corrispondevano a QUALSIASI path con quei nomi a ogni profondità: `scripts/os/`, `scripts/sys/`, `tests/re/`, `agents/scripts/os/` risultavano ignorati, invisibili a `git status` e a `check-ignore` frettoloso — e intanto 12 MB × 8 di .ps reali (nomi modulo Python, output `gsc`/`pdflatex` in radice e in `agents/`) ristagnavano untracked. Regola: i pattern di artefatti generati vanno ancorati (`/nome`, `/dir/*` o estensione) e ogni pattern nudo nel .gitignore è un debito: verificare con `git check-ignore -v <path>` su directory note prima di asserire «la directory non esiste». P2. | 1 | — | 2026-12-18 |
 | OBS-044 | **Rificorrenza fixture-buggy (T-PRB4S → T-8E3F1)** — il restate delle 19:00 ha committato 4 file mentre il worktree ne conteneva 2 (diff vuoto), e il `rm -f` via bash -c sembrava riuscito su file rimasti sul disco: stesso vettore, canale di lettura/writing che risponde a stato cache anziché a disco. Mitigazione applicata: dopo ogni write/rm, verifica indipendente (`test -e`, `git status --short`) prima di asserire; mai fondare il commit su echo interno dello script di patch. P1. | 1 | — | 2026-12-18 |
 | OBS-045 | **Sessione parallela sullo stesso worktree (analyze_telemetry.py)** — tra la lettura dell'anchor e l'applicazione della patch un'altra sessione ha sovrascritto due volte il file (+54 poi +147 righe, WIP `cost_per_task` con CJK): il patch con anchor assertati ha fallito in modo sicuro (nessuna scrittura parziale). Ricetta applicata: variante da `git show HEAD:<file>` (blob surgery §6), commit a index isolato, poi re-inject della propria patch via `git merge-file` per preservare la WIP altrui nel worktree; «HEAD == sha nota» riverificato immediatamente prima di `update-index`. P1. | 1 | — | 2026-12-18 |
+| OBS-046 | **Divergenza dopo land parallelo** — il land del worktree HT-090 ha pushato fee36be mentre il master locale aveva commit non pushati: status «avanti 1, dietro 1»; recupero lineare con `git rebase origin/master` (mai merge di riconciliazione su master canone), push verificato. P2. | 1 | — | 2026-12-29 |
+| OBS-047 | **Il pin del figlio è artefatto derivato dal bump del padre** — re-pin [sync:safe] degli 8 L1 concluso green, ma il bump patch di a-harness (1.12.4→1.12.5) lasciava STALE la project-skill harness-hal: lo prende solo `make -C agents version-chains` (il root Makefile non ha quella regola, la cintura pre-commit del root da sola non basta). Regola: dopo transazioni di versioni, chiudere con version-chains + re-pin dei figli STALE (bump+changelog+toth) nello stesso commit. P1. | 1 | — | 2026-12-29 |
+| OBS-048 | **`--ff-only` non è un'opzione di `git push`** — flag di pull/merge: «opzione sconosciuta ff-only» + usage; la push rifiuta già i non-FF di default e la verifica canonica è ls-remote (land usa push nuda). Insidia: l'usage troncato nel tail mascherava il fallimento, la verità è `git status -sb` dopo la catena. P2. | 1 | — | 2026-12-29 |
+| OBS-049 | **`agent-commit.sh -m` vuole il path del file-messaggio, non la stringa** — nella transazione re-pin 8 L1 (hal_gateway) un `-m "testo..."` ha prodotto «file messaggio inesistente», nessun commit, uscita morbida: la catena con push a valle riportava «Everything up-to-date» — falso successo. Regola: messaggio sempre via file con path assoluto (`printf … > /tmp/x.msg`), e dopo `agent-commit.sh` verificare HEAD (`git log --oneline -1`) prima di pushare. P1. | 1 | — | 2026-12-29 |
 
 ## OBS-001 · HAL
 
@@ -410,3 +414,35 @@
 - **Fonti:** sessione-ht075-consumer
 - **Tag:** #canale, #git
 - **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
+
+## OBS-046 · HAL
+
+- **Credenza:** **Divergenza dopo land parallelo** — il land del worktree HT-090 ha pushato fee36be mentre il master locale aveva commit non pushati: status «avanti 1, dietro 1»; recupero lineare con `git rebase origin/master` (mai merge di riconciliazione su master canone), push verificato. P2.
+- **Prove:** 1
+- **Fonti:** sessione-sync-figli-harness-hal
+- **Tag:** #git
+- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
+
+## OBS-047 · HAL
+
+- **Credenza:** **Il pin del figlio è artefatto derivato dal bump del padre** — re-pin [sync:safe] degli 8 L1 concluso green, ma il bump patch di a-harness (1.12.4→1.12.5) lasciava STALE la project-skill harness-hal: lo prende solo `make -C agents version-chains` (il root Makefile non ha quella regola, la cintura pre-commit del root da sola non basta). Regola: dopo transazioni di versioni, chiudere con version-chains + re-pin dei figli STALE (bump+changelog+toth) nello stesso commit. P1.
+- **Prove:** 1
+- **Fonti:** sessione-sync-figli-harness-hal
+- **Tag:** #canone, #versioni
+- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
+
+## OBS-048 · HAL
+
+- **Credenza:** **`--ff-only` non è un'opzione di `git push`** — flag di pull/merge: «opzione sconosciuta ff-only» + usage; la push rifiuta già i non-FF di default e la verifica canonica è ls-remote (land usa push nuda). Insidia: l'usage troncato nel tail mascherava il fallimento, la verità è `git status -sb` dopo la catena. P2.
+- **Prove:** 1
+- **Fonti:** sessione-sync-figli-harness-hal
+- **Tag:** #git
+- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
+
+## OBS-049 · HAL
+
+- **Credenza:** **`agent-commit.sh -m` vuole il path del file-messaggio, non la stringa** — nella transazione re-pin 8 L1 (hal_gateway) un `-m "testo..."` ha prodotto «file messaggio inesistente», nessun commit, uscita morbida: la catena con push a valle riportava «Everything up-to-date» — falso successo. Regola: messaggio sempre via file con path assoluto (`printf … > /tmp/x.msg`), e dopo `agent-commit.sh` verificare HEAD (`git log --oneline -1`) prima di pushare. P1.
+- **Prove:** 1
+- **Fonti:** sessione-sync-figli-harness-hal
+- **Tag:** #canone, #git
+- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
