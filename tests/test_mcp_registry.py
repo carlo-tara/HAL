@@ -40,6 +40,16 @@ class _StubHandler(BaseHTTPRequestHandler):
         mode = parts[0] if parts and parts[0] != "mcp" else "ok"
         StubServer.last_headers = {k.lower(): v for k, v in self.headers.items()}
         StubServer.last_request = msg
+        stub = getattr(self.server, "stub", None)
+        if stub is not None:
+            stub.requests += 1
+        if mode.startswith("flaky-"):
+            # HT-090: i primi N tentativi rispondono 503 (transiente di trasporto)
+            k = int(mode.split("flaky-", 1)[1])
+            if stub is not None and stub.requests <= k:
+                self._reply(503, {"error": "transient"})
+                return
+            mode = "ok"
         if msg.get("method") == "tools/list":
             names = (
                 mode.split("toolslist-")[-1].split(",")
@@ -105,7 +115,9 @@ class StubServer:
     last_request: ClassVar[dict] = {}
 
     def __enter__(self) -> Self:
+        self.requests = 0  # conteggio do_POST (HT-090: prova dei tentativi)
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+        self.httpd.stub = self
         self.port = self.httpd.server_address[1]
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.thread.start()
@@ -505,6 +517,135 @@ class McpRegistryTestCase(unittest.TestCase):
         self.assertEqual(res["health"]["status"], "ok")
         # la sonda non è una chiamata MCP: nessuna riga di telemetria
         self.assertEqual(len(mcp_registry.read_events()), 0)
+
+
+
+class TestRetry(McpRegistryTestCase):
+    """HT-090 — retry di solo trasporto, opt-in per chiamate dichiarate
+    idempotenti (pattern Exception Handling: analisi cap. 14 → PDF Ch. 12).
+
+    Contratto della graduatoria `docs/37`: `retry=N` esplicito (il default
+    resta un solo tentativo, il proxy è invariato), clampa a 2, mai su 4xx
+    o su risposta strutturata, backoff esponenziale con jitter dentro il cap,
+    su esaurimento errore esplicito con suggerimento `laya_health` (ABSTAIN).
+    """
+
+    def _env_retry(self, extra: dict | None = None):
+        # ambiente deterministico: via i settaggi ambientali, dentro i cap
+        env = dict(os.environ)
+        for key in ("HAL_MCP_RETRIES", "HAL_MCP_BACKOFF_BASE",
+                    "HAL_MCP_BACKOFF_CAP"):
+            env.pop(key, None)
+        env.update(extra or {})
+        return mock.patch.dict(os.environ, env, clear=True)
+
+    def _call_retry(self, mode: str, retry, url_down: bool = False, **env):
+        """Chiamata con stub `mode` e sleep catturato; ritorna (res, sleeps, stub)."""
+        stub = self._use_stub(mode)
+        if url_down:
+            # stessa mecccnica dell'override HAL_MCP_URL_* usata da _use_stub,
+            # ma su porta scartata: connessione rifiutata (URLError)
+            env.setdefault("HAL_MCP_URL_hal_system1", "http://127.0.0.1:9")
+        sleeps: list[float] = []
+        sleeper = mock.patch.object(mcp_registry.time, "sleep", sleeps.append)
+        sleeper.start()
+        self.addCleanup(sleeper.stop)
+        kwargs = {"purpose": "test"}
+        if retry is not None:
+            kwargs["retry"] = retry
+        with self._env_retry(env):
+            res = mcp_registry.call("hal_system1", "laya_choice", {}, **kwargs)
+        return res, sleeps, stub
+
+    def test_retry_opt_in_verde_dopo_5xx(self) -> None:
+        """503 transitoria: con `retry=2` la seconda chiamata va a buon fine."""
+        res, sleeps, stub = self._call_retry(
+            "flaky-1", 2, HAL_MCP_BACKOFF_BASE="0.01"
+        )
+        self.assertEqual(res["status"], "ok", res.get("error"))
+        self.assertEqual(stub.requests, 2)
+        self.assertEqual(res["retries"], 1)
+        self.assertEqual(len(sleeps), 1)
+
+    def test_default_nessun_retry(self) -> None:
+        """Senza opt-in (e senza env) resta un solo tentativo: proxy invariato."""
+        res, sleeps, stub = self._call_retry("flaky-99", None)
+        self.assertEqual(res["status"], "error")
+        self.assertEqual(stub.requests, 1)
+        self.assertEqual(res.get("retries"), 0)
+        self.assertEqual(len(sleeps), 0)
+
+    def test_env_retries_abilita(self) -> None:
+        """HAL_MCP_RETRIES è l'interruttore globale per i chiamanti non espliciti."""
+        res, sleeps, stub = self._call_retry(
+            "flaky-1", None, HAL_MCP_RETRIES="1", HAL_MCP_BACKOFF_BASE="0.01"
+        )
+        self.assertEqual(res["status"], "ok", res.get("error"))
+        self.assertEqual(stub.requests, 2)
+
+    def test_4xx_non_ritentato(self) -> None:
+        """401 non è transitorio: mai ritentare (esito auth, 1 richiesta)."""
+        res, sleeps, stub = self._call_retry("http401", 2)
+        self.assertEqual(res["status"], "auth")
+        self.assertEqual(stub.requests, 1)
+        self.assertEqual(len(sleeps), 0)
+
+    def test_errore_strutturato_non_ritentato(self) -> None:
+        """Risposta valida con `error` JSON-RPC: il server ha risposto, non retrya."""
+        res, sleeps, stub = self._call_retry("jsonrpc", 2)
+        self.assertEqual(res["status"], "error")
+        self.assertEqual(stub.requests, 1)
+        self.assertEqual(res.get("retries"), 0)
+
+    def test_esaurimento_ABSTAIN_con_laya_health(self) -> None:
+        """Dopo i retry: errore esplicito + cap dichiarato + laya_health (ABSTAIN)."""
+        res, sleeps, stub = self._call_retry(
+            "flaky-99", 2, HAL_MCP_BACKOFF_BASE="0.25", HAL_MCP_BACKOFF_CAP="2.0"
+        )
+        self.assertEqual(res["status"], "error")
+        self.assertEqual(stub.requests, 3)  # 1 tentativo + 2 retry
+        self.assertEqual(res["retries"], 2)
+        msg = res["error"]
+        for needle in ("retry esauriti", "ABSTAIN", "laya_health"):
+            self.assertIn(needle, msg)
+
+    def test_backoff_esp_jitter_cap(self) -> None:
+        """Sleep crescente (esponenziale) e confinata in [0, min(cap, base·2^k)]."""
+        res, sleeps, stub = self._call_retry(
+            "flaky-99", 2, HAL_MCP_BACKOFF_BASE="0.25", HAL_MCP_BACKOFF_CAP="2.0"
+        )
+        self.assertEqual(len(sleeps), 2)
+        self.assertGreaterEqual(sleeps[0], 0.0)
+        self.assertLessEqual(sleeps[0], 0.25 + 1e-9)
+        self.assertLessEqual(sleeps[1], 0.5 + 1e-9)
+
+    def test_retry_clampato_a_massimo_2(self) -> None:
+        """`retry>2` è abuso del chiamante: il clampa del canone tiene (niente raffiche)."""
+        res, sleeps, stub = self._call_retry(
+            "flaky-99", 5, HAL_MCP_BACKOFF_BASE="0.01"
+        )
+        self.assertEqual(res["retries"], mcp_registry.MAX_RETRIES)
+        self.assertEqual(stub.requests, 1 + mcp_registry.MAX_RETRIES)
+
+    def test_connessione_rifiutata_ABSTAIN(self) -> None:
+        """URLError (servizio giù) con opt-in: retry, poi down dichiarato ABSTAIN."""
+        res, sleeps, stub = self._call_retry(
+            "ok", 1, url_down=True, HAL_MCP_BACKOFF_BASE="0.01"
+        )
+        self.assertEqual(res["status"], "down")
+        self.assertEqual(stub.requests, 0)  # mai raggiunta la stub
+        self.assertEqual(res["retries"], 1)
+        for needle in ("retry esauriti", "ABSTAIN", "laya_health"):
+            self.assertIn(needle, res["error"])
+
+    def test_record_tiene_i_retry(self) -> None:
+        """Telemetria: UNA riga per chiamata, con il conteggio dei retry."""
+        res, sleeps, stub = self._call_retry(
+            "flaky-1", 2, HAL_MCP_BACKOFF_BASE="0.01"
+        )
+        evs = mcp_registry.read_events()
+        self.assertEqual(len(evs), 1)
+        self.assertEqual(evs[0]["retries"], 1)
 
 
 class TestGate(McpRegistryTestCase):

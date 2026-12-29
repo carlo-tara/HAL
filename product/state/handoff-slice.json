@@ -1,13 +1,24 @@
 {
   "kind": "slice",
   "cmd": "/slice",
-  "ts": "2026-12-13T01:01:59Z",
-  "flags": {"y": false},
-  "acceptance": "",
-  "files": "",
-  "node_id": "ready",
-  "next": "/land (agent-commit dogfood + agent-worktree land)",
-  "summary": "HT-066 pronta nel worktree slice/ht-066: cintura toth in agent-commit.sh (trigger su fonti indexate, abort con DRIFT, fail-open documentato), 3 test mini-repo verdi, suite 602 passed, check verde (36 voci), transazione 1.20.1->1.21.0, rules aggiornate.",
-  "brief": "",
-  "token_budget": 200
+  "id": "HT-090",
+  "repo": "hal_gateway",
+  "branch": "slice/mcp-retry",
+  "worktree": "/var/www/.wt/hal_gateway-mcp-retry",
+  "task": "Retry+backoff+jitter idempotenti nel client MCP (pattern Gulli cap. 14 → PDF Ch. 12)",
+  "acceptance": [
+    "retry<=2 solo chiamate idempotenti read; mai su 4xx o errore strutturato del server",
+    "backoff esponenziale con jitter e cap dichiarato",
+    "su esaurimento: errore esplicito + suggerimento laya_health (ABSTAIN)",
+    "suite tests/test_mcp_registry.py verde + make check-mcp-registry verde"
+  ],
+  "files": [
+    "mcp_registry.py",
+    "tests/test_mcp_registry.py"
+  ],
+  "brief": "Pattern Gulli cap.14/PDF Ch.12. mcp_registry.py oggi ha solo HAL_MCP_TIMEOUT a tentativo singolo; il breaker e gia provider-side (gateway_core.py). Perimetro: solo client. Non ritentare call mutazione o 4xx. Ref docs/37 (master).",
+  "created": "2026-12-28T23:38:53Z",
+  "session": "2026-12-29-designpattern",
+  "notes": "Graduatoria e mappatura capitoli: docs/37_agentic_design_patterns_graduatoria.md (hal_gateway). Precedente backoff documentato: docs/24_trasporto_http_laya.md. Circuit breaker gia provider-side (gateway_core.py). In attesa di accept umano per Act (/red).",
+  "next": "/red"
 }

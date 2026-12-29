@@ -522,3 +522,9 @@
 - GREEN: cintura in agents/a-agentzero/scripts/agent-commit.sh prima di git commit: trigger regex su staged (hal-contract.py, toth_index.py, SKILL.md ad ogni profondità, comandi canonico+project-skills) -> toth_index.py --check sul work tree; CINTURA TOTH + DRIFT + recupero; fail-open documentato (no generatore/python3). 3/3 verdi; shellcheck pulito; suite 602 passed 1 skipped; --check verde (36 voci, rigenerato dopo bump).
 - Transazione: a-agentzero 1.20.1->1.21.0 + CHANGELOG; rules §Uso aggiornata (gate + cintura); artifact rigenerato stesso commit.
 - Note: limitazione documentata (check valuta work tree -> su fonti altrui sporche l'abort è corretto); T3 dimostra che commit non-fonte restano liberi anche con json stale.
+
+## Sessione 2026-12-29 mcp-retry (HT-090 plan, slice aperto)
+- /slice (audit Agentic Design Patterns, docs/37). Pattern: Exception Handling (analisi cap. 14 -> PDF Ch. 12).
+- Perimetro: mcp_registry.py + tests/test_mcp_registry.py (2 file, no deroga).
+- Handoff: product/state/handoff-slice.json (acceptance 4 punti, next=/red).
+- Attesa: accept umano prima di Act. Circuit breaker gia provider-side; qui solo retry client.

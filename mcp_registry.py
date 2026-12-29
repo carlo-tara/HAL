@@ -32,6 +32,8 @@ Env:
                        accette sia 'hal_system1' sia il nome Zed 'hal-system1')
     HAL_MCP_TOKEN      bearer unico per tutti i servizi (mcp-http.md §3)
     HAL_MCP_TIMEOUT    timeout seconds della chiamata (default 30)
+    HAL_MCP_RETRIES    tentativi extra di `call()` (default 0; max MAX_RETRIES)
+    HAL_MCP_BACKOFF_BASE / HAL_MCP_BACKOFF_CAP  secondi del backoff con jitter
     HAL_MCP_CALLER     identità del chiamante per la telemetria (default cwd)
 
 Zero dipendenze esterne (stdlib-only, come gli altri MCP del canone).
@@ -42,6 +44,7 @@ import argparse
 import json
 import math
 import os
+import random
 import re
 import sys
 import time
@@ -61,6 +64,15 @@ TELEMETRY_PATH = Path(
 )
 DEFAULT_PORT_BASE = "http://127.0.0.1"
 DEFAULT_TIMEOUT = float(os.environ.get("HAL_MCP_TIMEOUT", "30"))
+
+# HT-090 — retry di solo trasporto (pattern Exception Handling: analisi cap. 14
+# → PDF Ch. 12): opt-in per chiamate dichiarate idempotenti, clampa a
+# MAX_RETRIES (mai raffiche); si ritentano solo connessione fallita e
+# 502/503/504, mai 4xx/auth o risposte strutturate (il server ha già risposto).
+MAX_RETRIES = 2
+RETRYABLE_HTTP = frozenset({502, 503, 504})
+DEFAULT_BACKOFF_BASE = 0.25
+DEFAULT_BACKOFF_CAP = 2.0
 PURPOSE_MAX = 200
 ERROR_MAX = 300
 # Tracing causale: id propagati client→server via header X-HAL-Trace-* e
@@ -187,7 +199,7 @@ def record(event: dict[str, Any]) -> dict[str, Any]:
         "purpose": str(event.get("purpose") or "n/d")[:PURPOSE_MAX],
         "caller": str(event.get("caller") or caller_default())[:80],
     }
-    for key in ("latency_ms", "req_bytes", "resp_bytes"):
+    for key in ("latency_ms", "req_bytes", "resp_bytes", "retries"):
         if key in event and event[key] is not None:
             row[key] = event[key]
     for key in TRACE_KEYS:
@@ -420,6 +432,13 @@ def _hal_headers(
     return headers
 
 
+def _env_num(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, ""))
+    except ValueError:
+        return default
+
+
 def call(
     server_id: str,
     tool: str,
@@ -429,8 +448,16 @@ def call(
     caller: str | None = None,
     trace: dict[str, Any] | str | None = None,
     timeout: float | None = None,
+    retry: int | None = None,
 ) -> dict[str, Any]:
-    """JSON-RPC tools/call verso un MCP HAL via il registro. Telemetria SEMPRE."""
+    """JSON-RPC tools/call verso un MCP HAL via il registro. Telemetria SEMPRE.
+
+    `retry` (HT-090): tentativi extra SOLO per il chiamante che dichiara la
+    chiamata idempotente; None → env `HAL_MCP_RETRIES` (default 0, un solo
+    tentativo). Clampa a `MAX_RETRIES`; backoff esponenziale con full jitter.
+    Si ritentano solo connessione fallita e 502/503/504, mai 4xx/auth o
+    risposte strutturate. Su esaurimento: `error` dichiara ABSTAIN + laya_health.
+    """
     purpose = str(purpose or "").strip()
     if not purpose:
         raise ValueError(
@@ -475,57 +502,85 @@ def call(
             **_hal_headers(purpose, caller, trace),
         },
     )
+    if retry is None:
+        retry = int(_env_num("HAL_MCP_RETRIES", 0))
+    retry = max(0, min(int(retry), MAX_RETRIES))
+    backoff_base = _env_num("HAL_MCP_BACKOFF_BASE", DEFAULT_BACKOFF_BASE)
+    backoff_cap = _env_num("HAL_MCP_BACKOFF_CAP", DEFAULT_BACKOFF_CAP)
     started = time.monotonic()
-    status = "ok"
-    error = ""
-    resp_bytes = 0
-    payload: Any = None
-    try:
-        with urllib.request.urlopen(req, timeout=timeout or DEFAULT_TIMEOUT) as resp:
-            raw = resp.read()
-            resp_bytes = len(raw)
-        payload = json.loads(raw.decode("utf-8"))
-        ok, result, err = _unwrap_tools_result(payload)
-        status = "ok" if ok else "error"
-        error = err
-        payload = result
-    except urllib.error.HTTPError as exc:
-        status = "error" if exc.code not in (401, 403) else "auth"
-        error = f"HTTP {exc.code}"
-        # Il corpo dell'errore porta il messaggio JSON-RPC del server: senza
-        # questo la diagnosi è il solo codice di stato.
+    attempts = 0
+    while True:
+        status = "ok"
+        error = ""
+        retryable = False
+        resp_bytes = 0
+        payload: Any = None
         try:
-            body_err = exc.read().decode("utf-8", "replace").strip()
-            if body_err:
-                error = f"{error} — {body_err[:ERROR_MAX]}"
-        except OSError:
-            pass
-        if status == "auth":
-            error += f" (token da env {auth_names(service)} / HAL_MCP_TOKEN)"
-    except urllib.error.URLError as exc:
-        status = "down"
-        reason = getattr(exc, "reason", exc)
-        error = f"connessione fallita a {url}: {reason}"
-    except (json.JSONDecodeError, TimeoutError, OSError) as exc:
-        status = "error"
-        error = f"{type(exc).__name__}: {exc}"
-    finally:
-        latency_ms = round((time.monotonic() - started) * 1000, 1)
-        record(
-            {
-                "server": service["id"],
-                "direction": "out",
-                "tool": tool,
-                "status": status,
-                "purpose": purpose,
-                "caller": caller,
-                "latency_ms": latency_ms,
-                "req_bytes": len(body),
-                "resp_bytes": resp_bytes,
-                **trace,
-                "error": error or None,
-            }
-        )
+            with urllib.request.urlopen(req, timeout=timeout or DEFAULT_TIMEOUT) as resp:
+                raw = resp.read()
+                resp_bytes = len(raw)
+            payload = json.loads(raw.decode("utf-8"))
+            ok, result, err = _unwrap_tools_result(payload)
+            status = "ok" if ok else "error"
+            error = err
+            payload = result
+        except urllib.error.HTTPError as exc:
+            status = "error" if exc.code not in (401, 403) else "auth"
+            error = f"HTTP {exc.code}"
+            # Il corpo dell'errore porta il messaggio JSON-RPC del server: senza
+            # questo la diagnosi è il solo codice di stato.
+            try:
+                body_err = exc.read().decode("utf-8", "replace").strip()
+                if body_err:
+                    error = f"{error} — {body_err[:ERROR_MAX]}"
+            except OSError:
+                pass
+            if status == "auth":
+                error += f" (token da env {auth_names(service)} / HAL_MCP_TOKEN)"
+            retryable = status == "error" and exc.code in RETRYABLE_HTTP
+        except urllib.error.URLError as exc:
+            status = "down"
+            reason = getattr(exc, "reason", exc)
+            error = f"connessione fallita a {url}: {reason}"
+            retryable = True
+        except json.JSONDecodeError as exc:
+            status = "error"
+            error = f"{type(exc).__name__}: {exc}"
+        except (TimeoutError, OSError) as exc:
+            status = "error"
+            error = f"{type(exc).__name__}: {exc}"
+            retryable = True
+        if retryable and attempts < retry:
+            # HT-090: full jitter dentro min(cap, base · 2^tentativo) — crescita
+            # esponenziale, mai raffiche sincrone verso un servizio in difficoltà.
+            time.sleep(
+                random.uniform(0, min(backoff_cap, backoff_base * 2 ** attempts))
+            )
+            attempts += 1
+            continue
+        if retryable and retry:
+            error = (
+                f"{error} — retry esauriti ({attempts}/{retry}): ABSTAIN "
+                "dichiarato, verificare il servizio con laya_health"
+            )
+        break
+    latency_ms = round((time.monotonic() - started) * 1000, 1)
+    record(
+        {
+            "server": service["id"],
+            "direction": "out",
+            "tool": tool,
+            "status": status,
+            "purpose": purpose,
+            "caller": caller,
+            "latency_ms": latency_ms,
+            "req_bytes": len(body),
+            "resp_bytes": resp_bytes,
+            "retries": attempts,
+            **trace,
+            "error": error or None,
+        }
+    )
     return {
         "server": service["id"],
         "tool": tool,
@@ -534,6 +589,7 @@ def call(
         "latency_ms": latency_ms,
         "payload": payload if status == "ok" else None,
         "error": error or None,
+        "retries": attempts,
         "trace": trace,
     }
 
