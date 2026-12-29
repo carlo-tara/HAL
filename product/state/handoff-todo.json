@@ -1,7 +1,7 @@
 {
   "kind": "todo",
   "cmd": "/todo",
-  "ts": "2026-12-17T10:53:52Z",
+  "ts": "2026-12-29T08:02:01+00:00",
   "flags": {
     "flush": true
   },
@@ -12,7 +12,15 @@
   ],
   "node_id": null,
   "next": "/graph -y N46",
-  "summary": "/todo flush 2026-12-17 (master): 5 carte [x] mosse (HT-052/HT-038/HT-043/HT-088/HT-064, ToDo.md −22 righe). Nel CHANGELOG restano come record unici: HT-052/HT-038 aggiunte ora (### Changed 186-187); HT-043 già registrata (vendor:13), HT-088 già registrata (tests:203), HT-064 già registrata (models:195) → righe flush duplicate rimosse (dedup HT-030 non copre bullet ricchi). 29 carte aperte in ToDo.",
+  "summary": "/todo check 2026-12-29 su ToDo.md: 17 voci aperte verificate una a una contro il repo. Cambio: HT-005 sale sopra HT-065 in P2 (sblocca HT-011/HT-033, mentre HT-065 attende hardware esterno e non ne blocca nessuna). Nessun livello cambiato: tutte le etichette P1/P2 tornano con la sezione. Aggiunta riga di evidenza su HT-039 (sezione Discernimento consegnata in a-agentzero, restano esempi per gli altri L1 e gate /review). Non chiuse: HT-036/037/042 (gate e sezioni non ancora nel canone — prove nei grep, 0 hit), HT-081 (laya_bake assente dal registro), HT-082 (docs/38 non esiste), HT-083/011/033 (trigger dati non raggiunti, n decision-family 75).",
   "brief": "flush ok 4/31; next N57",
-  "token_budget": 200
+  "token_budget": 200,
+  "comando": "/todo check",
+  "esito": {
+    "voci_rivalutate": 17,
+    "cambiate_di_posto": 1,
+    "aperte": 17,
+    "chiuse": 0
+  },
+  "allerte": "ToDo.md è stato riscritto da più sessioni nella stessa giornata (HT-090 chiusa da altra sessione): riconciliare con git prima di ogni write; il file è stabile ora (md5 ripetuto a 3s)."
 }
