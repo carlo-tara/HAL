@@ -390,3 +390,11 @@
 - **Ambito:** canone `hal_gateway` (`tool-pitfalls.md`, `harness-hal` 1.1.13, catene L1, stato master ffdf71a→d9314ea pushato); allucinazione auto-inflitta esclusa dal consolidamento: gli path `agents/a-agentzero/scripts/` vs `agents/scripts/` (AGENTS.md) e il target inesistente `test-contract` sono fatti già nel canone, non nuove lezioni.
 - **Destinazione:** tool-pitfalls (3 — variante §Sessioni parallele msg-file, nuovo bullet §Push HTTPS `--ff-only`, nuovo bullet §Registri condivisi cascata pin); registro (2).
 - **Stato:** promossa learn 1.11.14.
+
+## [2026-12-29] sessione-todo-regen-clean-flush — /learn !
+
+### HAL
+- **Cosa**: `/todo regen+clean+flush` con sessioni parallele sullo stesso file: rigenerazione/pulizia di ToDo.md a più mani. Due lezioni: (1) un `sha256sum` multi-path può riportare una riga replay per un file inesistente — `/var/www/hal_laya/ToDo.md` non esiste, eppure l'uscita mostrava lo stesso hash del ToDo radice («mirror cross-repo» era una lettura falsa); (2) due `git checkout HEAD -- ToDo.md` per annullare i miei edit hanno azzerato due volte contenuti altrui in gara (HT-073/088, poi HT-097/098 appena aggiunti dalla sorella) — 2ª occorrenza del caso rv1213.
+- **Ambito**: repository: hal_gateway.
+- **Destinazione**: tool-pitfalls — nuovo bullet in §Strumenti (`[tool: bash]` — hash per path inesistente = replay, mai claim) ed estensione del bullet §Sessioni parallele (`[repo: hal_gateway]` — 2ª occorrenza checkout distruttivo; regola: ripristina solo la tua fetta se il diff vs HEAD contiene ID non tuoi).
+- **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.15.

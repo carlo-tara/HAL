@@ -1,5 +1,16 @@
 # Changelog — learn
 
+## [1.11.15] - 2026-12-29
+
+### Added
+
+- tool-pitfalls §«Strumenti» (nuovo bullet): uscita `bash` che riporta lo stesso hash per path diversi — se uno dei file non esiste la riga è una lettura replay del canale tool (2026-12-29: finto mirror `/var/www/hal_laya/ToDo.md`, file inesistente). Regola: `test -f` prima di confrontare; mai claim «stesso file» basati su righe hash in uscita multi-file.
+- tool-pitfalls §«Sessioni parallele» (estensione bullet checkout): 2ª occorrenza 2026-12-29 (`/todo regen+clean+flush`) — due `git checkout HEAD -- ToDo.md` per annullare edit propri hanno azzerato due contenuti di sorelle in gara; regola: prima del ripristino leggere il diff vs HEAD, se porta righe/ID non propri ripristinare solo la propria fetta con edit mirati.
+
+### Note
+
+- Registrazione `/learn !` 2026-12-29 in `product/session-learnings.md` (`sessione-todo-regen-clean-flush`). Lezione madre (channel tool che replaya risultati, restore da git) era già nel canone: consolidati solo i delta nuovi.
+
 ## [1.11.14] - 2026-12-29
 
 ### Added
