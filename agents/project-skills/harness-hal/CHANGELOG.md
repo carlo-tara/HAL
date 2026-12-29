@@ -1,5 +1,11 @@
 # Changelog — harness-hal
 
+## [1.1.13] - 2026-12-29
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version: 1.12.5` (a-harness: uscita in italiano comprensibile come vincolo di canone, nessuna istruzione operativa delta). Registro: `product/session-learnings.md` [2026-12-29].
+
 Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync:review]`, `[sync:breaking]`.
 
 ## [1.1.12] - 2026-12-18
@@ -8,6 +14,7 @@ Formato Keep a Changelog + Semantic Versioning. Tag figli: `[sync:safe]`, `[sync
 
 - Blocco `Fonte canonica (famiglia harness — `/sync <` 2026-12-18)` come
   capofamiglia; pin `extends-version` 1.12.1 → 1.12.4.
+
 ## [1.1.11] - 2026-12-13
 
 ### Changed
