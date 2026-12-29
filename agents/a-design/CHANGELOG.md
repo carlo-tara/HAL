@@ -1,5 +1,11 @@
 # Changelog — a-design
 
+## [1.2.19] - 2026-12-29
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.23.4->1.24.0 (delta del padre 1.24.0: uscita in italiano comprensibile come vincolo di canone — contenuto ereditato, nessun contrasto nel body del figlio e nessun percorso di mount citato; body invariato, regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.2.18] - 2026-12-18
 
 ### Changed
@@ -47,12 +53,12 @@
 ### Changed
 
 - Sync selettivo `[sync:safe]` con a-agentzero 1.14.0→1.17.1: delta interamente infrastrutturale L0 nel range 1.14.0→1.17.1: slice v0-toth-index (`scripts/toth_index.py` + artefatto `references/toth-index.json`), gate `check-toth-index` nel Makefile, `COMMAND_SOURCE_OVERRIDES` (HT-017), §Manutenzione di `references/toth-routing-rules.md`, terzo tier SSH di `scripts/git-push-auth.sh` (HT-019), sotto-sezione pin SHA per corpus esterni in `references/l1-from-proto.md` (HT-015). `git diff --name-only 37215df..HEAD` su `commands/` e `competencies/` è vuoto → nessuna modifica al body (regola 4 di `agent-versioning.md`): solo `extends-version` + bump patch. Policy additiva, zero collisioni.
+
 ## [1.2.10] - 2026-11-20
 
 ### Added
 
 - Appreso da sessione (/learn ! 2026-11-20, autorizzazione esplicita dell'utente dal consumer `hal_mcp_docs`): riga «Delega consumer» nel blocco skill — `charts` è canone on-demand (catalogo MCP o terminale, niente mount globale) per il tool `docs_report` del consumer: report HTML con grafici d3.js v7 generati dal chunk-store. Bump patch frontmatter già applicato via `agent-version.sh` (1.2.9 → 1.2.10).
-
 
 ## [1.2.9] - 2026-11-19
 
@@ -94,7 +100,6 @@ Versionamento: [Semantic Versioning](https://semver.org/lang/it/).
 ### Changed
 
 - Sync L0 a-agentzero `extends-version` 1.13.0 → 1.13.1: voce pending = sola aggiunta documentale `references/extension-scaffold.md` §4–5 (contratto naming loader per skill L2: `name` kebab-case pari alla directory; nessun delta di protocollo) [sync:safe]; body L1 invariato
-
 
 ## [1.2.3] - 2026-10-30
 

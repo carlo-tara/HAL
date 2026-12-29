@@ -363,6 +363,7 @@
 - **Evidenza:** assert anti-duplicazione ha bloccato il mio stesso tentativo di bullet nuovo (la classe esisteva già a riga 243): dedup onesto, non memoria; `git cat-file -t a53e0f6` → inesistente contro il «commit» del ciclo precedente; `ls -la .agents/skills/` → symlink verso `agents/`; sync_deploy reale PASS (0 stale, catene @1.22.0).
 - **Stato:** consolidato (learn 1.11.3→1.11.4, CHANGELOG, json rigenerato).
 - **Ambito:** HAL. **Destinazione:** skill `learn` (§replay, §Path comandi L0) + questa voce.
+
 ## [2026-12-14] sessione-graph-learn-refresh-2 — /learn !
 
 ### HAL
@@ -371,3 +372,12 @@
 - **Ambito:** trasversale (stato git su repo condiviso + processo /learn ! di dedup).
 - **Destinazione:** tool-pitfalls (1); registro (2, anti-duplicazione).
 - **Stato:** promossa 1.11.8.
+
+## [2026-12-29] sessione-ht090-mcp-retry
+
+### HAL
+
+- **Cosa:** chiuso lo slice HT-090 (retry/backoff di `mcp_registry.call`, `#designpattern` 19) test-first nel worktree `slice/mcp-retry`: 10 RED con ragione giusta (`unexpected keyword argument 'retry'`, chiave `retries` assente nella telemetria), passaggio Driver su `mcp_registry.py`, suite completa verde (607 test, skipped=1, exit 0). Due fatti nuovi: dopo `agent-worktree.sh new` gli anchor dei patch vanno riletti dal worktree — nel main checkout sporco l'anchor letto lì era stale e l'assert è fallito a riga 10 (nessuna scrittura parziale grazie alla pre-validazione dei count); e `skill_read` sul comando L0 `slice` risponde «skill sconosciuta», mentre il tool `skill` risolve la globale.
+- **Ambito:** hal_gateway canone (`mcp_registry.py`, `tests/test_mcp_registry.py`); lato test: `mock.patch.dict(os.environ, {VAR: None})` non rimuove una variabile assente — KeyError al ripristino, usare `os.environ.pop` + `addCleanup`.
+- **Destinazione:** tool-pitfalls (2 — §Sessioni parallele, §Path dei comandi L0); registro (1).
+- **Stato:** promossa learn 1.11.13. Segnalato drift (non risolto qui): `learn/SKILL.md` §Registri impone `product/session-learnings.md` ma lo script a riga 78 usa `--log agents/session-learnings.md` e le registrazioni 1.11.9–1.11.12 del CHANGELOG stanno lì — i due file divergono (il product termina a 1.11.8, l'agents ha 1.11.9–12); da comporre in slice dedicato.

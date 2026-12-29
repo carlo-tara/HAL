@@ -39,6 +39,7 @@ Modello di costo: forward Laya ~33ms CPU · op Redis <1ms · LLM in unità relat
 - [27_spike_conversation_gateway.md](27_spike_conversation_gateway.md) — Spike (N25): astrazione conversation lato gateway come alternativa locale a `previous_response_id`
 - [28_laya_model_card.md](28_laya_model_card.md) — Model card di Laya (System 1): funzione input/uscita, limiti misurati (rv7: decision-family ~37% anche a margin alto, eccezione top1≥0,8 revocata), ciclo di calibrazione, N/A e riesame ROI ancorato a HT-003
 - [29_auto_ontology_semantic_layer.md](29_auto_ontology_semantic_layer.md) — PRD side-car Auto Ontology (Livelli A+C): registrazione MCP parsimoniosa in Zed + confine BC con il retrieval documentale di a-knowledge/hal_mcp_docs; slice `docs/slices/AO1-sidecar-boundary.md` (`HT-013`)
+- [37_agentic_design_patterns_graduatoria.md](37_agentic_design_patterns_graduatoria.md) — Audit dei pattern di `AgenticDesignPatterns/` (Gulli) contro il canone: 4 adozioni graduata (`HT-090`, `HT-091`, `T-D3516`, `MT-21`), mappatura capitoli, già-implementati e non-adottati
 
 ## Riferimenti — harness & contesto
 

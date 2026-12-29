@@ -1,5 +1,11 @@
 # Changelog — a-product
 
+## [2.3.5] - 2026-12-29
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.23.4->1.24.0 (delta del padre 1.24.0: uscita in italiano comprensibile come vincolo di canone — contenuto ereditato, nessun contrasto nel body del figlio e nessun percorso di mount citato; body invariato, regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [2.3.4] - 2026-12-18
 
 ### Changed
@@ -33,6 +39,7 @@
 ### Changed
 
 - `gherkin` 1.1.17→1.1.18: nuova reference `references/e2e-playwright-harness.md` per l'esecuzione E2E su app locali (decision tree, reconnaissance-then-action, prove su file) distillata da `anthropics/skills/webapp-testing`; usa il ponte playwright del canone, non gli script upstream.
+
 ## [2.2.13] - 2026-12-10
 
 ### Changed
@@ -56,6 +63,7 @@
 ### Changed
 
 - Sync selettivo `[sync:safe]` con a-agentzero 1.14.0→1.17.1: delta interamente infrastrutturale L0 nel range 1.14.0→1.17.1: slice v0-toth-index (`scripts/toth_index.py` + artefatto `references/toth-index.json`), gate `check-toth-index` nel Makefile, `COMMAND_SOURCE_OVERRIDES` (HT-017), §Manutenzione di `references/toth-routing-rules.md`, terzo tier SSH di `scripts/git-push-auth.sh` (HT-019), sotto-sezione pin SHA per corpus esterni in `references/l1-from-proto.md` (HT-015). `git diff --name-only 37215df..HEAD` su `commands/` e `competencies/` è vuoto → nessuna modifica al body (regola 4 di `agent-versioning.md`): solo `extends-version` + bump patch. Policy additiva, zero collisioni.
+
 ## [2.2.9] - 2026-11-20
 
 ### Changed

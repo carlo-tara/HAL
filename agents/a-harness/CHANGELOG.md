@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.12.5] - 2026-12-29
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.23.4->1.24.0 (delta del padre 1.24.0: uscita in italiano comprensibile come vincolo di canone — contenuto ereditato, nessun contrasto nel body del figlio e nessun percorso di mount citato; body invariato, regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.12.4] - 2026-12-18
 
 ### Changed
@@ -9,14 +15,12 @@
 ## [1.12.3] - 2026-12-16
 
 ### Added
+
 - (HT-038/N56) carta `references/tool-eval.md`: pattern di accettazione dei tool MCP — suite eval Q&A a disclosure progressiva (letture mirate della guida, mai il corpus intero), read-only + indipendenti, `eval_review_process.md` come deliverable, `eval_review_results.md` allegato, soglie di qualità. Distillato da anthropics/skills `skills/mcp-builder/reference/evaluation.md` (Apache-2.0, pin c82f95b); l'acronimo GEPP è etichetta HAL, dichiarata nella carta. Puntatore dal bullet «Design dei tool MCP» di SKILL.md e riga in `vendor-source-pins.md`; gate `tests/test_tool_eval_card.py`.
-
-
 
 ### Added
 
 - HT-043: vendorizzate 15 reference LLM-ops da `claude-api/shared/` (anthropics/skills, pin `c82f95b`, Apache-2.0) in `references/llm-ops/` — evals (build/audit/hillclimb/cost), prompt-audit, harness-audit, latency-optimization (probe+levette+misure+search), cost-optimization, prompt-caching, token-counting, agent-design, message-threads; `index.md` mappa reference → carte consumer `T-9A4F7`/`T-2E8D4`/`T-B83F6`/`T-DF7D2`; gate `tests/test_llm_ops_vendor.py` (RED-first). Esclusi per carta: `{lang}/`, obsoleti-by-size, `SKILL.md`, `managed-agents-*`.
-
 
 ## [1.12.1] - 2026-12-13
 
@@ -48,6 +52,7 @@
 ### Added
 
 - Nuova policy L1 «Design dei tool MCP» + reference `references/mcp-tool-design.md`: filtro su nomi/descrizioni, granularità, ritorno compatto con artefatti su file, read-only default, errori azionabili, ≥3 eval di domanda (read-only, verificabili, stabili), telemetria purpose come contabilità. Distillato da `anthropics/skills/mcp-builder` (Apache 2.0, pin `a-agentzero/references/anthropic-skills-source.md`). Bump patch.
+
 ## [1.11.10] - 2026-12-10
 
 ### Added
@@ -83,6 +88,7 @@
 ### Changed
 
 - Sync selettivo `[sync:safe]` con a-agentzero 1.14.0→1.17.1: delta interamente infrastrutturale L0 nel range 1.14.0→1.17.1: slice v0-toth-index (`scripts/toth_index.py` + artefatto `references/toth-index.json`), gate `check-toth-index` nel Makefile, `COMMAND_SOURCE_OVERRIDES` (HT-017), §Manutenzione di `references/toth-routing-rules.md`, terzo tier SSH di `scripts/git-push-auth.sh` (HT-019), sotto-sezione pin SHA per corpus esterni in `references/l1-from-proto.md` (HT-015). `git diff --name-only 37215df..HEAD` su `commands/` e `competencies/` è vuoto → nessuna modifica al body (regola 4 di `agent-versioning.md`): solo `extends-version` + bump patch. Policy additiva, zero collisioni.
+
 ## [1.11.4] - 2026-11-20
 
 ### Changed

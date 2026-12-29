@@ -1,7 +1,21 @@
 # Changelog — learn
 
+## [1.11.13] - 2026-12-29
+
+### Added
+
+- tool-pitfalls §«Sessioni parallele»: «Anchor dei patch sul worktree con main sporco» — dopo `agent-worktree.sh new` gli anchor vanno riletti dal worktree (nel main checkout sporco sono stale); pre-validare i count di tutti gli anchor prima di scrivere (evidenza HT-090: assert fallito a riga 10, nessuna scrittura parziale).
+- tool-pitfalls §«Path dei comandi L0»: «`skill_read` non serve i comandi L0» — «skill sconosciuta: 'slice'» ≠ assenza: il tool legge i bundle del canone, le slash-command si prendono col tool `skill` (globale) o `read agents/a-agentzero/commands/<cmd>.md`.
+- Registrazione `/learn !` 2026-12-29 in `product/session-learnings.md` (sessione-ht090-mcp-retry: chiusura slice retry `mcp_registry.call`, lezione `mock.patch.dict` env assente → KeyError al ripristino, usare `os.environ.pop` + `addCleanup`).
+
+### Note
+
+- Drift registrato e NON risolto: `learn/SKILL.md` §Registri impone `product/session-learnings.md`, lo script di servizio usa `--log agents/session-learnings.md` e le voci 1.11.9–1.11.12 stanno lì; i due file divergono. Da comporre in slice dedicato.
+
 ## [1.11.12] - 2026-12-18
+
 ### Changed
+
 - `references/tool-pitfalls.md`: sotto-caso **fake-checkpoint** nel bullet ghost-file — un hash di commit citato in una carta come prova di chiusura è un claim da verificare con `git log -1` prima di fidarsi o chiudere (evidenza T-6A1CD: carta HT-086 con commit 710d457 inesistente; lavoro rifatto con suite reale e 3 test verdi). Registrazione `/learn !` 2026-12-18 in `agents/session-learnings.md`.
 
 ## [1.11.11] - 2026-12-16
@@ -23,7 +37,6 @@
 ### Changed
 
 - tool-pitfalls §«Strumenti: risultati replay/stale del canale tool»: revisione della classe sulla sessione hal_gateway `/cycle N38 N40` (2026-12-16) — peggior registro noto (~20 replay, canali multipli, falsi errori `not found` su file esistenti). Aggiunta mitigazione validata: copia nel workspace + marcatore fresco, o `grep` sul path reale. Nessuna nuova sezione: consolidamento nella card esistente.
-
 
 ## [1.11.9] - 2026-12-14
 

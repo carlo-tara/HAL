@@ -1,5 +1,11 @@
 # Changelog — a-knowledge
 
+## [1.3.7] - 2026-12-29
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.23.4->1.24.0 (delta del padre 1.24.0: uscita in italiano comprensibile come vincolo di canone — contenuto ereditato, nessun contrasto nel body del figlio e nessun percorso di mount citato; body invariato, regola 4 di `agent-versioning.md`). Bump patch.
+
 ## [1.3.6] - 2026-12-18
 
 ### Changed
@@ -9,6 +15,7 @@
 ## [1.3.5] - 2026-12-17
 
 ### Added
+
 - Reference `references/office-pack.md`: i 4 bundle vendor anthropics/skills
   (pdf, docx, xlsx, pptx + doc-coauthoring) mappati su `a-knowledge`/`pdf-ops`:
   cosa distillare on-demand, path locali, licenza Apache-2.0 citata.
@@ -17,6 +24,7 @@
 ## [1.3.4] - 2026-12-17
 
 ### Fixed
+
 - Dispatch di `scripts/extract.py`: `run_extraction` passava la kwarg `mode=mode` a
   tutti gli estrattori, ma solo `extract_pdf_text` la accetta → `TypeError` su
   txt/md/rst, html, docx, epub. Ora la call-site ispega la firma (`inspect.signature`)
@@ -26,6 +34,7 @@
   ("ERRORE: estrazione fallita" anche con bs4 installato). Corretto in `"bs4"`.
 
 ### Added
+
 - Estrattori OOXML: `extract_xlsx` (openpyxl primario, fallback `zipfile`+XML
   sharedStrings/sheet) e `extract_pptx` (`zipfile`+XML, testo da elemento `a:t`),
   cablati in `EXTENSION_MAP` e `FORMAT_TOOLS`. Test di regressione nel consumer:
@@ -78,6 +87,7 @@
 ### Changed
 
 - Sync selettivo `[sync:safe]` con a-agentzero 1.14.0→1.17.1: delta interamente infrastrutturale L0 nel range 1.14.0→1.17.1: slice v0-toth-index (`scripts/toth_index.py` + artefatto `references/toth-index.json`), gate `check-toth-index` nel Makefile, `COMMAND_SOURCE_OVERRIDES` (HT-017), §Manutenzione di `references/toth-routing-rules.md`, terzo tier SSH di `scripts/git-push-auth.sh` (HT-019), sotto-sezione pin SHA per corpus esterni in `references/l1-from-proto.md` (HT-015). `git diff --name-only 37215df..HEAD` su `commands/` e `competencies/` è vuoto → nessuna modifica al body (regola 4 di `agent-versioning.md`): solo `extends-version` + bump patch. Policy additiva, zero collisioni. Nota di merito: 1.17.1 introduce la regola di authorship per corpus esterni senza tag né release (pin SHA + script di aggiornamento), nata dalla catena Auto Ontology; questa skill la soddisfa già con il pin file `references/auto-ontology-source.md` e il passo 0 `product/contracts/ao-pin-drift.sh` (1.2.1, 2026-11-22) — nessun adattamento richiesto.
+
 ## [1.2.1] - 2026-11-22
 
 ### Changed
