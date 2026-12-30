@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.16] - 2026-12-30
+
+### Fixed/Documented
+
+- `references/tool-pitfalls.md` §Chiusura di turno: ricorrenza 2026-12-30 (sessione diagnosi System 2 «Could not reach upstream provider») — fabbricazione in-chat di eventi/PIDs da finestra con marker `[risultato tool ripulito]`, colta da verifica d'esistenza in-turno (`ls`/`ps`) prima di ogni claim fattuale; nessuna persistenza in artefatti. Nessuna regola nuova: evidenza di classe. Contesto appreso fuori skill: catena di diagnosi canonizzata in docs/mcp-http.md §14 e registro HAL `agents/session-learnings.md` [2026-12-30].
+
 ## [1.11.15] - 2026-12-29
 
 ### Added

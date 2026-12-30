@@ -1,448 +1,196 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-29 08:05 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-30 16:16 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |
 | -- | -------- | ----- | - | ------ |
-| OBS-001 | Aggiunta attività di allineamento documentale README in `agents/ToDo.md` | 1 | P2 | 2026-10-02 |
-| OBS-002 | Apprese da `hindsightai/hindsight` integrate a 3 livelli: difesa segreti a due layer (`hal_secrets` GATE_DEFS → `gateway_core`/`check_secrets`),Retrieval in hal_mcp_docs (RRF + `semantic_search` con cosine in stdlib, `search mode:"hybrid"`), consolidation `/learn >` (`learn_consolidate.py`), sidecar memoria `hal_memory` opt-in (profile `s1-hindsight`), skill `hal-docs` generata dal registro + gate drift, backend `hindsight` in `laya_remote` (P2 6+7). | 1 | P1 | 2026-12-11 |
-| OBS-003 | La convergenza con sessioni parallele sullo stesso working tree è normale nel protocollo worktree: prima di ogni edit rileggere il file (mai fidarsi della copia in contesto) e rendere le patch idempotenti; quando una sessione concorrente completa il medesimo item (HT-030 dedup, HT-029 gate), verificare che implementazione e test coprano l'accettazione invece di rivendicare il nodo. | 1 | P1 | 2026-12-11 |
-| OBS-004 | Un test scritto a memoria dell'API (chiavi `unchecked`, nome costante `CHANGELOG_TODO`) fallisce contro l'impl reale: far scorrere i test appena scritti, non a fine batch. | 1 | P2 | 2026-12-11 |
-| OBS-005 | Cascata estrattori su pagina JS: fetch-ripulito + scrape(91)+render(60)+html_path(60) → parser stdlib sull'HTML grezzo (88 KB) salva la lettura; regola «due fallimenti, poi parser». Riversato in tool-pitfalls §nuova + §Output lunghi. | 1 | P1 | 2026-12-13 |
-| OBS-006 | Conoscenza embedding.in 2026-11-10 (decision skill baked nei pesi: solve chiusa ΔW, teacher vegaml→student 0.8B) versata in 13 carte: gateway `HT-077`…`HT-080`, hal_system1 `T-B4C0D`/`T-F04DB`/`T-3E1A5`/`T-7C15E`/`T-C4B17`, hal_system2 `T1-08`/`T2-31`, hal_vegaml `VG-01`/`VG-02` (ToDo.md creato); docs/37 (`HT-079`) designato fonte unica dei numeri — anti-bloat. | 1 | P1 | 2026-12-13 |
-| OBS-007 | Famiglia «path fuori radice» promossa in `tool-pitfalls.md` (2ª occorrenza): read_file PNG → copia in workspace; cd sibling → path assoluti; edit esterni → python heredoc con `assert raw.count(anchor)==1` + ricognizione `cat -A` | 1 | P2 | 2026-12-13 |
-| OBS-008 | Flusso canonico selettore Zed in hal_system2: gate `gateway_config.zed.enabled`, capacità dal `gateway_config` del catalogo (assenti ⇒ tools:false), `--apply` perde commenti JSONC, restart orchestrator dopo edit `providers.yaml`, mai esporre id non armato (provider_not_armed = Zed «unexpected error») | 1 | P1 | 2026-12-13 |
-| OBS-009 | ID di ToDo in gara (4 repo): `HT-071` rinumerata tra letture, `T2-29`/`T2-30` occupati durante la scrittura, `T-CF110` chiuso tra scan e patch → alloca max+1 nello stesso processo read-modify-write; dopo la scrittura grep+uniq -d. Riversato in tool-pitfalls §Sessioni parallele. | 1 | P1 | 2026-12-13 |
-| OBS-010 | Pitfall edit_file: old_text non verbatim (placeholder `{G[...]}` di f-string) passa col fuzzy e scrive la spazzatura — «Edited successfully» ≠ contenuto; canone grep-del-token dopo ogni edit. Riversato in tool-pitfalls §Batch edit_file. | 1 | P1 | 2026-12-13 |
-| OBS-011 | Regola 7 applicata a posteriori: batch ToDo da doc esterno → riga `Delta … da <fonte> (<URL>)` in testa a ogni file + vincoli/non-applicabili; aggiunta nei 4 ToDo. | 1 | P1 | 2026-12-13 |
-| OBS-012 | Review `impersonate` kentbeck+karpathy → correzioni confermate e inglobate nelle carte: eval-before-solve (`T-3E1A5`+`T-F04DB` infrastruttura di feedback prima della solve), power gate n≥1000 alla promote, canario a tre braccia base/baked/baked+vega con metrica accuracy-per-ms/VRAM, defer MCP-tools/export (`T-7C15E`/`HT-078`/`VG-02`) dopo la seconda esecuzione manuale, esperimento iniziale in worktree. | 1 | P1 | 2026-12-13 |
-| OBS-013 | Tariffe crediti Token Plan Qwen non pubblicate: regola derivata 1 credito ≈ $0,0025 valore PAYG (verificata su esempio qwen3.6-plus, rapporti 6,02/6,0); misura empirica da screenshot console: blended 13,6 cr/1M → flash TP ≈ 1/28 di qwen4 PAYG | 1 | P2 | 2026-12-13 |
-| OBS-014 | `learn_consolidate.py` parsea SOLO il log strutturato `agents/session-learnings.md` (sezioni `## [data]`): passargli il registro prose `product/session-learnings.md` azzera `observations.jsonl` senza errore — controllare il diff git dopo il run | 1 | P1 | 2026-12-13 |
-| OBS-015 | nessuno — lavoro multi-repo HAL (hal_gateway + hal_system1/hal_system2/hal_vegaml, carte versate nei ToDo proprietari) | 1 | — | 2026-12-13 |
-| OBS-016 | read_file rifiuta path fuori progetto (assoluto e non), terminal no: edit dei ToDo sibling via python heredoc con anchor count==1 assertiti — riconferma della famiglia «path fuori radice» già promossa in 1.11.2, nessuna nuova riga. | 1 | P2 | 2026-12-13 |
-| OBS-017 | **Ambito:** Progetto | 1 | — | 2026-12-14 |
-| OBS-018 | **Anchor di `edit_file` costruito da testo letto in finestra tronca** — la frase della bullet §Shell che davo per certa (da un `sed` reso come «process…») non esisteva nel file: assert python ha evitato la scrittura; riversato in tool-pitfalls §Output lunghi (finestre read_file e numerazione inaffidabili). (hal_gateway 2026-12-14) | 1 | P1 | 2026-12-14 |
-| OBS-019 | **Cosa:** dopo una compaction il riepilogo si comporta come fonte di verità: in sessione i claim ereditati (carry=18 vs 19 reale, carte HT-060/HT-061 mai nate, «il file ha già il bullet») hanno prodotto un `git checkout HEAD -- work-graph.md` distruttivo su presupposti stale e un'append duplicata poi disinnescata. Il troncamento da multibyte aggrava il quadro: il render mostra "2Ă—" al posto di "2×" e riga sola per output da 40 righe. | 1 | — | 2026-12-14 |
-| OBS-020 | **Destinazione:** skill | 1 | — | 2026-12-14 |
-| OBS-021 | **Evidenza:** `wc -l` .tp-view.txt =53 vs `cat` = 5 righe; `grep -c ghost-file` = 0 contro il bullet «Ghost-file» presente (caso Maiuscole); TP in WT = HEAD + esattamente 2 insert (nessuna lost update, misurato). | 1 | — | 2026-12-14 |
-| OBS-022 | **Recidiva «no-op che scrive snapshot stale»** — edit fallito = -9 righe (4 bullet recenti cancellate) con diff verosimile; ripristino `git checkout HEAD` + python bridge, oracolo `git diff --stat HEAD`. Conferma il canone 2026-12-10, nessuna regola nuova. (hal_gateway 2026-12-14) | 1 | P1 | 2026-12-14 |
-| OBS-023 | **Ricensimento pre-commit ribalta lo scope**: hal_laya sporco di WIP altrui a turno, pulito al commit (sessione parallela ha landato 09a83605 e pushato). Nessun file foresto assorbito; il «re-check immediatamente prima» funziona. (hal_laya 2026-12-14) | 1 | P2 | 2026-12-14 |
-| OBS-024 | **Stato:** risolto in sessione | 1 | — | 2026-12-14 |
-| OBS-025 | **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7) | 1 | — | 2026-12-14 |
-| OBS-026 | **`/commit all` non significa «tutto»**: `.cycle-skill.md` (dump snapshot skill cycle) e `inbox/tmp-billing/` (PNG billing) = provenienza estranea, esclusi dalla P-list e dichiarati all'utente. | 1 | P2 | 2026-12-14 |
-| OBS-027 | **Assenza falsa da canale in replay** — grep/letture hanno risposto `0`/`None` a contenuto ESISTENTE e commitato (carta tool-eval con GEPP, pin con tool-eval); le ri-scritture non hanno fatto danni solo perché idempotenti con pre-guardia. Canone: in sessione degradata ogni scrittura è `if x not in s`, e la verità post-commit si misura con `git show HEAD:<file> \| grep -c`, non con cat/read sullo stesso canale. (hal_gateway, 2026-12-16) | 1 | P1 | 2026-12-16 |
-| OBS-028 | **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
-| OBS-029 | **Contratto producer → consumer della calibrazione (T-CONS1)** — change del payload di `fit_calibrate.py` (chiavi famiglie) rese orfano l'artefatto `calibration-v1.json`: `laya_gate.py` lo respingeva con `sha-mismatch` (banda statica) pur con gate verde sul producer. Il bug era nel producer, non nel consumer: rigenerare nella stessa transazione e verificare `check-calibration`. Riversato in laya §Fit punto 7 (v2.5.1). (hal_system1/hal_gateway 2026-12-18) | 1 | P1 | 2026-12-16 |
-| OBS-030 | **Hash di commit citato in una carta ≠ fatto: è un claim sul repo** — la carta HT-086 (ToDo hal_system1) e il riepilogo asserivano «chiusa con commit 710d457: gate 5 casi verdi». `git log 710d457` → inesistente; `git show --stat e97e346` (l'altro hash citato) → nessun test nel commit; suite reale → 500 passed senza il test «asserito». La carta è stata riaperta e il lavoro rifatto vero (admin gate + 3 test). Regola: prima di chiudere o fidarsi di un riferimento a commit, verificarlo con `git log -1 <hash>` e `git show --stat`; un hash che non risolve è un fake-checkpoint, trattarlo come claim non misurato. (hal_system1/hal_gateway 2026-12-18) | 1 | P1 | 2026-12-16 |
-| OBS-031 | **Helper di voto: posizione e oracolo** — `auto_vote_commit.py --hash --expected` vive in `/var/www/hal_system1/scripts/`; nessun `commit-vote.sh` nel canone (l'output «ricordato» era replay). Oracolo: `laya_calls` nel DB bind-mount `/var/www/hal_state/laya/data/log.sqlite`, `outcome=None` ⇒ voto da recuperare in sessione. Prima di invocare un helper «ricordato»: `ls` sul path. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
-| OBS-032 | **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16) | 1 | P1 | 2026-12-16 |
-| OBS-033 | **Phantom call post-compact nel mio stesso canale** — turni chiusi con chiamata mai eseguita e chiamata «fantasma» (parametri troncati, `cd` assente) rigenerata dal mio draft stale nel riassunto, mai dall'output tool. La classe era già in canone (§Chiusura di turno, tool-pitfalls): estesa al sub-caso chiamata inventata dal resumption + riga in §Fit/§Output. Verifica finale sempre `git diff --stat HEAD` (cattura anche il no-op che cancella: -12 righe reali, ripristino `git checkout HEAD -- <file>` + bridge python con assert). (hal_gateway 2026-12-18) | 1 | P1 | 2026-12-16 |
-| OBS-034 | **Playwright-bridge per letture** — quando terminal/read_file/grep sono tutti in replay, l'unico canale fresco è `playwright_navigate`+`serve http.server` del workspace: server muore al teardown (serve+porta per ogni lettura), file senza estensione → «Download is starting» (servirli `.txt`), `content_truncated:false` = attestazione d'integrità. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
-| OBS-035 | **Test preesistente che asserisce il bug** — `test_laya_mcp_http_second_opinion.py` usava `"answer"` nel payload fixture mentre il codice legge `"answers"` (guardia `if not ans` → ladder sempre silente): passava on-bank solo perché None early-return. Sui payload corretti il test andava rosso: fixture allineata al contratto, non il contratto alla fixture. (hal_system1 2026-12-18) | 1 | P2 | 2026-12-16 |
-| OBS-036 | **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
-| OBS-037 | **`next=N57` verso un nodo inesistente** — l'handoff cycle puntava a un id mai esistito nella tabella rv1216 (N56→N58) e il bug ha attraversato due commit: ogni riferimento incrociato nei record di stato (node id, path, hash) va riaffermato con grep sul bersaglio vivo al momento della scrittura, non a memoria di generazione. (hal_gateway, 2026-12-16) | 1 | P1 | 2026-12-16 |
-| OBS-038 | **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16) | 1 | P2 | 2026-12-16 |
-| OBS-039 | **pytest bare dalla root = falsa suite rossa** — `python3 -m pytest` senza path raccoglie `agents/vendor/**` (google-skills, import a livello di modulo `promql_parser`) → INTERNALERROR ~14 errori che non riguardano i test. Gate = `make test-unit` o `pytest tests/<file>`; un «rosso» da collezione si diagnostica prima di cardarlo. (hal_gateway, 2026-12-16) | 1 | P2 | 2026-12-16 |
-| OBS-040 | **Assenze dichiarate da memoria → oracoli meccanici** — per tutta la sessione le letture del canale tool hanno frammentato righe (lezione già in canone); la variante nuova è l'assenza: `find` senza risultati su un file che poi `wc -l` conferma esistente, o `ls agents/scripts/agent-commit.sh` vuoto mentre il canonico vive in `agents/a-agentzero/scripts/`. Ogni «non esiste» prima di una carta chiusa o di un fix richiede il secondo oracolo (`find` per nome, `git ls-files`) in una chiamata separata. P1. | 1 | — | 2026-12-18 |
-| OBS-041 | **Canale tool instabile → prove su file, non su echo** — output troncati a una riga, replay di risultati precedenti, exit code mescolati tra chiamate parallele: ogni asserzione di stato (file scritto, patch applicata, test verde) va misurata con comando dedicato e marker unico (`RC=$?` su riga separata, `grep -c` su file), mai fidandosi dell'ultimo frammento visibile; sweep CJK a chiusura (anche sui testi propri: un ideogramma CJK sfuggito nell'handoff e ripulito). P1. | 1 | — | 2026-12-18 |
-| OBS-042 | **Manopola morta nel posto sbagliato (VEGA_BAND)** — il compose dichiarava `VEGA_BAND: "0.08"` nel blocco laya-mcp, ma il facade non legge quella variabile (la banda vive nel servizio vegaml, default 0,55): una taratura così è invisibile — 58/102 astensioni con il knob «a 0,08» mai consultato. Regola: ogni env va nel servizio che lo legge, e una taratura claimata richiede grep del reader prima di essere considerata attiva. Il knob giusto per il facade era `VEGA_LADDER_TIMEOUT` (tarato 6s su n=102: p50 2,6s, p95 4,8s). P1. | 1 | — | 2026-12-18 |
-| OBS-043 | **Pattern gitignore nudi che inghiottono directory (hal_gateway, e65dc28)** — quattro righe `argparse/os/re/sys` (intenzionate per gli artefatti PostScript delle preview PDF) senza prefisso corrispondevano a QUALSIASI path con quei nomi a ogni profondità: `scripts/os/`, `scripts/sys/`, `tests/re/`, `agents/scripts/os/` risultavano ignorati, invisibili a `git status` e a `check-ignore` frettoloso — e intanto 12 MB × 8 di .ps reali (nomi modulo Python, output `gsc`/`pdflatex` in radice e in `agents/`) ristagnavano untracked. Regola: i pattern di artefatti generati vanno ancorati (`/nome`, `/dir/*` o estensione) e ogni pattern nudo nel .gitignore è un debito: verificare con `git check-ignore -v <path>` su directory note prima di asserire «la directory non esiste». P2. | 1 | — | 2026-12-18 |
-| OBS-044 | **Rificorrenza fixture-buggy (T-PRB4S → T-8E3F1)** — il restate delle 19:00 ha committato 4 file mentre il worktree ne conteneva 2 (diff vuoto), e il `rm -f` via bash -c sembrava riuscito su file rimasti sul disco: stesso vettore, canale di lettura/writing che risponde a stato cache anziché a disco. Mitigazione applicata: dopo ogni write/rm, verifica indipendente (`test -e`, `git status --short`) prima di asserire; mai fondare il commit su echo interno dello script di patch. P1. | 1 | — | 2026-12-18 |
-| OBS-045 | **Sessione parallela sullo stesso worktree (analyze_telemetry.py)** — tra la lettura dell'anchor e l'applicazione della patch un'altra sessione ha sovrascritto due volte il file (+54 poi +147 righe, WIP `cost_per_task` con CJK): il patch con anchor assertati ha fallito in modo sicuro (nessuna scrittura parziale). Ricetta applicata: variante da `git show HEAD:<file>` (blob surgery §6), commit a index isolato, poi re-inject della propria patch via `git merge-file` per preservare la WIP altrui nel worktree; «HEAD == sha nota» riverificato immediatamente prima di `update-index`. P1. | 1 | — | 2026-12-18 |
-| OBS-046 | **Divergenza dopo land parallelo** — il land del worktree HT-090 ha pushato fee36be mentre il master locale aveva commit non pushati: status «avanti 1, dietro 1»; recupero lineare con `git rebase origin/master` (mai merge di riconciliazione su master canone), push verificato. P2. | 1 | — | 2026-12-29 |
-| OBS-047 | **Il pin del figlio è artefatto derivato dal bump del padre** — re-pin [sync:safe] degli 8 L1 concluso green, ma il bump patch di a-harness (1.12.4→1.12.5) lasciava STALE la project-skill harness-hal: lo prende solo `make -C agents version-chains` (il root Makefile non ha quella regola, la cintura pre-commit del root da sola non basta). Regola: dopo transazioni di versioni, chiudere con version-chains + re-pin dei figli STALE (bump+changelog+toth) nello stesso commit. P1. | 1 | — | 2026-12-29 |
-| OBS-048 | **`--ff-only` non è un'opzione di `git push`** — flag di pull/merge: «opzione sconosciuta ff-only» + usage; la push rifiuta già i non-FF di default e la verifica canonica è ls-remote (land usa push nuda). Insidia: l'usage troncato nel tail mascherava il fallimento, la verità è `git status -sb` dopo la catena. P2. | 1 | — | 2026-12-29 |
-| OBS-049 | **`agent-commit.sh -m` vuole il path del file-messaggio, non la stringa** — nella transazione re-pin 8 L1 (hal_gateway) un `-m "testo..."` ha prodotto «file messaggio inesistente», nessun commit, uscita morbida: la catena con push a valle riportava «Everything up-to-date» — falso successo. Regola: messaggio sempre via file con path assoluto (`printf … > /tmp/x.msg`), e dopo `agent-commit.sh` verificare HEAD (`git log --oneline -1`) prima di pushare. P1. | 1 | — | 2026-12-29 |
+| OBS-001 | **SL-1212-01 · Il repo è un hub: thread di default, cartella solo per ciò che è pubblico o long-lived** stato:canone sev:P2 [harness] [hub] — natura del progetto (promozione pubblica + progetti personali/analisi) e convenzione thread-vs-cartella per gli agenti fissate in `AGENTS.md` § Che cos'è questo progetto, `docs/operativo.md` § Ambito di un'iniziativa e `ToDo.md` (intestazione). Criterio di graduazione visibile: `aq/` (cartella, CHANGELOG, test, make target). | 1 | — | 2026-12-12 |
+| OBS-002 | **SL-1212-02 · read_file rifiuta path fuori progetto: canoni HAL via skill_read o terminal** stato:canone sev:P3 [harness] [zed] — in sessione `/learn !` il `read_file` di `/var/www/hal_gateway/agents/a-agentzero/learn/SKILL.md` è fallito («not in the project»); funzionano MCP `skill_read` (SKILL.md e reference con `file=`) e `terminal` con `cat`. Consolidato in `docs/operativo.md` § Lettura dei canoni HAL fuori radice (livello progetto). Se il pattern si ripete su ≥2 sessioni, promoverlo in `tool-pitfalls.md` del canone via sessione sul gateway (da qui: mai scrivere in `hal_gateway`). | 1 | — | 2026-12-12 |
+| OBS-003 | **SL-1221-01 · La review a sei lenti oracolo (impersonate) su PED e sito converge: il cuore passa, il measurement boccia** stato:canone sev:P1 [seo-content] — Rumelt/Kalbach/Gold/Kim/Martin/Perri applicati ai 14 articoli e alle 5 pagine: diagnosi→mandato promosso da tutte le lenti; criticità unanimi su misura (nessun lead event definito, mailto nudo, `[dato da raccogliere]` senza owner) e IA interna (numeri di backlog come indirizzi). Consolidato: PED — Ordine di lettura (journey), H2 diagnosi art. 7 e trade-off art. 8, hard rule Cadenza CTA, bozza blocco 16, raise in 17/18, criterio Qualifica conversazioni, Ondata 1 1·2·4 come discovery, Prossimi passi 6–8; sito — «Per chi non è» in home, sezione «Come si vive, in pratica» (primo trimestre) in approccio, FAQ «Quanto costa» in carlo (+FAQPage sync e fix @id), esito dichiarato nella mappa in contatto. | 1 | — | 2026-12-21 |
+| OBS-004 | **SL-1221-02 · Lente Gold rinviata su indicazione utente: azioni di misura e prove in ToDo, non applicate** stato:aperta sev:P1 [seo-content] — al /learn ! del 2026-12-21 l'utente chiede di tralasciare la lente evidence/data: restano aperti in ToDo.md — piano raccolta `[dato da raccogliere]`, lead event + attribuzione articolo→conversazione, prova on-page per il «dopo» di home e sostenibilità, bozza item 6, pezzi outreach/beta 19–20·23–24. | 1 | — | 2026-12-21 |
+| OBS-005 | **SL-1221-03 · read_file può restituire contenuto «ripulito»/fantasma su file grandi: ancore edit solo da grep/sed su disco** stato:aperta sev:P2 [harness] [zed] [pitfall] — in sessione la stessa riga di `docs/carlo/ped-proposta.md` è cambiata tra letture (titoli di articoli mai presenti nel file, scalette diverse): gli edit falliti lo hanno dimostrato. Procedura consolidata: prima di ogni edit_file su quel documento, verificare l'anchor esatto con `sed -n 'X,Yp'` o `grep -n`; mai fidarsi di anteprime troncate dal tool. | 1 | — | 2026-12-21 |
+| OBS-006 | **SL-1221-04 · Le decisioni del 2026-12-21 sull'audit oracoli: pubblicare tutto il PED insieme, qualifica solo interna, attribuzione ?ref + calendario** stato:canone sev:P1 [seo-content] — superano la discovery a ondate di SL-1221-01: i 15 pezzi escono insieme come base organica e rete ipertestuale (link `/blog/<slug>/` con titolo come anchor, niente numerazione di lettura online). Criterio qualifica conversazioni: telemetria interna, mai sul sito. Attribuzione: `?ref=<slug>` nei link CTA-A (10, 17, promossi 5 e 11), JS in `/contatto/` che lo inietta nel mailto e nel pulsante prenota (BOOKING_URL da configurare; vuoto = pulsante nascosto). Mini-calcolatori JS (7, 8, 11, 12): input solo dell'utente, calcolo nel browser, nessun benchmark precaricato — coerente con l'anti-fuffa. Umami cookieless: consigliato, in valutazione (ToDo). | 1 | — | 2026-12-21 |
+| OBS-007 | **SL-1221-05 · Lente Gold riaperta con sole fonti primarie verificate: motore di ricerca via fetch/playwright inaffidabile, funziona curl diretto su istat.it + pdftotext** stato:canone sev:P2 [seo-content][harness] — consolidate in `docs/carlo/ped-fonti-gold.md`: ISTAT Impresa e ICT 2024/2025 (verificati il 2026-12-21 (AI 5,0→8,2→16,4%; gap 37 punti; competenze frenano ~60%) per art. 9/17/18; Gartner 30% GenAI abbandonati (2024) e MIT NANDA 95% pilot senza P&L (2025) per art. 5/18. Bain 3%, HBR meetings, Ahrefs, Gallup e la survey ISTAT pratiche di gestione NON risaliti in sessione (bot-block): elencati come candidati da verificare, vietato citarli. Il 70%-strategie-falliscono è statisticamente orfano: escluso esplicitamente. Procedura: per fonti su istat.it/MDN/PDF pubblici usare terminal curl (IP locale) + pdftotext, non il tool fetch che passa da un proxy che rompe le query. | 1 | — | 2026-12-21 |
+| OBS-008 | **SL-1221-06 · Canale esterno completamente interrotto il 2026-12-22: i cinque nuovi topic restano candidati, non numeri** stato:aperta sev:P2 [harness][seo-content] — fetch, curl e playwright vengono tutti riscritti verso URL proxy con firma non valida (403 SignatureDoesNotMatch), a differenza del 2026-12-21 in cui curl+pdftotext su istat.it funzionava. Sostenibilità (CSRD/Eurostat SDG/Oxford/CDP/BES), strategia (WMS/ISTAT pratiche), esecuzione (HBR/PMI/HBS), output-outcome (ProductFocus/DORA), agility (BCG/State of Agile) + Bain/Gartner-17/Ahrefs/Gallup: mappati in `docs/carlo/ped-fonti-gold.md` con URL primario, cifra attesa e pezzo destinazione. Alla prima sessione con rete funzionante: verifica in un'ora con curl+pdftotext e spostamento nel blocco "verificate"; nel frattempo nessun numero di questi topic entra negli articoli. | 1 | — | 2026-12-21 |
+| OBS-009 | **SL-1221-07 · Calendly è lo strumento di prenotazione: catena ?ref→utm_source chiusa, CTA-A consolidata su 5·10·11·17** stato:canone sev:P2 [seo-content] — 2026-12-22: l'utente dichiara Calendly come booking tool; script `/contatto/` aggiornate (ref dell'articolo → utm_source + utm_medium=ped sull'URL dell'evento Calendly; mailto con [slug] nell'oggetto; pulsante Prenota nascosto finché BOOKING_URL è vuoto). Definito il lead event nel documento: conferma Calendly o mailto col ref, un registro interno a righe (data, slug, canale, esito) — niente dashboard finché il registro manuale regge. CTA-A verificata su articoli 5, 10, 11, 17 (righe CTA con ref dedicati). Manca solo l'handle dell'evento Calendly (ToDo P1). | 1 | — | 2026-12-21 |
+| OBS-010 | **SL-1221-08 · Nomenclatura servizi: «sessione di chiarezza» → «sessione di diagnosi»; la call gratuita resta «call di ascolto»** stato:canone sev:P2 [seo-content] — 2026-12-22: l'utente boccia «sessione di chiarezza» (suona male in italiano). Rinominato il servizio d'ingresso in «sessione di diagnosi», che è la parola già dominante nel posizionamento (art. 2, raise di 17, «diagnosi prima della roadmap»): unifica PED (4 righe CTA-A «sessione di analisi», calendario Launch, item 23) e sito (approccio, FAQ carlo + JSON-LD, contatto); il bottone Calendly diventa «Prenota la call di ascolto», nome che la FAQ già dava alla prima call gratuita. «Chiarezza» resta solo come sostantivo generico nel copy. Regola: ogni servizio nominato deve usare la stessa parola che gli articoli promettono. | 1 | — | 2026-12-21 |
+| OBS-011 | **SL-1221-09 · Booking: Proton Calendar al posto di Calendly; l'attribuzione torna tutta sulla mail** stato:canone sev:P2 [seo-content] — 2026-12-22: l'utente sceglie Proton Calendar (ecosistema già in uso). Proton condivide le disponibilità in sola lettura ma non produce report/UTM: rimossa l'iniezione utm_source dallo script /contatto/, il pulsante diventa «Vedi le disponibilità», il lead event è la mail con [slug] in oggetto (o call fissata dopo disponibilità). Registro interno a righe, niente dashboard. Non verificabile in sessione (rete in 403): se Proton aggiunge slot di prenotazione diretti, aggiornare il commento dello script — la variabile BOOKING_URL resta il punto unico. | 1 | — | 2026-12-21 |
+| OBS-012 | **SL-1230-01 · Omnibus (Dir. UE 2026/470) sposta il territorio ESG: hook = filiera, non legge** stato:canone sev:P1 [esg][seo-content] — dal 1/1/2027 l'obbligo di rendicontazione vale solo per imprese >1.000 dipendenti e >450 mln €; le PMI escono dall'obbligo e per le «imprese protette» di filiera lo standard volontario VSME fissa il tetto alle richieste dei grandi. Consolidato 2026-12-30 in: `docs/carlo/posizionamento.md` §8.1 (fatti, quattro conseguenze sulla domanda, posizionamento offerta, hook, falsificatore 90g), `docs/carlo/sinergie/ecomate.md` (aggiornamento + target/test), `carlogandolfo_it/sostenibilita/` (hero, nuova sezione domanda 2027, callout partner, meta). Satellite: headline e bio intoccati. Cifre da segnalazione utente 2026-12-29, da validare in GUUE (EUR-Lex irraggiungibile in sessione; voce ToDo aperta). | 1 | — | 2026-12-30 |
+| OBS-013 | **SL-1230-02 · Seconda osservazione read_file disallineato dal disco (ref SL-1221-03)** stato:aperta sev:P2 [harness][zed][pitfall] — `read_file` su `docs/carlo/posizionamento.md` ha restituito una revisione diversa da quella su disco (numerazione sezioni, §8 Territori con righe inesistenti): il primo batch `edit_file` fallito con àncore incoerenti col file reale. Rimedio riuscito: ricostruire TUTTE le àncore via terminal (`cat -n`/`grep`) prima di ogni batch, mai fidarsi della finestra di `read_file`. Due osservazioni nel repo (2026-12-21, 2026-12-30): candidato per tool-pitfalls HAL §Strumenti: risultati replay/stale — serve la seconda sessione/progetto per promuovere. | 1 | — | 2026-12-30 |
+| OBS-014 | **SL-1230-03 · Subrepo ignorato fuori dall'indice file-tools: siti in editing via python one-shot** stato:canone sev:P3 [harness][zed][site] — `carlogandolfo_it/` è gitignored nel hub e repo git autonomo: `edit_file`/`write_file` rispondono «path not found» (relativo e assoluto) mentre `read_file`/`cat` leggono. Procedura validata 2026-12-30 (fix `/sostenibilita/`): script python one-shot in `scripts/` con àncore per pattern + `assert count==1` + `.bak`, verifica `git -C carlogandolfo_it diff` + parser HTML; rendering locale con `playwright_navigate serve` e `http.server --bind 127.0.0.1 --directory`, URL con `index.html` esplicito (cartella con slash finale → 404, 1ª osservazione [zed]). Consolidato in `docs/operativo.md` § Editing markdown in questo repo. | 1 | — | 2026-12-30 |
+| OBS-015 | **SL-1230-04 · Recurrence: esito edit_file ≠ contenuto applicato; reflow prettier su batch fallito** stato:canone sev:P4 [harness][zed] — batch di 5 edit con index 0 fallito: i 4 precedenti restano applicati (non-atomicità, già in canone HAL); il diff «riuscito» di 124 righe era SOLO reflow del formatter (`git diff -w` 24/24 cosmetico, contenuto integro). Riconferma: verificare ogni scrittura con grep del token voluto + `git diff -w`, mai con l'esito del tool. | 1 | — | 2026-12-30 |
+| OBS-016 | **SL-1230-05 · Recurrence (cross-tool): producer→consumer nella stessa risposta esegue lo script vecchio** stato:canone sev:P4 [harness][zed][pitfall] — `write_file` v2 + `terminal python3 script` nello stesso batch parallelo: il terminale ha eseguito la v1 ancora su disco (assert «2 found» bug già corretto in v2). Riconferma la regola di canone HAL: catena A-produce→B-consuma = risposte separate, sempre. | 1 | — | 2026-12-30 |
+| OBS-017 | **SL-1230-06 · Hub che è repo git: riga «Versionamento» di harness L2 obsoleta** stato:canone sev:P3 [harness] — la skill registrava «**non** è un repository git» (2026-09-15); `git rev-parse --show-toplevel` = `/var/www/carlogandolfo`, commit fino a `0fa661c` (verifica 2026-12-30). Corretto in `harness-carlogandolfo` 1.0.3: riga riscritta + nota sul subrepo `carlogandolfo_it/`. | 1 | — | 2026-12-30 |
+| OBS-018 | **SL-1230-07 · Errore di rete transitorio ≠ autenticazione rotta** stato:canone sev:P3 [harness][pitfall] — clone GitHub con `GnuTLS recv error (-110)` e `gh auth status` «Failed to log in» ma `gh api user` OK e host raggiungibili: il token è valido, la rete è instabile. Mai dichiarare «GitHub irraggiungibile» senza preflight (`curl -sI https://api.github.com` + `gh api user`); riprovare dopo pochi secondi. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe] | 1 | — | 2026-12-30 |
+| OBS-019 | **SL-1230-08 · PR fantasma: chiusa ≠ merged, il contenuto può arrivare da altro head** stato:canone sev:P3 [harness][git] — PR(draft, head `__verify_noop__`) ancora aperta a contenuto già mergiato via PRda branch diverso. Verificare l'integrazione con l'equivalenza di tree (`git rev-parse main^{tree}` vs head), non con l'etichetta della PR; `delete_branch_on_merge` off lascia i branch sul remote anche dopo il merge. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe] | 1 | — | 2026-12-30 |
+| OBS-020 | **SL-1230-09 · Branch-spazzatura delle runs di verifica** stato:canone sev:P3 [harness][git] — `__verify_noop*`, `__stop__`, `copy/precisazioni-casi-2..8`: duplicati lasciati da retry automatici di push. Regola: le runs di verifica/strumentazione non creano ref nei repo condivisi; cleanup = controllare le head ref delle PR aperte prima di cancellare, `git push --delete`, poi `fetch --prune`. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe] | 1 | — | 2026-12-30 |
+| OBS-021 | **SL-1230-10 · Cherry-pick vuoto = fix già integrato; clonazioni vecchie ingannano** stato:canone sev:P3 [harness][git] — i due fix mobile (griglia hero, menu mobile) risultavano «non integrati» su un clone vecchio in `~/tmp`: in `main` c'erano già, e il working tree andava verificato con grep sul file, non sul messaggio del commit. Regola: `fetch`/refresh dei cloni prima di operazioni su branch datati; il sito non ha CI, il deploy è rebuild locale dell'immagine Docker. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe] | 1 | — | 2026-12-30 |
 
-## OBS-001 · HAL
+## OBS-001 · Progetto
 
-- **Credenza:** Aggiunta attività di allineamento documentale README in `agents/ToDo.md`
+- **Credenza:** **SL-1212-01 · Il repo è un hub: thread di default, cartella solo per ciò che è pubblico o long-lived** stato:canone sev:P2 [harness] [hub] — natura del progetto (promozione pubblica + progetti personali/analisi) e convenzione thread-vs-cartella per gli agenti fissate in `AGENTS.md` § Che cos'è questo progetto, `docs/operativo.md` § Ambito di un'iniziativa e `ToDo.md` (intestazione). Criterio di graduazione visibile: `aq/` (cartella, CHANGELOG, test, make target).
 - **Prove:** 1
-- **Fonti:** sessione-import-agenti
-- **Tag:** #docs
-- **Cycle:** prima 2026-10-02 · ultimo 2026-10-02
+- **Fonti:** hub-thread-convenzioni
+- **Tag:** —
+- **Cycle:** prima 2026-12-12 · ultimo 2026-12-12
 
-## OBS-002 · HAL
+## OBS-002 · Progetto
 
-- **Credenza:** Apprese da `hindsightai/hindsight` integrate a 3 livelli: difesa segreti a due layer (`hal_secrets` GATE_DEFS → `gateway_core`/`check_secrets`),Retrieval in hal_mcp_docs (RRF + `semantic_search` con cosine in stdlib, `search mode:"hybrid"`), consolidation `/learn >` (`learn_consolidate.py`), sidecar memoria `hal_memory` opt-in (profile `s1-hindsight`), skill `hal-docs` generata dal registro + gate drift, backend `hindsight` in `laya_remote` (P2 6+7).
+- **Credenza:** **SL-1212-02 · read_file rifiuta path fuori progetto: canoni HAL via skill_read o terminal** stato:canone sev:P3 [harness] [zed] — in sessione `/learn !` il `read_file` di `/var/www/hal_gateway/agents/a-agentzero/learn/SKILL.md` è fallito («not in the project»); funzionano MCP `skill_read` (SKILL.md e reference con `file=`) e `terminal` con `cat`. Consolidato in `docs/operativo.md` § Lettura dei canoni HAL fuori radice (livello progetto). Se il pattern si ripete su ≥2 sessioni, promoverlo in `tool-pitfalls.md` del canone via sessione sul gateway (da qui: mai scrivere in `hal_gateway`).
 - **Prove:** 1
-- **Fonti:** sessione-hindsight-integrazioni
-- **Tag:** #feature
-- **Cycle:** prima 2026-12-11 · ultimo 2026-12-11
+- **Fonti:** hub-thread-convenzioni
+- **Tag:** —
+- **Cycle:** prima 2026-12-12 · ultimo 2026-12-12
 
-## OBS-003 · HAL
+## OBS-003 · Progetto
 
-- **Credenza:** La convergenza con sessioni parallele sullo stesso working tree è normale nel protocollo worktree: prima di ogni edit rileggere il file (mai fidarsi della copia in contesto) e rendere le patch idempotenti; quando una sessione concorrente completa il medesimo item (HT-030 dedup, HT-029 gate), verificare che implementazione e test coprano l'accettazione invece di rivendicare il nodo.
+- **Credenza:** **SL-1221-01 · La review a sei lenti oracolo (impersonate) su PED e sito converge: il cuore passa, il measurement boccia** stato:canone sev:P1 [seo-content] — Rumelt/Kalbach/Gold/Kim/Martin/Perri applicati ai 14 articoli e alle 5 pagine: diagnosi→mandato promosso da tutte le lenti; criticità unanimi su misura (nessun lead event definito, mailto nudo, `[dato da raccogliere]` senza owner) e IA interna (numeri di backlog come indirizzi). Consolidato: PED — Ordine di lettura (journey), H2 diagnosi art. 7 e trade-off art. 8, hard rule Cadenza CTA, bozza blocco 16, raise in 17/18, criterio Qualifica conversazioni, Ondata 1 1·2·4 come discovery, Prossimi passi 6–8; sito — «Per chi non è» in home, sezione «Come si vive, in pratica» (primo trimestre) in approccio, FAQ «Quanto costa» in carlo (+FAQPage sync e fix @id), esito dichiarato nella mappa in contatto.
 - **Prove:** 1
-- **Fonti:** sessione-hindsight-integrazioni
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-11 · ultimo 2026-12-11
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-004 · HAL
+## OBS-004 · Progetto
 
-- **Credenza:** Un test scritto a memoria dell'API (chiavi `unchecked`, nome costante `CHANGELOG_TODO`) fallisce contro l'impl reale: far scorrere i test appena scritti, non a fine batch.
+- **Credenza:** **SL-1221-02 · Lente Gold rinviata su indicazione utente: azioni di misura e prove in ToDo, non applicate** stato:aperta sev:P1 [seo-content] — al /learn ! del 2026-12-21 l'utente chiede di tralasciare la lente evidence/data: restano aperti in ToDo.md — piano raccolta `[dato da raccogliere]`, lead event + attribuzione articolo→conversazione, prova on-page per il «dopo» di home e sostenibilità, bozza item 6, pezzi outreach/beta 19–20·23–24.
 - **Prove:** 1
-- **Fonti:** sessione-hindsight-integrazioni
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-11 · ultimo 2026-12-11
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-005 · HAL
+## OBS-005 · Progetto
 
-- **Credenza:** Cascata estrattori su pagina JS: fetch-ripulito + scrape(91)+render(60)+html_path(60) → parser stdlib sull'HTML grezzo (88 KB) salva la lettura; regola «due fallimenti, poi parser». Riversato in tool-pitfalls §nuova + §Output lunghi.
+- **Credenza:** **SL-1221-03 · read_file può restituire contenuto «ripulito»/fantasma su file grandi: ancore edit solo da grep/sed su disco** stato:aperta sev:P2 [harness] [zed] [pitfall] — in sessione la stessa riga di `docs/carlo/ped-proposta.md` è cambiata tra letture (titoli di articoli mai presenti nel file, scalette diverse): gli edit falliti lo hanno dimostrato. Procedura consolidata: prima di ogni edit_file su quel documento, verificare l'anchor esatto con `sed -n 'X,Yp'` o `grep -n`; mai fidarsi di anteprime troncate dal tool.
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-006 · HAL
+## OBS-006 · Progetto
 
-- **Credenza:** Conoscenza embedding.in 2026-11-10 (decision skill baked nei pesi: solve chiusa ΔW, teacher vegaml→student 0.8B) versata in 13 carte: gateway `HT-077`…`HT-080`, hal_system1 `T-B4C0D`/`T-F04DB`/`T-3E1A5`/`T-7C15E`/`T-C4B17`, hal_system2 `T1-08`/`T2-31`, hal_vegaml `VG-01`/`VG-02` (ToDo.md creato); docs/37 (`HT-079`) designato fonte unica dei numeri — anti-bloat.
+- **Credenza:** **SL-1221-04 · Le decisioni del 2026-12-21 sull'audit oracoli: pubblicare tutto il PED insieme, qualifica solo interna, attribuzione ?ref + calendario** stato:canone sev:P1 [seo-content] — superano la discovery a ondate di SL-1221-01: i 15 pezzi escono insieme come base organica e rete ipertestuale (link `/blog/<slug>/` con titolo come anchor, niente numerazione di lettura online). Criterio qualifica conversazioni: telemetria interna, mai sul sito. Attribuzione: `?ref=<slug>` nei link CTA-A (10, 17, promossi 5 e 11), JS in `/contatto/` che lo inietta nel mailto e nel pulsante prenota (BOOKING_URL da configurare; vuoto = pulsante nascosto). Mini-calcolatori JS (7, 8, 11, 12): input solo dell'utente, calcolo nel browser, nessun benchmark precaricato — coerente con l'anti-fuffa. Umami cookieless: consigliato, in valutazione (ToDo).
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #continuos-fit, #feature
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-007 · HAL
+## OBS-007 · Progetto
 
-- **Credenza:** Famiglia «path fuori radice» promossa in `tool-pitfalls.md` (2ª occorrenza): read_file PNG → copia in workspace; cd sibling → path assoluti; edit esterni → python heredoc con `assert raw.count(anchor)==1` + ricognizione `cat -A`
+- **Credenza:** **SL-1221-05 · Lente Gold riaperta con sole fonti primarie verificate: motore di ricerca via fetch/playwright inaffidabile, funziona curl diretto su istat.it + pdftotext** stato:canone sev:P2 [seo-content][harness] — consolidate in `docs/carlo/ped-fonti-gold.md`: ISTAT Impresa e ICT 2024/2025 (verificati il 2026-12-21 (AI 5,0→8,2→16,4%; gap 37 punti; competenze frenano ~60%) per art. 9/17/18; Gartner 30% GenAI abbandonati (2024) e MIT NANDA 95% pilot senza P&L (2025) per art. 5/18. Bain 3%, HBR meetings, Ahrefs, Gallup e la survey ISTAT pratiche di gestione NON risaliti in sessione (bot-block): elencati come candidati da verificare, vietato citarli. Il 70%-strategie-falliscono è statisticamente orfano: escluso esplicitamente. Procedura: per fonti su istat.it/MDN/PDF pubblici usare terminal curl (IP locale) + pdftotext, non il tool fetch che passa da un proxy che rompe le query.
 - **Prove:** 1
-- **Fonti:** sessione-selettore-qwen4
-- **Tag:** #harness, #learn
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-008 · HAL
+## OBS-008 · Progetto
 
-- **Credenza:** Flusso canonico selettore Zed in hal_system2: gate `gateway_config.zed.enabled`, capacità dal `gateway_config` del catalogo (assenti ⇒ tools:false), `--apply` perde commenti JSONC, restart orchestrator dopo edit `providers.yaml`, mai esporre id non armato (provider_not_armed = Zed «unexpected error»)
+- **Credenza:** **SL-1221-06 · Canale esterno completamente interrotto il 2026-12-22: i cinque nuovi topic restano candidati, non numeri** stato:aperta sev:P2 [harness][seo-content] — fetch, curl e playwright vengono tutti riscritti verso URL proxy con firma non valida (403 SignatureDoesNotMatch), a differenza del 2026-12-21 in cui curl+pdftotext su istat.it funzionava. Sostenibilità (CSRD/Eurostat SDG/Oxford/CDP/BES), strategia (WMS/ISTAT pratiche), esecuzione (HBR/PMI/HBS), output-outcome (ProductFocus/DORA), agility (BCG/State of Agile) + Bain/Gartner-17/Ahrefs/Gallup: mappati in `docs/carlo/ped-fonti-gold.md` con URL primario, cifra attesa e pezzo destinazione. Alla prima sessione con rete funzionante: verifica in un'ora con curl+pdftotext e spostamento nel blocco "verificate"; nel frattempo nessun numero di questi topic entra negli articoli.
 - **Prove:** 1
-- **Fonti:** sessione-selettore-qwen4
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-009 · HAL
+## OBS-009 · Progetto
 
-- **Credenza:** ID di ToDo in gara (4 repo): `HT-071` rinumerata tra letture, `T2-29`/`T2-30` occupati durante la scrittura, `T-CF110` chiuso tra scan e patch → alloca max+1 nello stesso processo read-modify-write; dopo la scrittura grep+uniq -d. Riversato in tool-pitfalls §Sessioni parallele.
+- **Credenza:** **SL-1221-07 · Calendly è lo strumento di prenotazione: catena ?ref→utm_source chiusa, CTA-A consolidata su 5·10·11·17** stato:canone sev:P2 [seo-content] — 2026-12-22: l'utente dichiara Calendly come booking tool; script `/contatto/` aggiornate (ref dell'articolo → utm_source + utm_medium=ped sull'URL dell'evento Calendly; mailto con [slug] nell'oggetto; pulsante Prenota nascosto finché BOOKING_URL è vuoto). Definito il lead event nel documento: conferma Calendly o mailto col ref, un registro interno a righe (data, slug, canale, esito) — niente dashboard finché il registro manuale regge. CTA-A verificata su articoli 5, 10, 11, 17 (righe CTA con ref dedicati). Manca solo l'handle dell'evento Calendly (ToDo P1).
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-010 · HAL
+## OBS-010 · Progetto
 
-- **Credenza:** Pitfall edit_file: old_text non verbatim (placeholder `{G[...]}` di f-string) passa col fuzzy e scrive la spazzatura — «Edited successfully» ≠ contenuto; canone grep-del-token dopo ogni edit. Riversato in tool-pitfalls §Batch edit_file.
+- **Credenza:** **SL-1221-08 · Nomenclatura servizi: «sessione di chiarezza» → «sessione di diagnosi»; la call gratuita resta «call di ascolto»** stato:canone sev:P2 [seo-content] — 2026-12-22: l'utente boccia «sessione di chiarezza» (suona male in italiano). Rinominato il servizio d'ingresso in «sessione di diagnosi», che è la parola già dominante nel posizionamento (art. 2, raise di 17, «diagnosi prima della roadmap»): unifica PED (4 righe CTA-A «sessione di analisi», calendario Launch, item 23) e sito (approccio, FAQ carlo + JSON-LD, contatto); il bottone Calendly diventa «Prenota la call di ascolto», nome che la FAQ già dava alla prima call gratuita. «Chiarezza» resta solo come sostantivo generico nel copy. Regola: ogni servizio nominato deve usare la stessa parola che gli articoli promettono.
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-011 · HAL
+## OBS-011 · Progetto
 
-- **Credenza:** Regola 7 applicata a posteriori: batch ToDo da doc esterno → riga `Delta … da <fonte> (<URL>)` in testa a ogni file + vincoli/non-applicabili; aggiunta nei 4 ToDo.
+- **Credenza:** **SL-1221-09 · Booking: Proton Calendar al posto di Calendly; l'attribuzione torna tutta sulla mail** stato:canone sev:P2 [seo-content] — 2026-12-22: l'utente sceglie Proton Calendar (ecosistema già in uso). Proton condivide le disponibilità in sola lettura ma non produce report/UTM: rimossa l'iniezione utm_source dallo script /contatto/, il pulsante diventa «Vedi le disponibilità», il lead event è la mail con [slug] in oggetto (o call fissata dopo disponibilità). Registro interno a righe, niente dashboard. Non verificabile in sessione (rete in 403): se Proton aggiunge slot di prenotazione diretti, aggiornare il commento dello script — la variabile BOOKING_URL resta il punto unico.
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #learn
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** oracoli-ped-sito
+- **Tag:** —
+- **Cycle:** prima 2026-12-21 · ultimo 2026-12-21
 
-## OBS-012 · HAL
+## OBS-012 · Progetto
 
-- **Credenza:** Review `impersonate` kentbeck+karpathy → correzioni confermate e inglobate nelle carte: eval-before-solve (`T-3E1A5`+`T-F04DB` infrastruttura di feedback prima della solve), power gate n≥1000 alla promote, canario a tre braccia base/baked/baked+vega con metrica accuracy-per-ms/VRAM, defer MCP-tools/export (`T-7C15E`/`HT-078`/`VG-02`) dopo la seconda esecuzione manuale, esperimento iniziale in worktree.
+- **Credenza:** **SL-1230-01 · Omnibus (Dir. UE 2026/470) sposta il territorio ESG: hook = filiera, non legge** stato:canone sev:P1 [esg][seo-content] — dal 1/1/2027 l'obbligo di rendicontazione vale solo per imprese >1.000 dipendenti e >450 mln €; le PMI escono dall'obbligo e per le «imprese protette» di filiera lo standard volontario VSME fissa il tetto alle richieste dei grandi. Consolidato 2026-12-30 in: `docs/carlo/posizionamento.md` §8.1 (fatti, quattro conseguenze sulla domanda, posizionamento offerta, hook, falsificatore 90g), `docs/carlo/sinergie/ecomate.md` (aggiornamento + target/test), `carlogandolfo_it/sostenibilita/` (hero, nuova sezione domanda 2027, callout partner, meta). Satellite: headline e bio intoccati. Cifre da segnalazione utente 2026-12-29, da validare in GUUE (EUR-Lex irraggiungibile in sessione; voce ToDo aperta).
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** omnibus-esg
+- **Tag:** —
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-013 · HAL
+## OBS-013 · Progetto
 
-- **Credenza:** Tariffe crediti Token Plan Qwen non pubblicate: regola derivata 1 credito ≈ $0,0025 valore PAYG (verificata su esempio qwen3.6-plus, rapporti 6,02/6,0); misura empirica da screenshot console: blended 13,6 cr/1M → flash TP ≈ 1/28 di qwen4 PAYG
+- **Credenza:** **SL-1230-02 · Seconda osservazione read_file disallineato dal disco (ref SL-1221-03)** stato:aperta sev:P2 [harness][zed][pitfall] — `read_file` su `docs/carlo/posizionamento.md` ha restituito una revisione diversa da quella su disco (numerazione sezioni, §8 Territori con righe inesistenti): il primo batch `edit_file` fallito con àncore incoerenti col file reale. Rimedio riuscito: ricostruire TUTTE le àncore via terminal (`cat -n`/`grep`) prima di ogni batch, mai fidarsi della finestra di `read_file`. Due osservazioni nel repo (2026-12-21, 2026-12-30): candidato per tool-pitfalls HAL §Strumenti: risultati replay/stale — serve la seconda sessione/progetto per promuovere.
 - **Prove:** 1
-- **Fonti:** sessione-selettore-qwen4
-- **Tag:** #docs, #qwencloud
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** omnibus-esg
+- **Tag:** —
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-014 · HAL
+## OBS-014 · Progetto
 
-- **Credenza:** `learn_consolidate.py` parsea SOLO il log strutturato `agents/session-learnings.md` (sezioni `## [data]`): passargli il registro prose `product/session-learnings.md` azzera `observations.jsonl` senza errore — controllare il diff git dopo il run
+- **Credenza:** **SL-1230-03 · Subrepo ignorato fuori dall'indice file-tools: siti in editing via python one-shot** stato:canone sev:P3 [harness][zed][site] — `carlogandolfo_it/` è gitignored nel hub e repo git autonomo: `edit_file`/`write_file` rispondono «path not found» (relativo e assoluto) mentre `read_file`/`cat` leggono. Procedura validata 2026-12-30 (fix `/sostenibilita/`): script python one-shot in `scripts/` con àncore per pattern + `assert count==1` + `.bak`, verifica `git -C carlogandolfo_it diff` + parser HTML; rendering locale con `playwright_navigate serve` e `http.server --bind 127.0.0.1 --directory`, URL con `index.html` esplicito (cartella con slash finale → 404, 1ª osservazione [zed]). Consolidato in `docs/operativo.md` § Editing markdown in questo repo.
 - **Prove:** 1
-- **Fonti:** sessione-selettore-qwen4
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Fonti:** omnibus-esg
+- **Tag:** —
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
 ## OBS-015 · Progetto
 
-- **Credenza:** nessuno — lavoro multi-repo HAL (hal_gateway + hal_system1/hal_system2/hal_vegaml, carte versate nei ToDo proprietari)
+- **Credenza:** **SL-1230-04 · Recurrence: esito edit_file ≠ contenuto applicato; reflow prettier su batch fallito** stato:canone sev:P4 [harness][zed] — batch di 5 edit con index 0 fallito: i 4 precedenti restano applicati (non-atomicità, già in canone HAL); il diff «riuscito» di 124 righe era SOLO reflow del formatter (`git diff -w` 24/24 cosmetico, contenuto integro). Riconferma: verificare ogni scrittura con grep del token voluto + `git diff -w`, mai con l'esito del tool.
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
+- **Fonti:** omnibus-esg
 - **Tag:** —
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-016 · HAL
+## OBS-016 · Progetto
 
-- **Credenza:** read_file rifiuta path fuori progetto (assoluto e non), terminal no: edit dei ToDo sibling via python heredoc con anchor count==1 assertiti — riconferma della famiglia «path fuori radice» già promossa in 1.11.2, nessuna nuova riga.
+- **Credenza:** **SL-1230-05 · Recurrence (cross-tool): producer→consumer nella stessa risposta esegue lo script vecchio** stato:canone sev:P4 [harness][zed][pitfall] — `write_file` v2 + `terminal python3 script` nello stesso batch parallelo: il terminale ha eseguito la v1 ancora su disco (assert «2 found» bug già corretto in v2). Riconferma la regola di canone HAL: catena A-produce→B-consuma = risposte separate, sempre.
 - **Prove:** 1
-- **Fonti:** sessione-bake-decision-skill
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-13 · ultimo 2026-12-13
-
-## OBS-017 · HAL
-
-- **Credenza:** **Ambito:** Progetto
-- **Prove:** 1
-- **Fonti:** sessione-graph-refresh-learn
+- **Fonti:** omnibus-esg
 - **Tag:** —
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-018 · HAL
+## OBS-017 · Progetto
 
-- **Credenza:** **Anchor di `edit_file` costruito da testo letto in finestra tronca** — la frase della bullet §Shell che davo per certa (da un `sed` reso come «process…») non esisteva nel file: assert python ha evitato la scrittura; riversato in tool-pitfalls §Output lunghi (finestre read_file e numerazione inaffidabili). (hal_gateway 2026-12-14)
+- **Credenza:** **SL-1230-06 · Hub che è repo git: riga «Versionamento» di harness L2 obsoleta** stato:canone sev:P3 [harness] — la skill registrava «**non** è un repository git» (2026-09-15); `git rev-parse --show-toplevel` = `/var/www/carlogandolfo`, commit fino a `0fa661c` (verifica 2026-12-30). Corretto in `harness-carlogandolfo` 1.0.3: riga riscritta + nota sul subrepo `carlogandolfo_it/`.
 - **Prove:** 1
-- **Fonti:** sessione-veilab-cycle-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
-
-## OBS-019 · HAL
-
-- **Credenza:** **Cosa:** dopo una compaction il riepilogo si comporta come fonte di verità: in sessione i claim ereditati (carry=18 vs 19 reale, carte HT-060/HT-061 mai nate, «il file ha già il bullet») hanno prodotto un `git checkout HEAD -- work-graph.md` distruttivo su presupposti stale e un'append duplicata poi disinnescata. Il troncamento da multibyte aggrava il quadro: il render mostra "2Ă—" al posto di "2×" e riga sola per output da 40 righe.
-- **Prove:** 1
-- **Fonti:** sessione-graph-refresh-learn
+- **Fonti:** omnibus-esg
 - **Tag:** —
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-020 · HAL
+## OBS-018 · Progetto
 
-- **Credenza:** **Destinazione:** skill
+- **Credenza:** **SL-1230-07 · Errore di rete transitorio ≠ autenticazione rotta** stato:canone sev:P3 [harness][pitfall] — clone GitHub con `GnuTLS recv error (-110)` e `gh auth status` «Failed to log in» ma `gh api user` OK e host raggiungibili: il token è valido, la rete è instabile. Mai dichiarare «GitHub irraggiungibile» senza preflight (`curl -sI https://api.github.com` + `gh api user`); riprovare dopo pochi secondi. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe]
 - **Prove:** 1
-- **Fonti:** sessione-graph-refresh-learn
+- **Fonti:** omnibus-esg
 - **Tag:** —
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-021 · HAL
+## OBS-019 · Progetto
 
-- **Credenza:** **Evidenza:** `wc -l` .tp-view.txt =53 vs `cat` = 5 righe; `grep -c ghost-file` = 0 contro il bullet «Ghost-file» presente (caso Maiuscole); TP in WT = HEAD + esattamente 2 insert (nessuna lost update, misurato).
+- **Credenza:** **SL-1230-08 · PR fantasma: chiusa ≠ merged, il contenuto può arrivare da altro head** stato:canone sev:P3 [harness][git] — PR(draft, head `__verify_noop__`) ancora aperta a contenuto già mergiato via PRda branch diverso. Verificare l'integrazione con l'equivalenza di tree (`git rev-parse main^{tree}` vs head), non con l'etichetta della PR; `delete_branch_on_merge` off lascia i branch sul remote anche dopo il merge. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe]
 - **Prove:** 1
-- **Fonti:** sessione-graph-refresh-learn
+- **Fonti:** omnibus-esg
+- **Tag:** #3, #4
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
+
+## OBS-020 · Progetto
+
+- **Credenza:** **SL-1230-09 · Branch-spazzatura delle runs di verifica** stato:canone sev:P3 [harness][git] — `__verify_noop*`, `__stop__`, `copy/precisazioni-casi-2..8`: duplicati lasciati da retry automatici di push. Regola: le runs di verifica/strumentazione non creano ref nei repo condivisi; cleanup = controllare le head ref delle PR aperte prima di cancellare, `git push --delete`, poi `fetch --prune`. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe]
+- **Prove:** 1
+- **Fonti:** omnibus-esg
 - **Tag:** —
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
 
-## OBS-022 · HAL
+## OBS-021 · Progetto
 
-- **Credenza:** **Recidiva «no-op che scrive snapshot stale»** — edit fallito = -9 righe (4 bullet recenti cancellate) con diff verosimile; ripristino `git checkout HEAD` + python bridge, oracolo `git diff --stat HEAD`. Conferma il canone 2026-12-10, nessuna regola nuova. (hal_gateway 2026-12-14)
+- **Credenza:** **SL-1230-10 · Cherry-pick vuoto = fix già integrato; clonazioni vecchie ingannano** stato:canone sev:P3 [harness][git] — i due fix mobile (griglia hero, menu mobile) risultavano «non integrati» su un clone vecchio in `~/tmp`: in `main` c'erano già, e il working tree andava verificato con grep sul file, non sul messaggio del commit. Regola: `fetch`/refresh dei cloni prima di operazioni su branch datati; il sito non ha CI, il deploy è rebuild locale dell'immagine Docker. Appreso da sessione `/learn` omnibus-esg del 2026-12-30. [learn:safe]
 - **Prove:** 1
-- **Fonti:** sessione-veilab-cycle-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
-
-## OBS-023 · HAL
-
-- **Credenza:** **Ricensimento pre-commit ribalta lo scope**: hal_laya sporco di WIP altrui a turno, pulito al commit (sessione parallela ha landato 09a83605 e pushato). Nessun file foresto assorbito; il «re-check immediatamente prima» funziona. (hal_laya 2026-12-14)
-- **Prove:** 1
-- **Fonti:** sessione-veilab-cycle-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
-
-## OBS-024 · HAL
-
-- **Credenza:** **Stato:** risolto in sessione
-- **Prove:** 1
-- **Fonti:** sessione-graph-refresh-learn
+- **Fonti:** omnibus-esg
 - **Tag:** —
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
-
-## OBS-025 · HAL
-
-- **Credenza:** **Target proposto:** `tool-pitfalls.md` §Output lunghi e §Strumenti replay/stale (promosso con HT-053, learn 1.11.7)
-- **Prove:** 1
-- **Fonti:** sessione-graph-refresh-learn
-- **Tag:** —
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
-
-## OBS-026 · HAL
-
-- **Credenza:** **`/commit all` non significa «tutto»**: `.cycle-skill.md` (dump snapshot skill cycle) e `inbox/tmp-billing/` (PNG billing) = provenienza estranea, esclusi dalla P-list e dichiarati all'utente.
-- **Prove:** 1
-- **Fonti:** sessione-veilab-cycle-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-14 · ultimo 2026-12-14
-
-## OBS-027 · HAL
-
-- **Credenza:** **Assenza falsa da canale in replay** — grep/letture hanno risposto `0`/`None` a contenuto ESISTENTE e commitato (carta tool-eval con GEPP, pin con tool-eval); le ri-scritture non hanno fatto danni solo perché idempotenti con pre-guardia. Canone: in sessione degradata ogni scrittura è `if x not in s`, e la verità post-commit si misura con `git show HEAD:<file> | grep -c`, non con cat/read sullo stesso canale. (hal_gateway, 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-028 · HAL
-
-- **Credenza:** **Canale tool in replay cross-sessione (peggior registro)** — read_file/terminal hanno restituito ripetutamente output di chiamate precedenti: righe del CHANGELOG learn (1.5.3) su comandi che aprivano altri file, `not found` su file esistenti, chunk identici tra comandi diversi. Mitigazioni validate: marcatore-tempo (`echo X-$(date +%s)`) prima del dato, copia nel workspace + read, `grep -c`/`wc -l` come oracolo, python heredoc con assert prima di ogni sostituzione. (hal_gateway 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-029 · HAL
-
-- **Credenza:** **Contratto producer → consumer della calibrazione (T-CONS1)** — change del payload di `fit_calibrate.py` (chiavi famiglie) rese orfano l'artefatto `calibration-v1.json`: `laya_gate.py` lo respingeva con `sha-mismatch` (banda statica) pur con gate verde sul producer. Il bug era nel producer, non nel consumer: rigenerare nella stessa transazione e verificare `check-calibration`. Riversato in laya §Fit punto 7 (v2.5.1). (hal_system1/hal_gateway 2026-12-18)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-030 · HAL
-
-- **Credenza:** **Hash di commit citato in una carta ≠ fatto: è un claim sul repo** — la carta HT-086 (ToDo hal_system1) e il riepilogo asserivano «chiusa con commit 710d457: gate 5 casi verdi». `git log 710d457` → inesistente; `git show --stat e97e346` (l'altro hash citato) → nessun test nel commit; suite reale → 500 passed senza il test «asserito». La carta è stata riaperta e il lavoro rifatto vero (admin gate + 3 test). Regola: prima di chiudere o fidarsi di un riferimento a commit, verificarlo con `git log -1 <hash>` e `git show --stat`; un hash che non risolve è un fake-checkpoint, trattarlo come claim non misurato. (hal_system1/hal_gateway 2026-12-18)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-031 · HAL
-
-- **Credenza:** **Helper di voto: posizione e oracolo** — `auto_vote_commit.py --hash --expected` vive in `/var/www/hal_system1/scripts/`; nessun `commit-vote.sh` nel canone (l'output «ricordato» era replay). Oracolo: `laya_calls` nel DB bind-mount `/var/www/hal_state/laya/data/log.sqlite`, `outcome=None` ⇒ voto da recuperare in sessione. Prima di invocare un helper «ricordato»: `ls` sul path. (hal_gateway, 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-032 · HAL
-
-- **Credenza:** **I tool `laya_*` di Zed sono un processo stdio, non il container** — la configurazione MCP lancia `services/laya/mcp_laya.py` a mano (~/.config/zed/settings.json): una modifica alla registry boundary NON è viva nel processo finché il server MCP non riparte; nel re-run dei 5 casi l'effetto osservato è della glossa nuova (passa nelle opzioni), non della regola. Verificare quale percorso serve la chiamata prima di attribuire i margini a una modifica deployata. (hal_gateway 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #decision-plane
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-033 · HAL
-
-- **Credenza:** **Phantom call post-compact nel mio stesso canale** — turni chiusi con chiamata mai eseguita e chiamata «fantasma» (parametri troncati, `cd` assente) rigenerata dal mio draft stale nel riassunto, mai dall'output tool. La classe era già in canone (§Chiusura di turno, tool-pitfalls): estesa al sub-caso chiamata inventata dal resumption + riga in §Fit/§Output. Verifica finale sempre `git diff --stat HEAD` (cattura anche il no-op che cancella: -12 righe reali, ripristino `git checkout HEAD -- <file>` + bridge python con assert). (hal_gateway 2026-12-18)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-034 · HAL
-
-- **Credenza:** **Playwright-bridge per letture** — quando terminal/read_file/grep sono tutti in replay, l'unico canale fresco è `playwright_navigate`+`serve http.server` del workspace: server muore al teardown (serve+porta per ogni lettura), file senza estensione → «Download is starting» (servirli `.txt`), `content_truncated:false` = attestazione d'integrità. (hal_gateway, 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-035 · HAL
-
-- **Credenza:** **Test preesistente che asserisce il bug** — `test_laya_mcp_http_second_opinion.py` usava `"answer"` nel payload fixture mentre il codice legge `"answers"` (guardia `if not ans` → ladder sempre silente): passava on-bank solo perché None early-return. Sui payload corretti il test andava rosso: fixture allineata al contratto, non il contratto alla fixture. (hal_system1 2026-12-18)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-036 · HAL
-
-- **Credenza:** **`$RANDOM` è vuoto in dash** — `echo COPIED-$RANDOM` → «COPIED-»: il terminal è sh/dash, i marcatori di freschezza vanno fatti con `$(date +%s)` o aritmetica POSIX. (hal_gateway 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-037 · HAL
-
-- **Credenza:** **`next=N57` verso un nodo inesistente** — l'handoff cycle puntava a un id mai esistito nella tabella rv1216 (N56→N58) e il bug ha attraversato due commit: ogni riferimento incrociato nei record di stato (node id, path, hash) va riaffermato con grep sul bersaglio vivo al momento della scrittura, non a memoria di generazione. (hal_gateway, 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-038 · HAL
-
-- **Credenza:** **auto_vote_commit: solo hash osservati integralmente** — due hash «ricordati» da render troncati sono risultati ignoti al server; il fallback corretto è saltare il voto, mai ricostruirli da memoria. (hal_gateway 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-039 · HAL
-
-- **Credenza:** **pytest bare dalla root = falsa suite rossa** — `python3 -m pytest` senza path raccoglie `agents/vendor/**` (google-skills, import a livello di modulo `promql_parser`) → INTERNALERROR ~14 errori che non riguardano i test. Gate = `make test-unit` o `pytest tests/<file>`; un «rosso» da collezione si diagnostica prima di cardarlo. (hal_gateway, 2026-12-16)
-- **Prove:** 1
-- **Fonti:** sessione-cycle-n38-n40-learn
-- **Tag:** #harness
-- **Cycle:** prima 2026-12-16 · ultimo 2026-12-16
-
-## OBS-040 · HAL
-
-- **Credenza:** **Assenze dichiarate da memoria → oracoli meccanici** — per tutta la sessione le letture del canale tool hanno frammentato righe (lezione già in canone); la variante nuova è l'assenza: `find` senza risultati su un file che poi `wc -l` conferma esistente, o `ls agents/scripts/agent-commit.sh` vuoto mentre il canonico vive in `agents/a-agentzero/scripts/`. Ogni «non esiste» prima di una carta chiusa o di un fix richiede il secondo oracolo (`find` per nome, `git ls-files`) in una chiamata separata. P1.
-- **Prove:** 1
-- **Fonti:** sessione-todo-graph-learn-notturna
-- **Tag:** #canale, #verifica
-- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
-
-## OBS-041 · HAL
-
-- **Credenza:** **Canale tool instabile → prove su file, non su echo** — output troncati a una riga, replay di risultati precedenti, exit code mescolati tra chiamate parallele: ogni asserzione di stato (file scritto, patch applicata, test verde) va misurata con comando dedicato e marker unico (`RC=$?` su riga separata, `grep -c` su file), mai fidandosi dell'ultimo frammento visibile; sweep CJK a chiusura (anche sui testi propri: un ideogramma CJK sfuggito nell'handoff e ripulito). P1.
-- **Prove:** 1
-- **Fonti:** sessione-ht075-consumer
-- **Tag:** #canale, #verifica
-- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
-
-## OBS-042 · HAL
-
-- **Credenza:** **Manopola morta nel posto sbagliato (VEGA_BAND)** — il compose dichiarava `VEGA_BAND: "0.08"` nel blocco laya-mcp, ma il facade non legge quella variabile (la banda vive nel servizio vegaml, default 0,55): una taratura così è invisibile — 58/102 astensioni con il knob «a 0,08» mai consultato. Regola: ogni env va nel servizio che lo legge, e una taratura claimata richiede grep del reader prima di essere considerata attiva. Il knob giusto per il facade era `VEGA_LADDER_TIMEOUT` (tarato 6s su n=102: p50 2,6s, p95 4,8s). P1.
-- **Prove:** 1
-- **Fonti:** sessione-ht075-consumer
-- **Tag:** #config, #ops
-- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
-
-## OBS-043 · HAL
-
-- **Credenza:** **Pattern gitignore nudi che inghiottono directory (hal_gateway, e65dc28)** — quattro righe `argparse/os/re/sys` (intenzionate per gli artefatti PostScript delle preview PDF) senza prefisso corrispondevano a QUALSIASI path con quei nomi a ogni profondità: `scripts/os/`, `scripts/sys/`, `tests/re/`, `agents/scripts/os/` risultavano ignorati, invisibili a `git status` e a `check-ignore` frettoloso — e intanto 12 MB × 8 di .ps reali (nomi modulo Python, output `gsc`/`pdflatex` in radice e in `agents/`) ristagnavano untracked. Regola: i pattern di artefatti generati vanno ancorati (`/nome`, `/dir/*` o estensione) e ogni pattern nudo nel .gitignore è un debito: verificare con `git check-ignore -v <path>` su directory note prima di asserire «la directory non esiste». P2.
-- **Prove:** 1
-- **Fonti:** sessione-todo-graph-learn-notturna
-- **Tag:** #git, #igiene
-- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
-
-## OBS-044 · HAL
-
-- **Credenza:** **Rificorrenza fixture-buggy (T-PRB4S → T-8E3F1)** — il restate delle 19:00 ha committato 4 file mentre il worktree ne conteneva 2 (diff vuoto), e il `rm -f` via bash -c sembrava riuscito su file rimasti sul disco: stesso vettore, canale di lettura/writing che risponde a stato cache anziché a disco. Mitigazione applicata: dopo ogni write/rm, verifica indipendente (`test -e`, `git status --short`) prima di asserire; mai fondare il commit su echo interno dello script di patch. P1.
-- **Prove:** 1
-- **Fonti:** sessione-todo-graph-learn-notturna
-- **Tag:** #canale
-- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
-
-## OBS-045 · HAL
-
-- **Credenza:** **Sessione parallela sullo stesso worktree (analyze_telemetry.py)** — tra la lettura dell'anchor e l'applicazione della patch un'altra sessione ha sovrascritto due volte il file (+54 poi +147 righe, WIP `cost_per_task` con CJK): il patch con anchor assertati ha fallito in modo sicuro (nessuna scrittura parziale). Ricetta applicata: variante da `git show HEAD:<file>` (blob surgery §6), commit a index isolato, poi re-inject della propria patch via `git merge-file` per preservare la WIP altrui nel worktree; «HEAD == sha nota» riverificato immediatamente prima di `update-index`. P1.
-- **Prove:** 1
-- **Fonti:** sessione-ht075-consumer
-- **Tag:** #canale, #git
-- **Cycle:** prima 2026-12-18 · ultimo 2026-12-18
-
-## OBS-046 · HAL
-
-- **Credenza:** **Divergenza dopo land parallelo** — il land del worktree HT-090 ha pushato fee36be mentre il master locale aveva commit non pushati: status «avanti 1, dietro 1»; recupero lineare con `git rebase origin/master` (mai merge di riconciliazione su master canone), push verificato. P2.
-- **Prove:** 1
-- **Fonti:** sessione-sync-figli-harness-hal
-- **Tag:** #git
-- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
-
-## OBS-047 · HAL
-
-- **Credenza:** **Il pin del figlio è artefatto derivato dal bump del padre** — re-pin [sync:safe] degli 8 L1 concluso green, ma il bump patch di a-harness (1.12.4→1.12.5) lasciava STALE la project-skill harness-hal: lo prende solo `make -C agents version-chains` (il root Makefile non ha quella regola, la cintura pre-commit del root da sola non basta). Regola: dopo transazioni di versioni, chiudere con version-chains + re-pin dei figli STALE (bump+changelog+toth) nello stesso commit. P1.
-- **Prove:** 1
-- **Fonti:** sessione-sync-figli-harness-hal
-- **Tag:** #canone, #versioni
-- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
-
-## OBS-048 · HAL
-
-- **Credenza:** **`--ff-only` non è un'opzione di `git push`** — flag di pull/merge: «opzione sconosciuta ff-only» + usage; la push rifiuta già i non-FF di default e la verifica canonica è ls-remote (land usa push nuda). Insidia: l'usage troncato nel tail mascherava il fallimento, la verità è `git status -sb` dopo la catena. P2.
-- **Prove:** 1
-- **Fonti:** sessione-sync-figli-harness-hal
-- **Tag:** #git
-- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
-
-## OBS-049 · HAL
-
-- **Credenza:** **`agent-commit.sh -m` vuole il path del file-messaggio, non la stringa** — nella transazione re-pin 8 L1 (hal_gateway) un `-m "testo..."` ha prodotto «file messaggio inesistente», nessun commit, uscita morbida: la catena con push a valle riportava «Everything up-to-date» — falso successo. Regola: messaggio sempre via file con path assoluto (`printf … > /tmp/x.msg`), e dopo `agent-commit.sh` verificare HEAD (`git log --oneline -1`) prima di pushare. P1.
-- **Prove:** 1
-- **Fonti:** sessione-sync-figli-harness-hal
-- **Tag:** #canone, #git
-- **Cycle:** prima 2026-12-29 · ultimo 2026-12-29
+- **Cycle:** prima 2026-12-30 · ultimo 2026-12-30
