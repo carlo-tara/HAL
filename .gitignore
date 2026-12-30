@@ -47,6 +47,7 @@ __pycache__/
 
 # Fonte libro (19.9MB): resta fuori; l'analisi docx è il deliverable
 docs/AgenticDesignPatterns/*.pdf
+docs/AgenticDesignPatterns/*.docx
 
 # Scratch temporaneo di sessione in inbox (screenshot, diff, msg di lavoro)
 inbox/tmp-*/
