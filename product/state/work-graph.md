@@ -5,9 +5,9 @@
 - multi_cycle: true
 - mode: graph
 - why_mode: rv 2026-11-09 — non è Loop: 3 BC con owner e write-set distinti (Benchmark, Observability & Retention, System 1 Laya), dipendenza interna (N30 prerequisito di N31) e fan-out indipendente con gate umani multi-ora da rendicontare; grafo = orchestrazione deterministica, non runtime (pin graph-loop-source: reference non risolta nel bundle 2026-11-09, segnalare a /sync). Storicizzato rv 2026-10-28/29: 5 BC, motivazione originaria nelle tabelle.
-- goal: rv 2026-12-29 — chiudere i 7 nodi agent: N78 (HT-097 `make eval-suite`) è la spina e sblocca N79 (HT-098 shadow, da coordinare con hal_system1 che ha già chiuso il loop come N63/HT-080) e N80 (HT-099 scheda tool-eval, hook a N47); N77 (HT-091 guardrail as code) indipendente; N58 (HT-063) riesame; N40 (HT-033) e N70 (HT-081) blocked. Gate `make test-unit` a 0, un nodo = uno slice ≤4 file o WAIVER, voce ToDo [x] a nodo concluso. Storicizzato rv 2026-12-11/12-18.
+- goal: rv 2026-12-30 — chiudere i nodi agent: N81 (HT-101 budget finestra per thread, in corso in sessione parallela), N80 (HT-099 scheda tool-eval, non più bloccata dalla spine), N49 (HT-039), N44 (HT-037), N53 (HT-054), N70 (HT-081 registro `laya_bake_*`), N82 (HT-082 approvazione bozza docs/38); umani: N32/N51 (HT-005), N35/N52 (HT-011), N41 (HT-023), N50 (HT-042), N66 (HT-072 scelta opzione), N83 (HT-083 ricalibrazione post-bake). Gate `make test-unit` a 0, un nodo = uno slice ≤4 file o WAIVER, voce ToDo [x] a nodo concluso. Storicizzato rv 2026-12-11/12-18/12-29.
 - bc: Eval (spina eval-suite, shadow, hook CI, contract, skill, gold set), System 1 (Laya discernment, guardrail as code, retention, calibrazione), CI guardie e route, Osservabilità MCP, Benchmark e parità, Igiene repo e worktree, Docs e canone.
-- next: N77 — rv 2026-12-29: chiusi N78/HT-097 (eval-suite: 6 membri, 399 unit, CI mirror, docs/39) e N79/HT-098 (SystemEvaluationEngine risvegliato in shadow: 139 casi da eventi, fingerprint a2c52ef74386, gate rollback verde, member nella suite); agente ora N77 (HT-091 guardrail policy-as-code), poi N80 (HT-099 scheda tool-eval, spine chiusa → non più bloccata); residuo umano invariato
+- next: N81 — rv 2026-12-30: HT-101 (window budget) in corso in sessione parallela (`latency_budget.py` + test untracked, note in AGENTS.md/Makefile); poi N80 (HT-099 scheda tool-eval, spine eval-suite chiusa → non più bloccata) e N82 (HT-082: bozza docs/38 già committata in b138176, manca approvazione); N58/HT-063 e N61/HT-065 chiuse oggi (probe TP 200 + switch lane, lane vLLM armata); residuo umano invariato
 
 Catene di esecuzione (vincolo = condivisione file oltre che dipendenza funzionale; si corre in ordine N0→N28):
 
@@ -741,28 +741,28 @@ graph TD
 
 ## rv 2026-12-29 — 20 voci aperte (7 agent + 13 human): refresh da ToDo.md; carry rv1218 16/16, 0 chiuse, 4 nuovi — cluster #eval (HT-091, HT-097, HT-098, HT-099)
 
-| id  | tipo  | owner       | HT     | bc                                        | files (<=4)                                                  | acceptance (sintesi; body in ToDo.md)                                  | stato                                                                                                       |
-| --- | ----- | ----------- | ------ | ------------------------------------------  | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| N78 | agent | gateway | HT-097 | EVAL spina dorsale: `make eval-suite` nel Mak | `Makefile`, `benchmark/`, `#eval` | un solo gate CPU-only che aggrega gli eval sparsi, exit≠0 se un member è rosso | chiuso 2026-12-30 — suite verde 6 membri, eval-baseline.json, docs/39 (HT-097) |
-| N79 | agent | gateway | HT-098 | Risvegliare `SystemEvaluationEngine` (global_c | `global_config.py`, `replay`, `shadow`, `#eval` | shadow passivo: verdetti vs esiti reali rendicontati, roll-forward solo con dati | chiuso 2026-12-30 — gate shadow verde, mirror CI, righe harness-hal (HT-098) |
-| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b` | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | blocked (trigger esterno: disponibilità qwen4-35b-a3b), carry rv1218 |
-| N77 | agent | gateway | HT-091 | Guardrail come policy centralizzata (policy-a | `docs/mcp-endpoints.json`, `mcp_registry.py`, `mcp_report` | registro dichiarativo unico + check di coerenza nel gate pre-commit + rilevamento bypass | aperto, nuovo rv1229 (P1; nel ToDo dal riordino 2026-12-29, non censito in rv1218) |
-| N80 | agent | gateway | HT-099 | Scheda tool-eval per gli MCP del gateway (`sk | `skills_list`, `mcp_call`, `#eval`, `T-1F5C2` | hook a `quick_validate` (N47) e ai target `make eval` dei server, con scheda per tool nel canone | aperto, nuovo rv1229 (P2) — dipende da N47 e dai target per-server |
-| N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | blocked (~200 casi/famiglia da etichettare a mano), carry rv1218 — sblocca N78 |
-| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | blocked (host GPU esterno ≥40GB), carry rv1218 |
-| N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | carry rv1218 — dipende da HT-010; soglie calibrate nell'artefatto v1 |
-| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | decisione human: import potati vs integrazione demo, carry rv1218 |
-| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | carry rv1218 — (a)(b)(c) fatte, n=76<150; bande calibrate in `calibration-v1.json` |
-| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human`, `#eval` | coverage PDF → gate 4 | carry rv1218; tag `#eval` aggiunto 2026-12-29 (mossa 4 del cluster) |
-| N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | carry rv1218 |
-| N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | carry rv1218 |
-| N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agents | `#human` | contract test MCP | carry rv1218 |
-| N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | carry rv1218 |
-| N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/ | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | carry rv1218 |
-| N66 | human | hal_memory | HT-072 | hal_memory — calibrazione recall lato call | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3 | carry rv1218 |
-| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_syste | `laya_bake_*`, `T-7C15E`, `laya_bake_status` | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E` | blocked — prerequisito gate HT-077 soddisfatto; trigger: bake vera con Δ>0 e kl/ece, carry rv1218 |
-| N71 | human | hal_system1 | HT-082 | [docs] `docs/38` + tassonomia canonica «do | `docs/38`, `laya`, `/version` | [docs] `docs/38` + tassonomia canonica «dove scrivere una skill» | carry rv1218 human: docs/38 + tassonomia |
-| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake ( | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | carry rv1218 — n≥300 canary |
+| id  | tipo  | owner       | HT     | bc                                             | files (<=4)                                                  | acceptance (sintesi; body in ToDo.md)                                                            | stato                                                                                             |
+| --- | ----- | ----------- | ------ | ---------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| N78 | agent | gateway     | HT-097 | EVAL spina dorsale: `make eval-suite` nel Mak  | `Makefile`, `benchmark/`, `#eval`                            | un solo gate CPU-only che aggrega gli eval sparsi, exit≠0 se un member è rosso                   | chiuso 2026-12-30 — suite verde 6 membri, eval-baseline.json, docs/39 (HT-097)                    |
+| N79 | agent | gateway     | HT-098 | Risvegliare `SystemEvaluationEngine` (global_c | `global_config.py`, `replay`, `shadow`, `#eval`              | shadow passivo: verdetti vs esiti reali rendicontati, roll-forward solo con dati                 | chiuso 2026-12-30 — gate shadow verde, mirror CI, righe harness-hal (HT-098)                      |
+| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b`      | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md`        | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e                           | blocked (trigger esterno: disponibilità qwen4-35b-a3b), carry rv1218                              |
+| N77 | agent | gateway     | HT-091 | Guardrail come policy centralizzata (policy-a  | `docs/mcp-endpoints.json`, `mcp_registry.py`, `mcp_report`   | registro dichiarativo unico + check di coerenza nel gate pre-commit + rilevamento bypass         | aperto, nuovo rv1229 (P1; nel ToDo dal riordino 2026-12-29, non censito in rv1218)                |
+| N80 | agent | gateway     | HT-099 | Scheda tool-eval per gli MCP del gateway (`sk  | `skills_list`, `mcp_call`, `#eval`, `T-1F5C2`                | hook a `quick_validate` (N47) e ai target `make eval` dei server, con scheda per tool nel canone | aperto, nuovo rv1229 (P2) — dipende da N47 e dai target per-server                                |
+| N51 | human | gateway     | HT-005 | Gold set etichettato per l'eval raw di Lay     | `#human`                                                     | gold set                                                                                         | blocked (~200 casi/famiglia da etichettare a mano), carry rv1218 — sblocca N78                    |
+| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe     | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`)                                       | blocked (host GPU esterno ≥40GB), carry rv1218                                                    |
+| N52 | human | gateway     | HT-011 | Adozione delle soglie System 1 proposte da     | `laya_gate`, `#human`                                        | binding soglie + changelog                                                                       | carry rv1218 — dipende da HT-010; soglie calibrate nell'artefatto v1                              |
+| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi     | `demo`, `knowledge`, `#human`                                | decisione import pptx                                                                            | decisione human: import potati vs integrazione demo, carry rv1218                                 |
+| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g     | `feat`, `.agents/skills/**`, `#cycle`                        | soglia/kill criterion n≥150                                                                      | carry rv1218 — (a)(b)(c) fatte, n=76<150; bande calibrate in `calibration-v1.json`                |
+| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator     | `skill-creator`, `quick_validate`, `#human`, `#eval`         | coverage PDF → gate 4                                                                            | carry rv1218; tag `#eval` aggiunto 2026-12-29 (mossa 4 del cluster)                               |
+| N44 | human | gateway     | HT-037 | Adattare il workflow `doc-coauthoring` (An     | `doc-coauthoring`, `a-copywriter`, `#human`                  | package_skill (+.zip versionato), gate 7                                                         | carry rv1218                                                                                      |
+| N49 | human | gateway     | HT-039 | discernment-nudge: adattare il pattern di      | `T2-24`, `nudge_candidate`, `#human`                         | consegna in `0366ae0`; resta verifica/chiusura con `/todo`                                       | carry rv1218                                                                                      |
+| N50 | human | gateway     | HT-042 | Conformità al formato Agent Skills (agents     | `#human`                                                     | contract test MCP                                                                                | carry rv1218                                                                                      |
+| N53 | human | L0 tool     | HT-054 | Pool audio-avanzato + pattern "cookbook" p     | `SL-1207-05`, `SL-1209-05`, `llms.txt`                       | lock/rollback/reconcile op2                                                                      | carry rv1218                                                                                      |
+| N65 | human | a-b2b       | HT-071 | a-b2b enrichment — testa ICP fitata (docs/     | `#human`, `#continuos-fit`                                   | a-b2b enrichment — testa ICP fitata (docs/35 §3                                                  | carry rv1218                                                                                      |
+| N66 | human | hal_memory  | HT-072 | hal_memory — calibrazione recall lato call     | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3                                         | carry rv1218                                                                                      |
+| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_syste     | `laya_bake_*`, `T-7C15E`, `laya_bake_status`                 | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E`                                           | blocked — prerequisito gate HT-077 soddisfatto; trigger: bake vera con Δ>0 e kl/ece, carry rv1218 |
+| N71 | human | hal_system1 | HT-082 | [docs] `docs/38` + tassonomia canonica «do     | `docs/38`, `laya`, `/version`                                | [docs] `docs/38` + tassonomia canonica «dove scrivere una skill»                                 | carry rv1218 human: docs/38 + tassonomia                                                          |
+| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake (     | `laya_gate.py`, `T-C4B17`                                    | [human] Ricalibrazione T-73140 post-bake (`laya_gate                                             | carry rv1218 — n≥300 canary                                                                       |
 
 ```mermaid
 graph TD
@@ -778,3 +778,53 @@ graph TD
 - **Duplicazione da coordinare**: N79 ripete nel gateway il loop «wake SystemEvaluationEngine» che hal_system1 ha chiuso come N63/HT-080 il 2026-12-18 (gate bake + forget firmata). Prima di eseguire N79, verificare quale dei due `global_config.py` è il piano di controllo (il gateway lo è) e legare lì il rollout shadow, per non contare due volte lo stesso lavoro.
 - **Igiene (lezione della sessione di inserimento)**: l'idempotenza del tool di inserimento era testata con grep di testo semplice → il «già presente» di HT-099 scattò sulla citazione dentro HT-097 («hook HT-099») e saltò l'inserimento reale; corretto con regex ancorata `^- \[ \] \`ID\``. Regola: check di esistenza sulle righe-ancora, mai sul testo libero. Segnalare ad `agent-todo.py` (L0) se il pattern si ripete.
 - **Snapshot ToDo.md**: 462e6f6d987451eed9f3807754468ee3 · rigenerato 2026-12-29T23:09Z.
+
+## rv 2026-12-30 (re-run serale `-y`) — post HT-100/HT-063: 17 aperte, N58 e N61 chiuse
+
+**Delta ToDo.md** (vs rv 2026-12-29, 20 aperte): chiuse **N58/HT-063** (qwen4-35b-a3b: probe Token Plan 200 con key TP, live chat via token-plan 4.4 s, provider `qwen` confermato negli eventi system2 post-restart, Zed aggiornato a 12 modelli, lane switchata) e **N61/HT-065** (lane vLLM self-hosted armata). Nuove in ToDo: **N81/HT-101** (window budget per thread, in corso in sessione parallela: `latency_budget.py` + test untracked, note in AGENTS.md/Makefile/mcp_registry.py), **N82/HT-082** (bozza docs/38 tassonomia «dove scrivere una skill» già committata in b138176, manca approvazione), **N83/HT-083** (ricalibrazione umana post-bake, [human]). Nessuna riapertura.
+
+**Nodi aperti (17)** — 6 agent, 11 human:
+
+| Nodo    | Tipo        | BC         | HT     | Tema                                        | Stato                                                              |
+| ------- | ----------- | ---------- | ------ | ------------------------------------------- | ------------------------------------------------------------------ |
+| N81     | agent       | gateway    | HT-101 | window budget per thread (`latency-budget`) | in corso (sessione parallela)                                      |
+| N80     | agent       | gateway    | HT-099 | scheda tool-eval MCP gateway                | open, non più bloccata (spine eval-suite chiusa)                   |
+| N49     | agent       | gateway    | HT-039 | discernment-nudge                           | in ToDo (era marcata chiusa in rv precedente)                      |
+| N44     | agent       | copywriter | HT-037 | co-authoring copy                           | open                                                               |
+| N53     | agent       | tts/canone | HT-054 | audio cookbook                              | open                                                               |
+| N70     | agent       | system1    | HT-081 | registro `laya_bake_*`                      | open (job bake done, resta registro endpoint)                      |
+| N82     | agent       | docs       | HT-082 | tassonomia docs/38                          | bozza in b138176, da approvare                                     |
+| N32/N51 | human       | System 1   | HT-005 | gold set etichettato                        | open                                                               |
+| N35/N52 | human       | System 1   | HT-011 | adozione soglie System 1                    | open                                                               |
+| N41     | human       | knowledge  | HT-023 | ontology Terms                              | open                                                               |
+| N40     | agent/human | System 1   | HT-033 | discernment commit skill                    | open ((a)(b)(c) fatti, resta il blocco judge)                      |
+| N47     | agent/human | gateway    | HT-036 | hook `#eval`                                | open                                                               |
+| N50     | human       | canone     | HT-042 | frontmatter canone                          | open                                                               |
+| N65     | agent       | b2b        | HT-071 | ICP fit head                                | open (dati pronti: `enrichment.sqlite` 183k, label=acquisti 29.5k) |
+| N66     | human       | system1    | HT-072 | hal_memory recall                           | open (opzione A: hook /cycle già in cycle.md 1.0.2)                |
+| N77     | agent       | System 1   | HT-091 | guardrail policy-as-code                    | open                                                               |
+| N83     | human       | system1    | HT-083 | ricalibrazione post-bake                    | open [human] (n≥300 canary)                                        |
+
+```mermaid
+flowchart TD
+  N81[N81 HT-101 window budget — in corso] --> DONE
+  N80[N80 HT-099 scheda tool-eval] --> DONE
+  N49[N49 HT-039 discernment-nudge] --> DONE
+  N44[N44 HT-037 co-authoring] --> DONE
+  N53[N53 HT-054 audio cookbook] --> DONE
+  N70[N70 HT-081 registro laya_bake] --> DONE
+  N82[N82 HT-082 approvazione docs/38] --> DONE
+  N40[N40 HT-033 judge skill] --> DONE
+  N47[N47 HT-036 hook eval] --> DONE
+  N77[N77 HT-091 guardrail] --> DONE
+  N65[N65 HT-071 ICP fit head] --> DONE
+  N32[N32/N51 HT-005 gold set — human] --> DONE
+  N35[N35/N52 HT-011 soglie — human] --> DONE
+  N41[N41 HT-023 ontology — human] --> DONE
+  N50[N50 HT-042 canone — human] --> DONE
+  N66[N66 HT-072 hal_memory — human] --> DONE
+  N83[N83 HT-083 ricalibrazione post-bake — human] --> DONE
+  DONE[17 nodi aperti]
+```
+
+**Snapshot ToDo.md**: a881adca5351c309608afb3268c28294 · rigenerato 2026-12-30 (re-run serale).
