@@ -42,3 +42,11 @@ __pycache__/
 # artefatti di debug di sessione
 .cache/
 .book_skill_cache/
+# Stato runtime di sessione (non è canone)
+.hal/
+
+# Fonte libro (19.9MB): resta fuori; l'analisi docx è il deliverable
+docs/AgenticDesignPatterns/*.pdf
+
+# Scratch temporaneo di sessione in inbox (screenshot, diff, msg di lavoro)
+inbox/tmp-*/
