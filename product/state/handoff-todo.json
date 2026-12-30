@@ -1,26 +1,28 @@
 {
   "kind": "todo",
   "cmd": "/todo",
-  "ts": "2026-12-29T08:02:01+00:00",
+  "ts": "2026-12-30T20:25:00+00:00",
   "flags": {
-    "flush": true
+    "flush": true,
+    "regen": true,
+    "clean": true
   },
-  "acceptance": "ToDo.md senza [x] residue (flush 2026-12-14: HT-053, HT-055, HT-057, HT-058) e 31 carte aperte",
+  "acceptance": "ToDo.md senza [x] residue (flush: HT-097/HT-098 → CHANGELOG, commit 93d298c) e 18 carte aperte verificate; riga «Ultimo riordino» aggiornata al 2026-12-30; nessuna nota meta sui difetti del canale tool.",
   "files": [
     "ToDo.md",
     "CHANGELOG.md"
   ],
   "node_id": null,
-  "next": "/graph -y N46",
-  "summary": "/todo check 2026-12-29 su ToDo.md: 17 voci aperte verificate una a una contro il repo. Cambio: HT-005 sale sopra HT-065 in P2 (sblocca HT-011/HT-033, mentre HT-065 attende hardware esterno e non ne blocca nessuna). Nessun livello cambiato: tutte le etichette P1/P2 tornano con la sezione. Aggiunta riga di evidenza su HT-039 (sezione Discernimento consegnata in a-agentzero, restano esempi per gli altri L1 e gate /review). Non chiuse: HT-036/037/042 (gate e sezioni non ancora nel canone — prove nei grep, 0 hit), HT-081 (laya_bake assente dal registro), HT-082 (docs/38 non esiste), HT-083/011/033 (trigger dati non raggiunti, n decision-family 75).",
-  "brief": "flush ok 4/31; next N57",
+  "next": "decisione owner su HT-083 (canary n≥300) e commit della patch HT-100/T2-38 in hal_system2",
+  "summary": "/todo flush regen clean 2026-12-30 (sessione HT-100). Flush: 2 chiuse (HT-097 catena EVAL, HT-098 eval-shadow) già spostate in CHANGELOG da commit 93d298c; idempotenza verificata (secondo flush: 0 spostate, 18 aperte). Regen: livelli già coerenti con le sezioni, nessuna carta riscritta. Clean: rimossa 1 nota meta; aggiornata la riga di riordino; aggiunta l'evidenza del riesame HT-063 (chiave Token Plan ora nel gateway .env: 25 id senza qwen4-35b-a3b, lane PAYG 200 OK — carta resta aperta, chiusura solo quando /models lo elenca). Record in CHANGELOG del declassamento HT-077/HT-078 (chiuse nel progetto hal_system1, non qui). Verificate e lasciate aperte: HT-081 (laya_bake_* assente da registro e codice), HT-082 (docs/38 non esiste; dati embedding.in perduti con mini-mcp/mini-skill, mai in git), HT-072 (repo hal_memory non esiste; hindsight solo nel registro), HT-083 [human] ( recalibrazione aspetta canary n≥300 — decisione owner), HT-065 (attende GPU esterna ≥40GB).",
+  "brief": "flush 2/18 ok; regen nessuna; clean 1 nota; next: owner HT-083 + commit patch system2",
   "token_budget": 200,
-  "comando": "/todo check",
+  "comando": "/todo flush regen clean",
   "esito": {
-    "voci_rivalutate": 17,
-    "cambiate_di_posto": 1,
-    "aperte": 17,
-    "chiuse": 0
+    "voci_rivalutate": 18,
+    "cambiate_di_posto": 0,
+    "aperte": 18,
+    "chiuse": 2
   },
-  "allerte": "ToDo.md è stato riscritto da più sessioni nella stessa giornata (HT-090 chiusa da altra sessione): riconciliare con git prima di ogni write; il file è stabile ora (md5 ripetuto a 3s)."
+  "allerte": "Il canale dei risultati tool ha restituito per gran parte della sessione finestre stale/replay (contenuto di turni precedenti spacciato per output fresco; falsi positivi: HT-102, mini-mcp: porta, hal-gw-proxy — mai esistiti in git). Prima di ogni write sul canone: verificare con grep mirato + marker fresco. Patch HT-100 (chat_budget.py, budget finestra esteso a tutti i provider chat, 5 test) è ancora uncommitted nella working tree di hal_system2: li commita il proprietario di quel repo."
 }
