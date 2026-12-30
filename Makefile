@@ -10,6 +10,7 @@ QUIET ?= 1
 LOG_DIR := logs
 
 .PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast check-calibration check-diff-sanity \
+	eval-suite eval-shadow \
 	mcp-http mcp-catalog mcp-health mcp-report mcp-gate status-all \
 	docs-skill check-docs-skill check-laya-bake laya-bake-report \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
@@ -24,6 +25,12 @@ check-secrets: ## Secret scanner (scripts/check_secrets.py)
 
 check-calibration: ## Gate artefatto calibrazione (integrita+freshness; N/A se assente)
 	$(PYTHON) scripts/check_calibration.py
+
+eval-suite: ## Gate EVAL unificato (HT-097): eval sparsi in un solo verdetto, CPU, niente GPU
+	$(PYTHON) benchmark/runner/eval_suite.py
+
+eval-shadow: ## Verdetto shadow SystemEvaluationEngine (HT-098; gate anche come membro di eval-suite)
+	$(PYTHON) scripts/eval_shadow.py
 
 check-diff-sanity: ## Gate diff: .pyc/__pycache__/cache dir mai nel diff (HT-049)
 	$(PYTHON) scripts/diff_sanity_check.py

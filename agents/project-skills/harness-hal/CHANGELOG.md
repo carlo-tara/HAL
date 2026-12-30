@@ -1,5 +1,11 @@
 # Changelog — harness-hal
 
+## [1.1.14] - 2026-12-30
+
+### Added
+
+- Gate EVAL #eval (HT-097/HT-098) nella tabella Platform API: `make eval-suite` (6 eval aggregati in un verdetto con storico Δ su `benchmark/history/eval-suite.jsonl`) e `make eval-shadow` (replay/shadow/rollback di `SystemEvaluationEngine` su `events/mcp-calls.jsonl`). Regola in `AGENTS.md`: modifica a un profilo modello senza `eval-shadow` verde nello stesso commit = violazione di gate.
+
 ## [1.1.13] - 2026-12-29
 
 ### Changed

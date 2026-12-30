@@ -1,7 +1,7 @@
 ---
 name: harness-hal
 extends: a-harness
-version: 1.1.13
+version: 1.1.14
 extends-version: 1.12.5
 description: >-
   Reason why: senza specchio CI e bootstrap, ogni sessione sul gateway re-inventa i gate.
@@ -55,20 +55,22 @@ version-chains/sync). `/steward` root non tocca `agents/Makefile` e viceversa.
 
 ## Target Makefile
 
-| Target                | Comando effettivo                                                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `check-secrets`       | `python3 scripts/check_secrets.py`                                                                                                                                                                                                         |
-| `check-deps`          | `python3 scripts/check_deps.py`                                                                                                                                                                                                            |
-| `check-sast`          | `python3 scripts/check_sast.py`                                                                                                                                                                                                            |
-| `test-unit`           | `python3 -m unittest discover -s tests` (QUIET=1: summary unico se GREEN, solo FAIL/ERROR se RED; full log → `logs/`)                                                                                                                      |
-| `test-int`            | **N/A** — CI non separa un tier di integrazione; `@true`                                                                                                                                                                                   |
-| `test-e2e`            | **N/A** — nessuna suite browser/E2E → throttle 1h e mutex PID **non applicabili**; `@true`                                                                                                                                                 |
-| `pre-commit`          | `check-secrets check-deps check-sast` + `compileall -q *.py scripts`                                                                                                                                                                       |
-| `check-standards`     | alias di `pre-commit`                                                                                                                                                                                                                      |
-| `check-parity`        | **N/A** dual-canon — i mirror del bundle (`.agents/skills`, `.zed/prompts`) sono governati da `agents/Makefile` (`sync-agents --dry-run`) e `agents/scripts/link-workspace-skills.sh`; dopo modifiche al bundle eseguire lo script di link |
-| `sync-assets`         | **N/A** — nessun artefatto canone→runtime nel gateway                                                                                                                                                                                      |
-| `ready-for-review`    | `pre-commit` + `test-unit` (+ tier N/A dichiarati) — parity con il workflow CI omonimo                                                                                                                                                     |
-| `db-up` / `seed-data` | **N/A** — nessun DB effimero in CI; `system2_metrics.sqlite3` è locale                                                                                                                                                                     |
+| Target                | Comando effettivo                                                                                                                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-secrets`       | `python3 scripts/check_secrets.py`                                                                                                                                                                                                                                    |
+| `check-deps`          | `python3 scripts/check_deps.py`                                                                                                                                                                                                                                       |
+| `check-sast`          | `python3 scripts/check_sast.py`                                                                                                                                                                                                                                       |
+| `test-unit`           | `python3 -m unittest discover -s tests` (QUIET=1: summary unico se GREEN, solo FAIL/ERROR se RED; full log → `logs/`)                                                                                                                                                 |
+| `test-int`            | **N/A** — CI non separa un tier di integrazione; `@true`                                                                                                                                                                                                              |
+| `test-e2e`            | **N/A** — nessuna suite browser/E2E → throttle 1h e mutex PID **non applicabili**; `@true`                                                                                                                                                                            |
+| `pre-commit`          | `check-secrets check-deps check-sast` + `compileall -q *.py scripts`                                                                                                                                                                                                  |
+| `check-standards`     | alias di `pre-commit`                                                                                                                                                                                                                                                 |
+| `eval-suite`          | alias `test-unit` + `make -C agents check-toth-index` + 6 eval sparsi (gold, calibrazione, shadow, skill-qa, mcp-tools, seo) aggregati in un verdetto via `benchmark/runner/eval_suite.py`; storico Δ su `benchmark/history/eval-suite.jsonl` · **gate #eval HT-097** |
+| `eval-shadow`         | `python3 scripts/eval_shadow.py` — replay/shadow/rollback di `SystemEvaluationEngine` su `events/mcp-calls.jsonl`; exit≠0 se regressione · **gate #eval HT-098** (obbligatorio prima di bump di profilo/temperatura/max_tokens in `global_config.py`)                 |
+| `check-parity`        | **N/A** dual-canon — i mirror del bundle (`.agents/skills`, `.zed/prompts`) sono governati da `agents/Makefile` (`sync-agents --dry-run`) e `agents/scripts/link-workspace-skills.sh`; dopo modifiche al bundle eseguire lo script di link                            |
+| `sync-assets`         | **N/A** — nessun artefatto canone→runtime nel gateway                                                                                                                                                                                                                 |
+| `ready-for-review`    | `pre-commit` + `test-unit` (+ tier N/A dichiarati) — parity con il workflow CI omonimo                                                                                                                                                                                |
+| `db-up` / `seed-data` | **N/A** — nessun DB effimero in CI; `system2_metrics.sqlite3` è locale                                                                                                                                                                                                |
 
 ## Regole L2 (delta su L1)
 

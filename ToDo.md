@@ -30,6 +30,9 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 
 ## P1
 
+- [x] `HT-097` [feature] EVAL spina dorsale → chiusa 2026-12-30 (vedi «Già fatto»).
+- [x] `HT-098` [feature] Risveglio `SystemEvaluationEngine` → chiusa 2026-12-30 (vedi «Già fatto»).
+
 - [ ] `HT-063` [feature] Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e switchare la lane quando arriva: al 2026-12-12 il modello è servito solo da PAYG dashscope-intl ($0,06/$0,36 per 1M, 1M free); token plan risponde `model_not_found` su id nudo e 4 varianti (probe reale, non solo liste — docs `model-prices.md` e chat). Switch quando `GET $TP/compatible-mode/v1/models` lo elenca: spostare l'entry da `qwen_payg` a `qwen` in `providers.yaml` + catalogo, `docker restart hal_system2-orchestrator`, `update_models.py --apply`. Ricetta probe: `docs/apprendimenti-token-plan-qwen-2026-12-13.md`. `#harness` · P1
   - Ricordati 2026-12-15 (prova /graph -y): riesame fatto, condizione NON raggiunta — assente su token-plan (401 con QWEN_API_KEY), assente su orcarouter.ai/v1 (222 id con chiave; presenti qwen3.5/3.6-35b-a3b e qwen4-max), presente solo su PAYG dashscope-intl. Lane non toccata (regola 2026-12-13: modelli esterni solo su decisione umana).
 
@@ -38,6 +41,15 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
   - Si chiude quando: ogni tool del registro dichiara la policy applicata; il gate verifica la coerenza; il report espone i tentativi di bypass con conteggi.
 
 ## P2
+
+- [ ] `HT-099` [feature] Scheda tool-eval per gli MCP del gateway (`skills_list`,
+      `skill_read`, `mcp_catalog`, `mcp_call`, `mcp_report`) + hook `make eval` per HT-097.
+      `#eval` `#governance` · P2
+  - Pattern: `agents/a-harness/references/tool-eval.md` (10 coppie Q&A→oro per tool);
+    card già verificata da `tests/test_tool_eval_card.py`, da estendere a tutti i tool.
+  - Si chiude quando: card per tool in `eval/tool-cards/` e `make eval` nel Makefile radice.
+  - Beneficio misurabile: accuratezza risposta↔oro per tool; tool morti o opachi emergono
+    dal report, non dall'uso.
 
 - [ ] `HT-005` — Gold set etichettato per l'eval raw di Laya (~200 casi/famiglia task) `#human` · P2 · System 1 (Laya)
   - Situazione 2026-11-18: infrastruttura e strumento consegnati (HT-008 schema+scoring; workbook con 800 id/famiglia e workflow nel foglio Istruzioni, export `benchmark/scripts/gold_set_xlsx_to_jsonl.py`). Draft versionato in `benchmark/gold_set/gold_set.jsonl`: 123 casi validati (choice 31, routing 32, score 30, noul 30) con label **confermate da umano il 2026-11-18** (`f1cdb94`). Residuo umano: (a) confermare/rettificare le 123 label — **FATTO 2026-11-18** (conferma in sessione Zed; note del workbook aggiornate a «confermata»), (b) redigere i casi mancanti fino a ~200/famiglia, re-esportando dopo ogni sessione di etichettatura. La parte automatizzata dell'acceptance è estratta in `HT-010` (sull'orma dell'estratto `HT-008`).
@@ -63,7 +75,7 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
   - Perché: il set opzioni di `/commit` mappa `feat` su «aggiunge comportamento visibile all'utente», ma il lavoro di skill L2 è visibile all'_agente_: 5/5 classificazioni di commit su hal_mcp_docs (2026-12-07→12-10) con scelta System 1 sopra la verità esterna, tutte registrate `incorrect`: `4f85c6ca` (docs→feat), `6554bfa6` (refactor→feat), `904d1c05` (refactor→docs), `5db64628` (refactor top1 0.794, margin 0.643 → feat: skill v1.0.2→1.0.6 con 4 script nuovi), `f9f92d8e` (refactor→chore: rigenerazione fence hal-contract). Il caso `5db64628` è il più pesante: margine sopra `fast` con top1 0.794 — il gate k≥4 ha salvato la decisione (escalate_system2), ma la classifica interna è sistematicamente sbagliata sulla famiglia «skill commit», e ingrossa la confusion matrix `refactor→feat` (16 voti, registri d’uso 2026-11-16).
   - Si chiude quando: (a) in `agents/a-agentzero/commands/commit.md` glossa `feat` → «aggiunge comportamento nuovo o modifica il comportamento esistente, visibile all'utente **o all'agente che invoca la skill**» (bump via `/version` + `publish-global-commands.sh`, eseguire da hal_gateway); (b) nel registro delle boundary rule iniettate da laya choice (quelle dei «boundary hints injected for N confusable pair(s)») registrare la regola per prompt che descrivono lavoro su skill: `.agents/skills/**` → `feat` se nascono script/passi/comportamenti per l'agente, `docs` se solo testo SKILL.md, `chore` se fence rigenerati o config, `refactor` solo a comportamento preservato; (c) verifica: rieseguire le 5 prompt dei casi sopra sul layer aggiornato — almeno 4/5 devono terminare su {feat, docs, chore} corretti o con margin sotto `fast`; esito nella riga di chiusura.
 
-- [ ] `HT-036` — Integrare la metodologia di `skill-creator` (Anthropic skills) nella governance delle skill: controllo `quick_validate` sui SKILL.md + prova che le skill L1/L2 scattino quando servono `#human` · P2 · #harness
+- [ ] `HT-036` — Integrare la metodologia di `skill-creator` (Anthropic skills) nella governance delle skill: controllo `quick_validate` sui SKILL.md + prova che le skill L1/L2 scattino quando servono `#human` `#eval` · P2 · #harness
   - Perché: la catena L0/L1/L2 ha versioning (`agent-version.sh`) e catalogo, ma **nessuna misura**: non esiste una prova che un agente invochi una skill quando dovrebbe né una validazione automatica dei campi frontmatter. Ricadute già registrate: il bug `laya_intake_class` mai `writing` (hal_seo ToDo P1 → issue hal_system2) e il drift catena di `harness-hal-seo` 0.1.5 (`[sync:safe]`, P2). Upstream: <https://github.com/anthropics/skills/tree/main/skills/skill-creator> — `scripts/quick_validate.py` (validatore, quasi-stdlib) integrabile nei check esistenti; `run_eval.py`/`improve_description.py`/`aggregate_benchmark.py` richiedono API key Anthropic → tooling opt-in, mai nei gate deterministici dei progetti consumer.
   - Si chiude quando: (a) vendorizzare la skill nel canonico (eseguire da hal_gateway: da consumer `agents/` è interdetto); (b) gate `quick_validate`-style sui SKILL.md (frontmatter, `extends-version`, campi canone) agganciato a un target Make esistente accanto alla verifica di catena; (c) una prova documentata che le skill scattino quando servono, fatta sulle description di `a-seozoom` e `a-copywriter` (baseline per il fix di routing); (d) riga CHANGELOG con ID.
   - Nuovo 2026-12-10 (hal_system2): consegnato `scripts/skill_eval.py` — harness eval con/baseline che chiama il gateway (non l'API Anthropic): il vincolo «run_eval/improve_description richiedono API key» è superato per la parte valutazione (prova di attivazione e benchmark misurabili dal consumer, cache L1 sui replay); resta da vendorizzare `quick_validate` nel canone.
@@ -108,3 +120,8 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
+
+### Added
+
+- 2026-12-30 (HT-097): **spina dorsale EVAL** — `make eval-suite` (Makefile radice + `benchmark/runner/eval_suite.py`) aggrega 6 eval in un solo verdetto CPU, exit≠0 se un membro è rosso: gold (`scripts/gold_set_scoring.py`, floor 0.30 `EVAL_GOLD_MIN`), calibrazione (`make check-calibration`), shadow (`scripts/eval_shadow.py`), skill-qa (`agents/scripts/skill_qa.py`, 73 file), mcp-tools/seo (`make -C ../hal_mcp_tools check-evals`, `make -C ../hal_seo eval`, skip dichiarato se il repo fratello non c'è). Storico `benchmark/history/eval-suite.jsonl` con Δ vs ultimo run; riga gate in `AGENTS.md`; mirror CI. Esito: suite GREEN 6/6 (gold 0.3496 Δ+0, fingerprint a2c52ef74386).
+- 2026-12-30 (HT-098): **`SystemEvaluationEngine` risvegliato** — `scripts/eval_shadow.py` (target `make eval-shadow`, membro `shadow` della suite): ingest da `events/mcp-calls.jsonl` + `benchmark/gold_set/` via `add_replay_case`, `replay` baseline-vs-candidato, `shadow_subset` hash-stable (~5%), gate `rollback_metrics` (Δ success, error pp, P95 ≤1.2x, truncated, fingerprint deterministico) scritto in `benchmark/history/shadow-eval.jsonl`. Nuovo staticmethod `rollback_metrics` in `global_config.py`, `status:"offline"` contato fallito, `case_fingerprint` ordine-indipendente in `replay`. Test: `tests/test_system_evals.py` +`TestShadowHarness` (15/15 verdi). Esito reale: 139 casi, success 1.0, p95 3500ms, gate PASS. Regola dichiarata in `AGENTS.md`: modifica profilo modello senza eval-shadow verde nello stesso commit = non conforme.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 from collections.abc import Callable
@@ -661,7 +662,10 @@ class SystemEvaluationEngine:
                 successes += status in {"ok", "success"}
                 truncated_requests += status == "truncated"
             else:
-                successes += request.get("expected_outcome") == "success"
+                outcome = request.get("actual_outcome")
+                if outcome not in {"success", "failure"}:
+                    outcome = request.get("expected_outcome")
+                successes += outcome == "success"
 
             latency = finite_non_negative(request.get("latency_ms"))
             if latency is not None:
@@ -693,6 +697,11 @@ class SystemEvaluationEngine:
             "error_rate": (total - successes) / total if total else 0.0,
             "truncated_requests": truncated_requests,
             "avg_latency_ms": sum(latencies) / len(latencies) if latencies else 0.0,
+            "p95_latency_ms": (
+                sorted(latencies)[max(0, math.ceil(0.95 * len(latencies)) - 1)]
+                if latencies
+                else 0.0
+            ),
             "latency_samples": len(latencies),
             "avg_end_to_end_seconds": sum(durations) / len(durations)
             if durations
@@ -715,7 +724,252 @@ class SystemEvaluationEngine:
                 len(semantic_quality_scores) / total if total else 0.0
             ),
             "task_quality": task_quality,
+            "case_fingerprint": hashlib.sha256(
+                "|".join(
+                    sorted(
+                        str(request.get("test_id") or request.get("task") or "")
+                        for request in requests
+                    )
+                ).encode("utf-8")
+            ).hexdigest()[:12],
             "candidate_config": candidate_config,
+        }
+
+    @staticmethod
+    def add_replay_case(raw: Any) -> dict[str, Any] | None:
+        """Normalize one telemetry event (MCP call or benchmark record) into a replay case.
+
+        Ritorna ``None`` per righe non compatte o prive di identificatore: l'ingest non
+        deve mai gonfiare il denominator con casi inventati.
+        """
+        if not isinstance(raw, dict):
+            return None
+        event = str(raw.get("event") or raw.get("kind") or "").lower()
+        identifier = (
+            raw.get("id") or raw.get("request_id") or raw.get("tool") or raw.get("task")
+        )
+        if identifier is None and event not in {"mcp_call", "mcp", "call"}:
+            return None
+        status = str(raw.get("status") or raw.get("outcome") or "").lower()
+        expected = raw.get("expected_outcome")
+        if expected not in {"success", "failure"}:
+            # Un evento telemetrico si aspetta sempre di riuscire: il segnale
+            # discriminante è l'esito reale, non lo status.
+            expected = "success"
+        actual = raw.get("actual_outcome")
+        if actual not in {"success", "failure"}:
+            if status:
+                # Whitelist: offline/auth/error/timeout e qualsiasi altro esito
+                # non dichiarato contano come failure, non come successo.
+                actual = (
+                    "success"
+                    if status
+                    in {"ok", "success", "passed", "pass", "completed", "done"}
+                    else "failure"
+                )
+            elif raw.get("error"):
+                actual = "failure"
+            else:
+                actual = "success"
+        latency = raw.get("latency_ms")
+        if latency is None:
+            # Aliasi legittimi nella telemetria eterogenea (benchmark vs MCP).
+            latency = raw.get("duration_ms")
+        if (
+            isinstance(latency, bool)
+            or not isinstance(latency, (int, float))
+            or not math.isfinite(latency)
+            or latency < 0
+        ):
+            latency = None
+        return {
+            "task": str(identifier or event or "unknown"),
+            "test_id": str(identifier or event or "unknown"),
+            "status": status or None,
+            "expected_outcome": expected,
+            "actual_outcome": actual,
+            "latency_ms": latency,
+            "estimated_cost": raw.get("estimated_cost")
+            if isinstance(raw.get("estimated_cost"), (int, float))
+            else None,
+            "server": raw.get("server"),
+            "caller": raw.get("caller"),
+            "direction": raw.get("direction"),
+            "ts": raw.get("ts") or raw.get("timestamp"),
+            "shadow_status": str(raw["shadow_status"]).lower()
+            if raw.get("shadow_status")
+            else None,
+            "shadow_latency_ms": raw.get("shadow_latency_ms")
+            if isinstance(raw.get("shadow_latency_ms"), (int, float))
+            else None,
+        }
+
+    @staticmethod
+    def shadow_subset(
+        cases: list[dict[str, Any]], ratio: float = 0.05
+    ) -> list[dict[str, Any]]:
+        """Sample ``ratio`` of the cases deterministically by id hash (reproducible nightly)."""
+        if not cases:
+            return []
+        ratio = min(max(float(ratio), 0.0), 1.0)
+        target = max(1, round(len(cases) * ratio)) if ratio > 0 else 0
+
+        def stable_key(index: int, case: dict[str, Any]) -> str:
+            # ts/test_id/task rendono il campionamento indipendente dall'ordine
+            # della lista (la telemetria li ha); la posizione è ultimo resort.
+            token = case.get("ts") or case.get("test_id") or case.get("task") or index
+            task = case.get("task") or case.get("test_id") or token
+            return f"{task}::{token}"
+
+        selected = []
+        for index, case in enumerate(cases):
+            bucket = (
+                int(
+                    hashlib.sha256(stable_key(index, case).encode("utf-8")).hexdigest()[
+                        :8
+                    ],
+                    16,
+                )
+                % 1000
+                / 1000
+            )
+            if bucket < ratio:
+                selected.append(case)
+        # Garantisce almeno il target quando il budget lo consente, con presa deterministica.
+        if len(selected) < target <= len(cases):
+            chosen = {id(case) for case in selected}
+            for index, case in sorted(
+                enumerate(cases),
+                key=lambda pair: int(
+                    hashlib.sha256(stable_key(pair[0], pair[1]).encode()).hexdigest()[
+                        :8
+                    ],
+                    16,
+                ),
+            ):
+                if len(selected) >= target:
+                    break
+                if id(case) not in chosen:
+                    selected.append(case)
+                    chosen.add(id(case))
+        return selected
+
+    @classmethod
+    def rollback_metrics(
+        cls,
+        baseline: dict[str, Any],
+        candidate: dict[str, Any],
+        gate_thresholds: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Confronta due metriche ``replay`` e restituisce il verdetto rollback.
+
+        Modalità offline: non richiede evidenza semantica (è il guard-rail
+        di ``promote_with_rollback``, che invece la esige). Soglie overridabili
+        via ``gate_thresholds``; default prudenti (niente peggioramenti).
+        Ritorna i delta, i singoli check e ``rollback_recommended``.
+        """
+        thresholds = dict(gate_thresholds or {})
+        known_thresholds = {
+            "min_success_rate_delta",
+            "max_error_rate_delta_pp",
+            "max_p95_latency_ratio",
+            "max_truncated_delta",
+            "require_determinism",
+        }
+        unknown = sorted(set(thresholds) - known_thresholds)
+        if unknown:
+            # Una soglia scritta male non deve silenziare il gate: meglio rosso
+            # esplicito che un green passato con check inesistente.
+            raise ValueError(f"gate_thresholds sconosciute: {unknown}")
+        min_delta = float(thresholds.get("min_success_rate_delta", 0.0))
+        max_err_pp = float(thresholds.get("max_error_rate_delta_pp", 0.0))
+        max_p95_ratio = float(thresholds.get("max_p95_latency_ratio", 1.10))
+        max_trunc_delta = float(thresholds.get("max_truncated_delta", 0))
+        require_det = bool(thresholds.get("require_determinism", True))
+
+        def _num(source: dict[str, Any], key: str) -> float | None:
+            value = source.get(key)
+            if (
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and math.isfinite(float(value))
+            ):
+                return float(value)
+            return None
+
+        b_success = _num(baseline, "success_rate")
+        c_success = _num(candidate, "success_rate")
+        b_error = _num(baseline, "error_rate")
+        c_error = _num(candidate, "error_rate")
+        b_p95 = _num(baseline, "p95_latency_ms")
+        c_p95 = _num(candidate, "p95_latency_ms")
+
+        delta_success = (
+            c_success - b_success
+            if b_success is not None and c_success is not None
+            else None
+        )
+        delta_error_pp = (
+            (c_error - b_error) * 100
+            if b_error is not None and c_error is not None
+            else None
+        )
+        p95_ratio = (
+            c_p95 / b_p95 if b_p95 not in (None, 0) and c_p95 is not None else None
+        )
+        trunc_delta = None
+        if isinstance(baseline.get("truncated_requests"), int) and isinstance(
+            candidate.get("truncated_requests"), int
+        ):
+            trunc_delta = (
+                candidate["truncated_requests"] - baseline["truncated_requests"]
+            )
+
+        checks: dict[str, bool] = {}
+        reasons: list[str] = []
+
+        checks["success_rate_delta"] = (
+            delta_success is not None and delta_success >= min_delta
+        )
+        if not checks["success_rate_delta"]:
+            reasons.append(
+                f"delta success_rate {delta_success:.4f} sotto la soglia {min_delta}"
+                if delta_success is not None
+                else "success_rate non confrontabile"
+            )
+        checks["error_rate_delta"] = (
+            delta_error_pp is not None and delta_error_pp <= max_err_pp
+        )
+        if not checks["error_rate_delta"]:
+            reasons.append(
+                f"error_rate cresciuta di {delta_error_pp:.2f}pp oltre il limite {max_err_pp}pp"
+                if delta_error_pp is not None
+                else "error_rate non confrontabile"
+            )
+        checks["p95_latency"] = p95_ratio is None or p95_ratio <= max_p95_ratio
+        if not checks["p95_latency"]:
+            reasons.append(
+                f"p95 latency a {p95_ratio:.2f}× sul baseline, limite {max_p95_ratio:.2f}×"
+            )
+        checks["truncation"] = trunc_delta is None or trunc_delta <= max_trunc_delta
+        if not checks["truncation"]:
+            reasons.append(f"richieste troncante aumentate di {trunc_delta}")
+        determinism_ok = baseline.get("case_fingerprint") is not None and baseline.get(
+            "case_fingerprint"
+        ) == candidate.get("case_fingerprint")
+        checks["determinism"] = (not require_det) or determinism_ok
+        if not checks["determinism"]:
+            reasons.append("casi di replay non identici tra baseline e candidato")
+
+        return {
+            "delta_success_rate": delta_success,
+            "delta_error_rate_pp": delta_error_pp,
+            "p95_latency_ratio": p95_ratio,
+            "truncated_delta": trunc_delta,
+            "deterministic": determinism_ok,
+            "checks": checks,
+            "reasons": reasons,
+            "rollback_recommended": not all(checks.values()),
         }
 
     @classmethod

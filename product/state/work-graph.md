@@ -1,13 +1,13 @@
 # Work Graph — Mappa residui 2026-10-28 (Kimi dynamic tools + QwenCloud multi-turn / cache / pooling / async / streaming)
 
-- source: file (ToDo.md + CHANGELOG.md; re-run /graph -y 2026-12-11: 17 voci aperte di cui 11 agent-executable e 6 human; post-flush 2026-12-10: 0 [x] residue; albeggiato 2026-10-28, rv 2026-11-09/2026-11-21)
+- source: file (ToDo.md + CHANGELOG.md; re-run /graph -y 2026-12-29: 20 voci aperte (7 agent + 13 human) = carry rv1218 16/16 + 4 nuovi del cluster #eval (HT-091→N77, HT-097→N78, HT-098→N79, HT-099→N80; HT-036 già N47, HT-081 già N70), 0 chiuse, 0 riaperture; storico re-run 2026-12-11: 17 voci; albeggiato 2026-10-28, rv 2026-11-09/11-21/12-18)
 - auto_accept: true (-y)
 - multi_cycle: true
 - mode: graph
 - why_mode: rv 2026-11-09 — non è Loop: 3 BC con owner e write-set distinti (Benchmark, Observability & Retention, System 1 Laya), dipendenza interna (N30 prerequisito di N31) e fan-out indipendente con gate umani multi-ora da rendicontare; grafo = orchestrazione deterministica, non runtime (pin graph-loop-source: reference non risolta nel bundle 2026-11-09, segnalare a /sync). Storicizzato rv 2026-10-28/29: 5 BC, motivazione originaria nelle tabelle.
-- goal: rv 2026-12-11 — chiudere l'adozione Anthropic (C0 commit+push → N48/N49 done, N45/N46/N47 residui espliciti), poi catena agent N37→N38→N39→N40→N43→N44→N45→N46 con gate make test-unit a 0; 6 human fuori catena. Un nodo = uno slice ≤4 file o WAIVER, voce ToDo [x] a nodo concluso. Storicizzato rv 2026-11-21: residuo 3 human, HT-012 chiusa in sessione
-- bc: System 1 (Laya), Adozione Anthropic (canone), Osservabilità MCP, Igiene repo, Docs esterne, Benchmark
-- next: C0 — rv 2026-12-11: `/commit`+push working tree adozione Anthropic (gate già verdi in-sessione) sblocca N48/N49; poi agent N37 (HT-032) in catena /cycle; human N36/N41/N42/N50/N51→N52 fuori catena. Storicizzato rv 2026-11-21: next — (residuo 3 human, HT-012 chiusa in sessione)
+- goal: rv 2026-12-29 — chiudere i 7 nodi agent: N78 (HT-097 `make eval-suite`) è la spina e sblocca N79 (HT-098 shadow, da coordinare con hal_system1 che ha già chiuso il loop come N63/HT-080) e N80 (HT-099 scheda tool-eval, hook a N47); N77 (HT-091 guardrail as code) indipendente; N58 (HT-063) riesame; N40 (HT-033) e N70 (HT-081) blocked. Gate `make test-unit` a 0, un nodo = uno slice ≤4 file o WAIVER, voce ToDo [x] a nodo concluso. Storicizzato rv 2026-12-11/12-18.
+- bc: Eval (spina eval-suite, shadow, hook CI, contract, skill, gold set), System 1 (Laya discernment, guardrail as code, retention, calibrazione), CI guardie e route, Osservabilità MCP, Benchmark e parità, Igiene repo e worktree, Docs e canone.
+- next: N77 — rv 2026-12-29: chiusi N78/HT-097 (eval-suite: 6 membri, 399 unit, CI mirror, docs/39) e N79/HT-098 (SystemEvaluationEngine risvegliato in shadow: 139 casi da eventi, fingerprint a2c52ef74386, gate rollback verde, member nella suite); agente ora N77 (HT-091 guardrail policy-as-code), poi N80 (HT-099 scheda tool-eval, spine chiusa → non più bloccata); residuo umano invariato
 
 Catene di esecuzione (vincolo = condivisione file oltre che dipendenza funzionale; si corre in ordine N0→N28):
 
@@ -738,3 +738,43 @@ graph TD
 - **Error triage**: recuperabile = gate rosso (rieseguire locale); non recuperabile = dipendenza assente.
 
 - **Prossimo refresh**: carry rv1218 — 17 aperte (4 agent + 13 human); nuovi possibili da telemetria offbank/ladder (campo posato da HT-087, osservazione è HT-075).
+
+## rv 2026-12-29 — 20 voci aperte (7 agent + 13 human): refresh da ToDo.md; carry rv1218 16/16, 0 chiuse, 4 nuovi — cluster #eval (HT-091, HT-097, HT-098, HT-099)
+
+| id  | tipo  | owner       | HT     | bc                                        | files (<=4)                                                  | acceptance (sintesi; body in ToDo.md)                                  | stato                                                                                                       |
+| --- | ----- | ----------- | ------ | ------------------------------------------  | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| N78 | agent | gateway | HT-097 | EVAL spina dorsale: `make eval-suite` nel Mak | `Makefile`, `benchmark/`, `#eval` | un solo gate CPU-only che aggrega gli eval sparsi, exit≠0 se un member è rosso | chiuso 2026-12-30 — suite verde 6 membri, eval-baseline.json, docs/39 (HT-097) |
+| N79 | agent | gateway | HT-098 | Risvegliare `SystemEvaluationEngine` (global_c | `global_config.py`, `replay`, `shadow`, `#eval` | shadow passivo: verdetti vs esiti reali rendicontati, roll-forward solo con dati | chiuso 2026-12-30 — gate shadow verde, mirror CI, righe harness-hal (HT-098) |
+| N58 | agent | hal_system1 | HT-063 | Riesaminare disponibilità `qwen4-35b-a3b` | `qwen4-35b-a3b`, `model_not_found`, `model-prices.md` | Riesaminare disponibilità `qwen4-35b-a3b` su token plan e orcarouter e | blocked (trigger esterno: disponibilità qwen4-35b-a3b), carry rv1218 |
+| N77 | agent | gateway | HT-091 | Guardrail come policy centralizzata (policy-a | `docs/mcp-endpoints.json`, `mcp_registry.py`, `mcp_report` | registro dichiarativo unico + check di coerenza nel gate pre-commit + rilevamento bypass | aperto, nuovo rv1229 (P1; nel ToDo dal riordino 2026-12-29, non censito in rv1218) |
+| N80 | agent | gateway | HT-099 | Scheda tool-eval per gli MCP del gateway (`sk | `skills_list`, `mcp_call`, `#eval`, `T-1F5C2` | hook a `quick_validate` (N47) e ai target `make eval` dei server, con scheda per tool nel canone | aperto, nuovo rv1229 (P2) — dipende da N47 e dai target per-server |
+| N51 | human | gateway | HT-005 | Gold set etichettato per l'eval raw di Lay | `#human` | gold set | blocked (~200 casi/famiglia da etichettare a mano), carry rv1218 — sblocca N78 |
+| N61 | human | hal_system1 | HT-065 | Armare la lane vLLM self-hosted (`Qwen/Qwe | `Qwen/Qwen4-35B-A3B-FP8`, `docs/28_lane_vllm.md`, `VLLM_BASE | Armare la lane vLLM self-hosted (`Qwen/Qwen4-35B-A3B-FP8`) | blocked (host GPU esterno ≥40GB), carry rv1218 |
+| N52 | human | gateway | HT-011 | Adozione delle soglie System 1 proposte da | `laya_gate`, `#human` | binding soglie + changelog | carry rv1218 — dipende da HT-010; soglie calibrate nell'artefatto v1 |
+| N41 | human | a-knowledge | HT-023 | Certificare (o potare) i Terms non certifi | `demo`, `knowledge`, `#human` | decisione import pptx | decisione human: import potati vs integrazione demo, carry rv1218 |
+| N40 | agent | hal_system1 | HT-033 | System 1 giudica male i commit di skill: g | `feat`, `.agents/skills/**`, `#cycle` | soglia/kill criterion n≥150 | carry rv1218 — (a)(b)(c) fatte, n=76<150; bande calibrate in `calibration-v1.json` |
+| N47 | human | a-knowledge | HT-036 | Integrare la metodologia di `skill-creator | `skill-creator`, `quick_validate`, `#human`, `#eval` | coverage PDF → gate 4 | carry rv1218; tag `#eval` aggiunto 2026-12-29 (mossa 4 del cluster) |
+| N44 | human | gateway | HT-037 | Adattare il workflow `doc-coauthoring` (An | `doc-coauthoring`, `a-copywriter`, `#human` | package_skill (+.zip versionato), gate 7 | carry rv1218 |
+| N49 | human | gateway | HT-039 | discernment-nudge: adattare il pattern di | `T2-24`, `nudge_candidate`, `#human` | consegna in `0366ae0`; resta verifica/chiusura con `/todo` | carry rv1218 |
+| N50 | human | gateway | HT-042 | Conformità al formato Agent Skills (agents | `#human` | contract test MCP | carry rv1218 |
+| N53 | human | L0 tool | HT-054 | Pool audio-avanzato + pattern "cookbook" p | `SL-1207-05`, `SL-1209-05`, `llms.txt` | lock/rollback/reconcile op2 | carry rv1218 |
+| N65 | human | a-b2b | HT-071 | a-b2b enrichment — testa ICP fitata (docs/ | `#human`, `#continuos-fit` | a-b2b enrichment — testa ICP fitata (docs/35 §3 | carry rv1218 |
+| N66 | human | hal_memory | HT-072 | hal_memory — calibrazione recall lato call | `hindsightai/hindsight`, `docs/mcp-endpoints.json`, `retain` | hal_memory — calibrazione recall lato caller (docs/35 §3 | carry rv1218 |
+| N70 | agent | hal_system1 | HT-081 | Registrare i tool `laya_bake_*` (hal_syste | `laya_bake_*`, `T-7C15E`, `laya_bake_status` | Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E` | blocked — prerequisito gate HT-077 soddisfatto; trigger: bake vera con Δ>0 e kl/ece, carry rv1218 |
+| N71 | human | hal_system1 | HT-082 | [docs] `docs/38` + tassonomia canonica «do | `docs/38`, `laya`, `/version` | [docs] `docs/38` + tassonomia canonica «dove scrivere una skill» | carry rv1218 human: docs/38 + tassonomia |
+| N72 | human | hal_system1 | HT-083 | [human] Ricalibrazione T-73140 post-bake ( | `laya_gate.py`, `T-C4B17` | [human] Ricalibrazione T-73140 post-bake (`laya_gate | carry rv1218 — n≥300 canary |
+
+```mermaid
+graph TD
+ subgraph G1["aperte rv1229"]
+  N58["HT-063"] N77["HT-091"] N80["HT-099"] N51["HT-005"] N61["HT-065"] N52["HT-011"] N41["HT-023"] N40["HT-033"] N47["HT-036"] N44["HT-037"] N49["HT-039"] N50["HT-042"] N53["HT-054"] N65["HT-071"] N66["HT-072"] N70["HT-081"] N71["HT-082"] N72["HT-083"]
+ end
+ G1 --> done([chiuse → CHANGELOG])
+```
+
+- **Nuovi (cluster #eval, inserito ieri in ToDo.md)**: N78 spine `make eval-suite` (aggrega benchmark/, skill-creator gate, schede per-server in un solo gate CPU-only con exit reale); N79 risveglio `SystemEvaluationEngine` in modalità shadow (replay/shadow/rollback di `global_config.py`: verdetti vs esiti reali rendicontati, mai auto-apply); N80 scheda tool-eval per gli MCP del gateway, agganciata a `quick_validate` (N47) e ai target `make eval` dei server; N77 guardrail policy-as-code (già nel ToDo P1 dal riordino 2026-12-29, non era censito in rv1218). Le altre due mosse del piano sono presidiate fuori grafo: gate blind per-rebuild in hal_system1 (`T-8E4A1`) e HT-036/N47, oggi taggata `#eval`.
+- **Chiusure di sessione (2026-12-30, secondo ciclo)**: N78 (HT-097 `make eval-suite`: 6 membri, storico `benchmark/history/eval-suite.jsonl`, baseline oro 0.3496, `docs/39`) e N79 (HT-098 gate shadow `scripts/eval_shadow.py` verde su 139 casi, mirror CI, righe in `harness-hal`) → `[x]` in ToDo.md, rimossi dal Mermaid. Nodi aperti: 18 (5 agent + 13 human).
+- **Chiusure (2026-12-30, -y multi-cycle)**: N78 e N79 done in questa sessione — la spina eval-suite esiste (membri: gold, calibrazione, shadow, skill-qa, mcp-tools, seo; exit ≠0, baseline `benchmark/eval-baseline.json`, storia `benchmark/history/eval-suite.jsonl`) e il risveglio shadow è verde su 139 casi reali da `events/mcp-calls.jsonl` senza auto-apply. N80 resta aperta ma non più dipendente dalla spine; la duplicazione N63/HT-080 è stata risolta verificando che il piano di controllo è il `global_config.py` del gateway.
+- **Duplicazione da coordinare**: N79 ripete nel gateway il loop «wake SystemEvaluationEngine» che hal_system1 ha chiuso come N63/HT-080 il 2026-12-18 (gate bake + forget firmata). Prima di eseguire N79, verificare quale dei due `global_config.py` è il piano di controllo (il gateway lo è) e legare lì il rollout shadow, per non contare due volte lo stesso lavoro.
+- **Igiene (lezione della sessione di inserimento)**: l'idempotenza del tool di inserimento era testata con grep di testo semplice → il «già presente» di HT-099 scattò sulla citazione dentro HT-097 («hook HT-099») e saltò l'inserimento reale; corretto con regex ancorata `^- \[ \] \`ID\``. Regola: check di esistenza sulle righe-ancora, mai sul testo libero. Segnalare ad `agent-todo.py` (L0) se il pattern si ripete.
+- **Snapshot ToDo.md**: 462e6f6d987451eed9f3807754468ee3 · rigenerato 2026-12-29T23:09Z.

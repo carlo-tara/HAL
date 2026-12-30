@@ -1,4 +1,5 @@
-import unittest  # noqa
+import unittest
+
 from global_config import SystemEvaluationEngine
 
 
@@ -235,6 +236,82 @@ class TestSystemEvaluationEngine(unittest.TestCase):
 
         self.assertFalse(passed)
         self.assertIn("truncated_requests=1.0 (max 0.0)", reason)
+
+
+class TestShadowHarness(unittest.TestCase):
+    """HT-098 — il risveglio: fingerprint deterministico, gate rollback, subset shadow, ingest."""
+
+    def test_replay_is_deterministic_and_fingerprinted(self) -> None:
+        cases = [
+            {"task": "a", "status": "ok", "latency_ms": 10},
+            {"task": "b", "status": "error", "latency_ms": 20},
+            {"task": "c", "status": "ok", "latency_ms": 30},
+        ]
+        first = SystemEvaluationEngine.replay(cases, {"model": "m"})
+        second = SystemEvaluationEngine.replay(list(reversed(cases)), {"model": "m"})
+        self.assertEqual(first, second)
+        self.assertRegex(first["case_fingerprint"], r"^[0-9a-f]{12}$")
+
+    def test_offline_status_counts_as_failure(self) -> None:
+        metrics = SystemEvaluationEngine.replay(
+            [{"task": "a", "status": "offline"}], {"model": "m"}
+        )
+        self.assertEqual(metrics["success_rate"], 0.0)
+        self.assertEqual(metrics["error_rate"], 1.0)
+
+    def test_rollback_gate_pass_and_fail(self) -> None:
+        baseline = {
+            "case_fingerprint": "deadbeef0000",
+            "success_rate": 0.9,
+            "error_rate": 0.1,
+            "p95_latency_ms": 100.0,
+        }
+        ok_candidate = dict(
+            baseline, success_rate=0.92, error_rate=0.08, p95_latency_ms=110.0
+        )
+        gate = SystemEvaluationEngine.rollback_metrics(baseline, ok_candidate)
+        self.assertFalse(gate["rollback_recommended"], gate["reasons"])
+        self.assertTrue(gate["checks"]["determinism"])
+        self.assertEqual(gate["reasons"], [])
+
+        slow_candidate = dict(baseline, p95_latency_ms=140.0)
+        gate = SystemEvaluationEngine.rollback_metrics(baseline, slow_candidate)
+        self.assertTrue(gate["rollback_recommended"])
+        self.assertFalse(gate["checks"]["p95_latency"])
+
+    def test_rollback_gate_rejects_missing_threshold(self) -> None:
+        metrics = {"success_rate": 1.0, "error_rate": 0.0, "p95_latency_ms": 1.0}
+        with self.assertRaises(ValueError):
+            SystemEvaluationEngine.rollback_metrics(metrics, metrics, {"chi_sai": 1})
+
+    def test_shadow_subset_is_stable_and_capped(self) -> None:
+        cases = [{"task": f"t{i}"} for i in range(120)]
+        first = SystemEvaluationEngine.shadow_subset(cases, 0.05)
+        second = SystemEvaluationEngine.shadow_subset(list(reversed(cases)), 0.05)
+        self.assertEqual(len(first), 6)
+        self.assertGreaterEqual(len(first), max(1, int(len(cases) * 0.05)))
+        # Stesso contenuto a prescindere dall'ordine della lista in ingresso.
+        self.assertEqual(
+            sorted(case["task"] for case in first),
+            sorted(case["task"] for case in second),
+        )
+
+    def test_add_replay_case_normalizes_and_rejects(self) -> None:
+        case = SystemEvaluationEngine.add_replay_case(
+            {"tool": "laya_choice", "status": "ok", "duration_ms": 12, "ts": "x"}
+        )
+        self.assertIsNotNone(case)
+        assert (
+            case is not None
+        )  # restringimento per il type checker (sopra già non-None)
+        self.assertEqual(case["task"], "laya_choice")
+        # ``status`` resta il valore grezzo dell'evento; la lettura normalizzata
+        # dell'esito è ``actual_outcome`` (contratto di ``replay``).
+        self.assertEqual(case["status"], "ok")
+        self.assertEqual(case["actual_outcome"], "success")
+        self.assertEqual(case["latency_ms"], 12.0)
+        self.assertIsNone(SystemEvaluationEngine.add_replay_case({"nope": 1}))
+        self.assertIsNone(SystemEvaluationEngine.add_replay_case("testo"))
 
 
 if __name__ == "__main__":
