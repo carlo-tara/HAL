@@ -1,0 +1,13 @@
+{
+  "kind": "--help",
+  "cmd": "/--help",
+  "ts": "2026-12-29T23:21:10Z",
+  "flags": {"y": false},
+  "acceptance": "",
+  "files": "",
+  "node_id": "",
+  "next": "",
+  "summary": "",
+  "brief": "",
+  "token_budget": 200
+}
