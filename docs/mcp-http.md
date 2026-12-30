@@ -411,3 +411,10 @@ python3 mcp_registry.py call hal_vegaml vega_decide \
   '{"state":"commit tocca solo docs","options":["docs","fix","feat","chore"]}' \
   --purpose "verdetto calibrato commit type"
 ```
+
+## 14. Diagnosi errori System 2 dal consumer (2026-12-30, HT-100)
+
+- `"Could not reach upstream provider"` (502), `Upstream provider timed out` (504) e il dettaglio `{"error":"upstream_http","provider_status":N}` sono sollevati dall'orchestratore **hal_system2** (`app/main.py`, `chat_errors.py`) — non dal gateway né dal facade: grep della stringa su hal_gateway = zero riscontri. System 1 (laya, GPU locale) non li emette mai.
+- Fonte di verità: gli eventi del container `hal_system2-orchestrator`, `/data/events/events-<YYYY-MM-DD>.jsonl` (`docker exec hal_system2-orchestrator grep '"kind": "error"' …`). `error_type=upstream_connection` = TCP mai stabilita; `upstream_http` = il provider ha risposto (`provider_status` nel payload; il corpo risposta non è persistito).
+- `upstream_connection` su tutti i provider insieme = egress della macchina, non dei servizi. `ip route get 1.1.1.1`: se risponde `dev tun0`, la VPN detiene l'IPv4 di default. `curl -4 https://1.1.1.1/` → 000 mentre `curl --interface <scheda-fisica> -4 …` funziona ⇒ tunnel zombie (in `journalctl -t openvpn` il messaggio `write to TUN/TAP : Invalid argument`: tun0 resta UP con la rotta ma non incapsula). L'IPv6 dell'host non aiuta: i container non ce l'hanno. Firma: System 1 verde e System 2 KO. Rimedio: riavvio dell'unità del tunnel.
+- `provider_status: 400` su una sola sessione, con lo stesso modello che altrove funziona = cronologia Zed fuori scala. Firma negli eventi: `laya_decision` con `n_messages`/`n_tokens_est` oltre la finestra, `tool_results_pruned` insufficiente, assenza di `context_trim` (il budget non era applicato alle richieste dirette senza provider preferito). Rimedio operativo: nuova conversazione. La patch T2-38 (hal_system2, preparata 2026-12-30) risponde a queste richieste con un 413 locale che riporta i numeri, prima di interpellare il provider.
