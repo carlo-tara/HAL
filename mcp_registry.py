@@ -163,8 +163,19 @@ def token_for(service: dict[str, Any]) -> str:
     return os.environ.get("MCP_API_KEY", "sk-local")
 
 
+# Metodi di protocollo JSON-RPC/MCP-lite: non sono tool e non stanno nel
+# registro; handshake e ping devono passare attraverso il proxy (bug 2026-12:
+# 'initialize' risultava "non dichiarato nel registro", blocco a specchio del
+# gate -32000 dei server che impongono l'handshake).
+PROTOCOL_METHODS = frozenset(
+    {"initialize", "notifications/initialized", "notifications/cancelled", "ping"}
+)
+
+
 def proxy_check(service: dict[str, Any], tool: str) -> tuple[bool, str]:
     """Guardia del proxy: tool dichiarato nel registro e non in proxy_deny."""
+    if tool in PROTOCOL_METHODS:
+        return True, "metodo di protocollo MCP-lite: non è un tool, niente guard"
     declared = service.get("tools") or []
     if declared and tool not in declared:
         return False, f"tool {tool!r} non dichiarato nel registro per {service['id']}"
@@ -449,6 +460,7 @@ def call(
     trace: dict[str, Any] | str | None = None,
     timeout: float | None = None,
     retry: int | None = None,
+    handshake: bool = False,
 ) -> dict[str, Any]:
     """JSON-RPC tools/call verso un MCP HAL via il registro. Telemetria SEMPRE.
 
@@ -457,6 +469,11 @@ def call(
     tentativo). Clampa a `MAX_RETRIES`; backoff esponenziale con full jitter.
     Si ritentano solo connessione fallita e 502/503/504, mai 4xx/auth o
     risposte strutturate. Su esaurimento: `error` dichiara ABSTAIN + laya_health.
+
+    opt-in `handshake`: initialize + notifications/initialized best-effort prima
+    di tools/call, per i server che impongono l'handshake (-32000 al single-shot).
+    Non conta come tentativo e non va in telemetria: l'esito resta quello della
+    chiamata.
     """
     purpose = str(purpose or "").strip()
     if not purpose:
@@ -491,17 +508,33 @@ def call(
         },
         ensure_ascii=False,
     ).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=body,
-        method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Authorization": f"Bearer {token_for(service)}",
-            **_hal_headers(purpose, caller, trace),
-        },
-    )
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"Bearer {token_for(service)}",
+        **_hal_headers(purpose, caller, trace),
+    }
+    req = urllib.request.Request(url, data=body, method="POST", headers=headers)
+    if handshake:
+        # Un POST per metodo, un tentativo, errori inghiottiti di proposito: se
+        # il server non parla il protocollo lo dichiara la chiamata sotto, con
+        # esito e telemetria suoi. Notificazione senza id, come da JSON-RPC.
+        for note in (
+            {"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        ):
+            try:
+                urllib.request.urlopen(
+                    urllib.request.Request(
+                        url,
+                        data=json.dumps(note).encode("utf-8"),
+                        method="POST",
+                        headers=headers,
+                    ),
+                    timeout=timeout or DEFAULT_TIMEOUT,
+                ).read()
+            except Exception:  # noqa: BLE001, S110 — handshake best-effort:
+                pass              # è la chiamata sotto a dichiarare l'esito reale
     if retry is None:
         retry = int(_env_num("HAL_MCP_RETRIES", 0))
     retry = max(0, min(int(retry), MAX_RETRIES))
@@ -712,6 +745,7 @@ def _cmd_call(args: argparse.Namespace) -> int:
             purpose=args.purpose,
             caller=args.caller,
             trace={"trace_id": args.trace_id, "parent_span_id": args.parent_span},
+            handshake=args.handshake,
         )
     except ValueError as exc:
         print(f"rifutato: {exc}", file=sys.stderr)
@@ -1005,6 +1039,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_call.add_argument(
         "--purpose", required=True, help="scopo della chiamata (telemetria)"
+    )
+    p_call.add_argument(
+        "--handshake",
+        action="store_true",
+        help="initialize + notifications/initialized prima di tools/call "
+        "(server che impongono l'handshake)",
     )
     p_call.add_argument("--caller", default=None)
     p_call.add_argument(

@@ -284,6 +284,15 @@ python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
   `sync_deploy`, `todo_flush`, `l2_analyze` (hal_mcp_tools) rifiutati; attivo su
   bind loopback o con `MCP_PROXY_ENABLED=1` esplicito (il gateway pubblico su
   Railway lo ha disattivato da `MCP_HOST=0.0.0.0`).
+- **Handshake (2026-12-30)**: `initialize`, `notifications/initialized` e
+  `ping` sono metodi di protocollo, non tool: passano la guardia senza stare
+  nel registro (`PROTOCOL_METHODS`). Per i server che impongono l'handshake
+  prima di `tools/call` (`-32000` al single-shot) esiste l'opt-in
+  `call(..., handshake=True)` / `--handshake`: initialize +
+  notifications/initialized best-effort, un tentativo, senza telemetria ne
+  retry. hal_seo nel frattempo serve HTTP stateless (ogni POST autonomo, gate
+  `initialize` solo su stdio): lì il single-shot del proxy funziona anche
+  senza handshake.
 - **Telemetria**: append-only in `events/mcp-calls.jsonl` (gitignored), riga per
   evento con `ts`, `server`, `direction` (in/out), `tool`, `status`
   (ok/error/blocked/down/auth), `purpose`, `caller`, `latency_ms`, byte; con

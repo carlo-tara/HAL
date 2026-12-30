@@ -60,7 +60,7 @@ class _StubHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "jsonrpc": "2.0",
-                    "id": msg["id"],
+                    "id": msg.get("id"),
                     "result": {"tools": [{"name": n} for n in names if n]},
                 },
             )
@@ -72,7 +72,7 @@ class _StubHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "jsonrpc": "2.0",
-                    "id": msg["id"],
+                    "id": msg.get("id"),
                     "error": {"code": -32602, "message": "unknown tool"},
                 },
             )
@@ -90,7 +90,7 @@ class _StubHandler(BaseHTTPRequestHandler):
                 ],
                 "isError": False,
             }
-        self._reply(200, {"jsonrpc": "2.0", "id": msg["id"], "result": result})
+        self._reply(200, {"jsonrpc": "2.0", "id": msg.get("id"), "result": result})
 
     def do_GET(self):
         if self.path == "/health":
@@ -518,6 +518,69 @@ class McpRegistryTestCase(unittest.TestCase):
         # la sonda non è una chiamata MCP: nessuna riga di telemetria
         self.assertEqual(len(mcp_registry.read_events()), 0)
 
+
+
+class TestHandshake(McpRegistryTestCase):
+    """Handshake opt-in del proxy: i server che impongono initialize rispondono
+    -32000 al tools/call single-shot (incidente hal_seo 2026-12-20)."""
+
+    def test_default_un_solo_post(self) -> None:
+        stub = self._use_stub("ok")
+        res = mcp_registry.call(
+            "hal_system1", "laya_choice", {"prompt": "x"},
+            purpose="z39:handshake", caller="unit-test",
+        )
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(stub.requests, 1)
+
+    def test_opt_in_initialize_prima_del_call(self) -> None:
+        stub = self._use_stub("ok")
+        res = mcp_registry.call(
+            "hal_system1", "laya_choice", {"prompt": "x"},
+            purpose="z39:handshake", caller="unit-test", handshake=True,
+        )
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(stub.requests, 3)  # initialize, notifica, tools/call
+        self.assertEqual(StubServer.last_request["method"], "tools/call")
+
+    def test_handshake_rotto_non_cambia_esito(self) -> None:
+        stub = self._use_stub("jsonrpc")  # errore su ogni metodo
+        res = mcp_registry.call(
+            "hal_system1", "laya_choice", {"prompt": "x"},
+            purpose="z39:handshake", caller="unit-test", handshake=True,
+        )
+        self.assertEqual(res["status"], "error")
+        self.assertIn("unknown tool", str(res["error"]))
+        self.assertEqual(stub.requests, 3)
+
+    def test_handshake_con_auth_mancante_esito_auth(self) -> None:
+        stub = self._use_stub("http401")
+        res = mcp_registry.call(
+            "hal_system1", "laya_choice", {"prompt": "x"},
+            purpose="z39:handshake", caller="unit-test", handshake=True,
+        )
+        self.assertEqual(res["status"], "auth")
+        self.assertEqual(stub.requests, 3)
+
+    def test_handshake_una_sola_riga_di_telemetria(self) -> None:
+        self._use_stub("ok")
+        mcp_registry.call(
+            "hal_system1", "laya_choice", {"prompt": "x"},
+            purpose="z39:riga", caller="unit-test", handshake=True,
+        )
+        rows = mcp_registry.read_events()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "ok")
+
+    def test_proxy_check_lascia_passare_il_protocollo(self) -> None:
+        svc = mcp_registry.get_service("hal_system1")
+        for method in ("initialize", "notifications/initialized", "ping"):
+            ok, _ = mcp_registry.proxy_check(svc, method)
+            self.assertTrue(ok, method)
+        ok, _ = mcp_registry.proxy_check(svc, "laya_choice")
+        self.assertTrue(ok)
+        ok, _ = mcp_registry.proxy_check(svc, "tool-fantasma")
+        self.assertFalse(ok)
 
 
 class TestRetry(McpRegistryTestCase):
