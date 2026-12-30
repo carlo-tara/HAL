@@ -370,7 +370,18 @@
         "dedup_check",
         "seozoom_scripts",
         "seozoom_import_check",
-        "grammar_check"
+        "grammar_check",
+        "geo_check",
+        "hreflang_check",
+        "schema_check",
+        "rank_watch",
+        "lh_check",
+        "lh_watch",
+        "gate_fit",
+        "append_vote",
+        "openseo_campaign",
+        "seozoom_openseo_bridge",
+        "seozoom_keywords"
       ],
       "secrets": [
         "SEOZOOM_COOKIE — NON pubblicare: cookie di account; tenere il servizio privato o per-utente"
