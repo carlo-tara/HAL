@@ -11,7 +11,7 @@ LOG_DIR := logs
 
 .PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast check-calibration check-diff-sanity \
 	eval-suite eval-shadow \
-	mcp-http mcp-catalog mcp-health mcp-report mcp-gate status-all \
+	mcp-http mcp-catalog mcp-health mcp-report mcp-gate latency-budget status-all \
 	docs-skill check-docs-skill check-laya-bake laya-bake-report \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
 
@@ -71,6 +71,9 @@ mcp-report: ## Telemetria MCP: quando, quali server:tool, con quale scopo (event
 mcp-gate: ## Gate telemetria MCP: exit 1 se chiamate senza scopo o drift registro↔tools/list
 	@set -a; [ -f .env ] && . ./.env; set +a; \
 	python3 mcp_registry.py report --gate --offline skip
+
+latency-budget: ## Budget latenza per thread: dove finisce il tempo (s1/s2/tools/gap) su events/mcp-calls.jsonl
+	@python3 latency_budget.py $(ARGS)
 
 # --- System 1.5 (hal_vegaml / Vega) — profilo compose 'vega', porta locale 8094 ---
 

@@ -8,7 +8,7 @@
       "parent": null,
       "path": "agents/a-agentzero/SKILL.md",
       "present": true,
-      "version": "1.24.0"
+      "version": "1.24.1"
     },
     {
       "description": "Agente L1 per piloti B2B e contact/account research: orchestra il profilo B2B e include la skill enrichment per ricerca ICP, CRM cascade e lead valid…",
@@ -218,7 +218,7 @@
       "parent": null,
       "path": "agents/project-skills/laya/SKILL.md",
       "present": true,
-      "version": "2.5.2"
+      "version": "2.5.3"
     },
     {
       "description": "Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…",
@@ -298,7 +298,7 @@
       "parent": null,
       "path": "agents/a-agentzero/commands/commit.md",
       "present": true,
-      "version": "1.4.2"
+      "version": "1.4.3"
     },
     {
       "description": "",
@@ -328,7 +328,7 @@
       "parent": null,
       "path": "agents/a-agentzero/commands/cycle.md",
       "present": true,
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "description": "",
@@ -372,7 +372,7 @@
     }
   ],
   "metadata": {
-    "agentzero_version": "1.24.0",
+    "agentzero_version": "1.24.1",
     "counts": {
       "agent": 9,
       "bundled": 11,

@@ -51,3 +51,4 @@ docs/AgenticDesignPatterns/*.docx
 
 # Scratch temporaneo di sessione in inbox (screenshot, diff, msg di lavoro)
 inbox/tmp-*/
+tmp_*

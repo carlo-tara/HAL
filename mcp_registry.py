@@ -28,6 +28,8 @@ Uso CLI (da qualsiasi cwd, path assoluto del canone):
 Env:
     HAL_MCP_REGISTRY   override path del registro JSON (default docs/mcp-endpoints.json)
     HAL_MCP_TELEMETRY  override path del JSONL di telemetria (default events/mcp-calls.jsonl)
+    HAL_MCP_TRACE_ID   trace_id di default per `call`: esportato a inizio sessione,
+                       aggrega le chiamate uscenti per thread (vista: latency_budget.py)
     HAL_MCP_URL_<ID>   override endpoint di un servizio (ID maiuscolo, non-alnum → _;
                        accette sia 'hal_system1' sia il nome Zed 'hal-system1')
     HAL_MCP_TOKEN      bearer unico per tutti i servizi (mcp-http.md §3)
@@ -549,7 +551,9 @@ def call(
         resp_bytes = 0
         payload: Any = None
         try:
-            with urllib.request.urlopen(req, timeout=timeout or DEFAULT_TIMEOUT) as resp:
+            with urllib.request.urlopen(
+                req, timeout=timeout or DEFAULT_TIMEOUT
+            ) as resp:
                 raw = resp.read()
                 resp_bytes = len(raw)
             payload = json.loads(raw.decode("utf-8"))
@@ -587,7 +591,7 @@ def call(
             # HT-090: full jitter dentro min(cap, base · 2^tentativo) — crescita
             # esponenziale, mai raffiche sincrone verso un servizio in difficoltà.
             time.sleep(
-                random.uniform(0, min(backoff_cap, backoff_base * 2 ** attempts))
+                random.uniform(0, min(backoff_cap, backoff_base * 2**attempts))
             )
             attempts += 1
             continue
@@ -1050,8 +1054,8 @@ def main(argv: list[str] | None = None) -> int:
     p_call.add_argument(
         "--trace-id",
         dest="trace_id",
-        default=None,
-        help="trace_id da propagare (X-HAL-Trace-Id); generato se omesso",
+        default=os.environ.get("HAL_MCP_TRACE_ID") or None,
+        help="trace_id da propagare (X-HAL-Trace-Id); default env HAL_MCP_TRACE_ID, generato se assente",
     )
     p_call.add_argument(
         "--parent-span",

@@ -127,6 +127,37 @@ def _short(desc: str) -> str:
 
 
 # ------------------------------------------------------------------ tool
+# Conformità (read-only, deterministica) al formato Agent Skills.
+# Speculo a hal_mcp_tools app/skills.py:_spec_gaps (MT-12, N68): il caller
+# legge i gap senza dover scaricare e rianalizzare i frontmatter. Elenco
+# vuoto = la fonte rispetta il formato (nome, descrizione presente, <= 1024,
+# senza puntelli XML).
+# Deroghe HT-042c registrate (canone, non silenzi): le due skill learn e sync
+# portano `<>` nella description per motivi documentati e restano ammesse.
+SPEC_WAIVERS: dict[str, list[str]] = {
+    "learn": ["description-xml-angle-brackets"],
+    "sync": ["description-xml-angle-brackets"],
+}
+
+
+def _spec_gaps(fm: str, dir_name: str) -> list[str]:
+    gaps: list[str] = []
+    if "name:" not in fm:
+        gaps.append("no-name")
+    elif f"name: {dir_name}" not in fm:
+        gaps.append("name-mismatch")
+    if "description:" not in fm:
+        gaps.append("no-description")
+    else:
+        desc = _fm_field(fm, "description")
+        if len(desc) > 1024:
+            gaps.append("description-too-long")
+        if "<" in desc or ">" in desc:
+            gaps.append("description-xml-angle-brackets")
+    waiver = SPEC_WAIVERS.get(dir_name, [])
+    return [g for g in gaps if g not in waiver]
+
+
 def tool_skills_list(_params: dict, _meta: dict[str, Any] | None = None) -> dict:
     dirs = _skill_dirs()
     if not dirs:
@@ -142,6 +173,7 @@ def tool_skills_list(_params: dict, _meta: dict[str, Any] | None = None) -> dict
                 "version": _fm_field(fm, "version") or "?",
                 "path": str(d.relative_to(HAL_ROOT)),
                 "description": _short(_fm_field(fm, "description")),
+                "spec_gaps": _spec_gaps(fm, name),
             }
         )
     return {

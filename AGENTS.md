@@ -99,7 +99,15 @@ entranti nel gateway sono tracciati con caller/scopo da header `X-HAL-Caller` /
 errori e latenze p50/p95. Un MCP chiamato senza scopo dichiarato è un difetto da correggere,
 non un dettaglio: il report deve rispondere a «quando, quale, perché».
 
+**Budget per thread (finestra di osservazione HT-101, fino a 2027-01-06)**: `make
+latency-budget` scompone il wall-clock di ogni sessione in `s1`/`s2`/`tools`/`gap`
+(pensiero del modello + tool locali non loggati) e dichiara la copertura della telemetria.
+Per avere thread reali — non proxy per caller — propaga lo stesso `trace_id` su tutte le
+chiamate della sessione (`--trace-id` o export `HAL_MCP_TRACE_ID`). Quale bucket domina è
+una domanda ai dati: nessuna ottimizzazione va introdotta prima di misurarla.
+
 <!-- BEGIN hal-contract: generato da a-agentzero 1.24.0 · tpl 4 — NON EDITARE TRA I FENCE -->
+
 ## HAL — contratto consumer
 
 - HAL canonico: `/var/www/hal_gateway` (repo `hal_gateway`). **Da questo progetto**: mai modificare
@@ -155,4 +163,5 @@ non un dettaglio: il report deve rispondere a «quando, quale, perché».
 - **harness-hal** (solo gateway) — Delta harness per HAL Gateway: Platform API root (Makefile specchio CI), path artefatti, profile bootstrap standard, N/A documentati (int/e2e/parity)…. `read /var/www/hal_gateway/agents/project-skills/harness-hal/SKILL.md`
 - **hal-docs** — json e docs/mcp-http. `read /var/www/hal_gateway/agents/project-skills/hal-docs/SKILL.md`
 - **vegaml** — Interfaccia per Vega (hal_vegaml): decisioni non-autogressive su alternative discrete con probabilità calibrate, astensione semantica, rischio numeri…. `read /var/www/hal_gateway/agents/project-skills/vegaml/SKILL.md`
+
 <!-- END hal-contract -->

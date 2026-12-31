@@ -1,5 +1,9 @@
 # Changelog — a-agentzero
 
+## [1.24.1] - 2026-12-31
+
+- command `/commit` (`commit.md` 1.4.3): passo 1 forzato sulla CLI Laya con path assoluto `python3 /var/www/hal_system1/router.py choice --json`, unica entry che emette l'eco `request_hash` per l'auto-voto del passo 7: il MCP `laya_routing` con `LAYA_FAMILY_ESCALATION_OVERRIDES=mcp_routing` attivo (2026-11-30) salta l'inferenza e non emette hash (rumore «Auto-voto Laya saltato»); anche il MCP `laya_choice` e il `router.py` del gateway (GlobalLayaHandler, scarta l'hash dell'envelope) non completano il loop. Passo 7 distingue il salto by design (override) da quello reale (servizio giù).
+
 ## [1.24.0] - 2026-12-29
 
 ### Added

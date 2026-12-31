@@ -221,7 +221,7 @@ class McpRegistryTestCase(unittest.TestCase):
     def test_proxy_deny_e_undeclared(self) -> None:
         with mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError) as ctx:
-                mcp_registry.call("hal_mcp_tools", "test_run", {}, purpose="trigger")
+                mcp_registry.call("hal_vegaml", "vega_decide", {}, purpose="trigger")
             self.assertIn("escluso dal proxy", str(ctx.exception))
             with self.assertRaises(ValueError) as ctx:
                 mcp_registry.call("hal_seo", "not_in_registry", {}, purpose="trigger")

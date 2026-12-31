@@ -190,11 +190,33 @@ def member_shadow() -> dict:
     }
 
 
+def member_tool_cards() -> dict:
+    """HT-099: card tool-eval del gateway — 1 tool x >=10 coppie Q&A->gold."""
+    cards_dir = ROOT / "eval" / "tool-cards"
+    cards = sorted(cards_dir.glob("*.md")) if cards_dir.is_dir() else []
+    thin = []
+    for c in cards:
+        text = c.read_text(encoding="utf-8")
+        n_qa = sum(1 for ln in text.splitlines() if ln.startswith("### Q"))
+        if n_qa < 10:
+            thin.append(f"{c.name}:{n_qa}")
+    ok = bool(cards) and not thin
+    return {
+        "kind": "tool-cards",
+        "target": "eval/tool-cards/ (HT-099)",
+        "exit": 0 if ok else 1,
+        "score": None,
+        "note": (f"{len(cards)} card, tutte >=10 Q&A" if ok else
+                 ("nessuna card" if not cards else "sotto soglia: " + ", ".join(thin))),
+    }
+
+
 MEMBERS = {
     "gold": member_gold,
     "calibrazione": member_calibration,
     "shadow": member_shadow,
     "skill-qa": member_skill_qa,
+    "tool-cards": member_tool_cards,
     "mcp-tools": lambda: member_repo("hal_mcp_tools", "hal_mcp_tools", "check-evals"),
     "seo": lambda: member_repo("hal_seo", "hal_seo", "eval"),
 }

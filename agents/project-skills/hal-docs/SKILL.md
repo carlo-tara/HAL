@@ -79,7 +79,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 ### `hal_mcp_tools` — Cassetta degli attrezzi QA/telemetria/out-of-context: test runner, scrape, playwright, sync/version/todo, impersonate.
 
 - **quando:** Eseguire gate/test fuori contesto, scraping deterministico, lettura eventi sqlite/JSONL, report sync o version-pending, lente oracolo su codice.
-- **tool:** `test_run`, `events_query`, `events_tail`, `events_parquet`, `scrape`, `playwright_navigate`, `skills_list`, `skill_read`, `sync_report`, `sync_deploy`, `version_pending`, `todo_flush`, `l2_analyze`, `impersonate`
+- **tool:** `scrape`, `playwright_navigate`, `skills_list`, `skill_read`, `impersonate`
 - **proxy_deny:** `test_run`, `sync_deploy`, `todo_flush`, `l2_analyze`
 - **policy:** NON pubblicare test_run/sync_deploy/todo_flush/events_*: esecuzione comandi sul server. Allowlist consigliata: scrape,playwright_navigate,skills_list,skill_read,impersonate
 - **secrets (env dichiarati):** LAYA_API_KEY (outbound)
@@ -109,7 +109,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 ### `hal_seo` — QA SEO/GEO on-page a regole (CPU): meta, readability, keyterm, dedup, grammar, import SeoZoom.
 
 - **quando:** Gate di qualità su testi/pagine e validazione import SeoZoom; output solo verdict+metriche compatti (≤4000 char, mai corpus).
-- **tool:** `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`, `seozoom_scripts`, `seozoom_import_check`, `grammar_check`
+- **tool:** `meta_check`, `readability_gate`, `keyterm_extract`, `dedup_check`, `seozoom_scripts`, `seozoom_import_check`, `grammar_check`, `geo_check`, `hreflang_check`, `schema_check`, `rank_watch`, `lh_check`, `lh_watch`, `gate_fit`, `append_vote`, `openseo_campaign`, `seozoom_openseo_bridge`, `seozoom_keywords`
 - **secrets (env dichiarati):** SEOZOOM_COOKIE — NON pubblicare: cookie di account; tenere il servizio privato o per-utente
 - **env:** `HAL_CHUNKS_DIR=condiviso con hal_mcp_docs`; `HAL_LT_URL=privata → hal_translate/libretranslate`
 
