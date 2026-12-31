@@ -1,35 +1,11 @@
 {
   "kind": "cycle",
   "cmd": "/cycle -y",
-  "ts": "2026-12-17T04:11:37Z",
-  "flags": {
-    "y": true
-  },
-  "node_id": "N60",
-  "phase": "planned",
-  "ready": 0,
-  "ht": "HT-088",
-  "acceptance": "N75 chiusa: fixture sul contratto sha canonico; make test-unit verde osservato nel run corrente (574 OK, skipped=1); gate reale check_calibration --dir hal_state/laya/benchmarks → status ok rc=0",
-  "summary": "N38 HT-052 chiusa (1c8089f); N40 HT-033 chiuse (2577c83+hal_system1); N43 HT-043 vendor llm-ops (e0db22f); N56 HT-038 tool-eval card/pin/pointer; next N57 HT-037 · N75 HT-088 chiusa (fixture META_KEYS; 574 OK TU_RC=0; N74 offbank verificato 3/3; N73 riaperto: 710d457 fantasma). next N59. · N59 stralciata (gate-only + N76 producer); next N60.",
-  "brief": "/cycle N38 ready · N40 next",
-  "next": "N60",
-  "files": [
-    "ToDo.md",
-    "product/state/work-graph.md",
-    "product/state/handoff-cycle.json"
-  ],
-  "done": "N56: card tool-eval.md in a-harness/references (distillato evaluation.md mcp-builder, GEPP dichiarato HAL-own), pin row, pointer SKILL a-harness 1.12.3 + docs/mcp-http §10, test 4/4; N75 (HT-088)",
-  "blocked": "N58 (HT-063) trigger esterno; N73 (HT-086) da implementare",
-  "nodes": {
-    "N56": "done",
-    "N57": "todo (HT-037 eval semantic drift)",
-    "N58": "todo (HT-063)",
-    "N59": "todo (HT-065)"
-  },
-  "done_nodes": [
-    "N38",
-    "N40",
-    "N43",
-    "N56"
-  ]
+  "ts": "2026-12-31T15:42:00Z",
+  "flags": { "y": true },
+  "node_id": "N70",
+  "phase": "open-plan",
+  "summary": "Apertura N70 (HT-081/T-7C15E tool laya_bake_*): gate di rinvio soddisfatto dalla seconda bake (a7c855277200-f30084) e dal fix worker STHITI_STORE (b9af505, ricreato e verde). Laya choice: apri ora (0.607) vs attendere X1 (0.393). Ricognizione ingressi completa: mcp_laya TOOLS/HANDLERS (8 tool), laya_bank 6 firme/166 righe, canario 3 braccia, sthiti manifest+spool. Stato card aggiornato e pushato S1 8364891.",
+  "next_action": "Act-1 laya_bake_status in mcp_laya.py (TDD: smoke + rifiuto artefatto non firmato/bank stale)",
+  "handoff_slice": "product/state/handoff-slice.json"
 }
