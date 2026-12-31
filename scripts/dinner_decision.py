@@ -1,3 +1,9 @@
+import pathlib
+import sys
+
+# Il demo vive in scripts/ ma il router è alla radice del repo.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
 from router import handle_choice
 
 def decide_dinner():

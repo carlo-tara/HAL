@@ -113,6 +113,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Changed
 
+- 2026-12-31 (reorg-root): **riordino root** — `cycle-2026-12-14.md` → `docs/cycle-2026-12-14.md`, `dinner_decision.py` → `scripts/dinner_decision.py` (bootstrap `sys.path` verso la radice); `ToDo.md` resta in root: i comandi L0 lo referenziano come `./ToDo.md`.
 - `gold_set_pred_runner.py` + `gold_set_scoring.py` (nuovo) + `pred.jsonl`: vincolo noul al vocabolario oro
   `NOUL_LABELS` {routing, choice, score, astensione} — senza `options` il servizio risponde intents fuori
   set (0/30 sistematico, difetto di strumento); rigenerate le predizioni noul, scoring e test dedicati.
