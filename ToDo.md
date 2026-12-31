@@ -82,7 +82,8 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 
 - [ ] `HT-081` [feature] Registrare i tool `laya_bake_*` (hal_system1 `T-7C15E`: `laya_bake_status`/`preview`/`promote`/`eval`) — _defer: registrazione dopo la seconda bake manuale riuscita (filo embedding.in 2026-11-10)_ in `docs/mcp-endpoints.json` + `mcp_registry.py` (when_to_use, env, health); la descrizione hal_system1 in endpoints guadagna i campi bake di `laya_health` (`T-3E1A5`). `promote` resta manuale: il registro deve dirlo. `#gate` `#continuos-fit` · P2
   - Stato 2026-12-30: `T-7C15E` è ancora [ ] in hal_system1 (ToDo riga 90, _defer dopo la seconda bake manuale riuscita); i tool `laya_bake_*` non esistono nel codice (solo accenni in fit_policy/fit_metrics). La registrazione è bloccata a monte: senza tool consegnati il registro mentirebbe.
-  - Perché: il gap registro↔tool è quello che mcp-health ha già insegnato a vedere; e una decisione di supply-chain (pesi) chiamata «a memoria» senza purpose viola la regola di registri d’uso dell'ecosistema.
+
+  - Stato 2026-12-31: gate S1 soddisfatto — seconda bake manuale riuscita (`a7c855277200-f30084`, CHANGELOG S1 + `services/sthiti/docs/bake-runs.md`); `mcp_laya.py` non ha ancora riferimenti bake: la registrazione resta bloccata alla costruzione dei tool, non alla bake.  - Perché: il gap registro↔tool è quello che mcp-health ha già insegnato a vedere; e una decisione di supply-chain (pesi) chiamata «a memoria» senza purpose viola la regola di registri d’uso dell'ecosistema.
   - Si chiude quando: `python3 mcp_registry.py catalog/health` senza gap sui nuovi tool; riga in `make mcp-report` per ogni purpose; when_to_use esplicita che promote è atto umano.
 
 - [ ] `HT-083` [human] Ricalibrazione T-73140 post-bake (`laya_gate.py`): rivalutare la curva margine→precisione della decision family sui dati del canary (hal_system1 `T-C4B17`, n≥300 per revisione) col metodo rv7 delle vote; se il margin torna discriminante valutare il ritiro del cap shortlist/banda mediana, altrimenti N/A documentato (precedenti `HT-011`/`HT-003`). Le costanti si muovono solo con dati misurati sul modello che serve, mai per fede nella bake. `#human` `#continuos-fit` · P2
@@ -91,6 +92,7 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
   - Si chiude quando: curva margine→precisione per famiglia E per revisione (baked/base) nel telemetry-report; decisione dell'owner sulla carta (move o N/A); test di gate aggiornati.
   - Arma 2026-12-31: meccanismo deployato e attivo di default (`LAYA_CANARY_QUOTA=20`); `arm_of` resta None senza revisione baked residente (X1) — 211 chiamate post-deploy con `arm` NULL lo confermano. Prossimo passo: bake lane (T-7C15E) → `LAYA_BAKE_REVISION` in `.env` → restart `laya-gpu` → verificare righe `arm` non-NULL. Procedura in skill laya §Ambiente (2.5.4).
 
+  - Stato bake 2026-12-31: atterrata la seconda bake manuale Sthiti (S1 `a7c855277200-f30084`, 14/14; pickup sbloccato dal fix `STHITI_STORE` nel compose S1) — non è la lane del canario: `LAYA_BAKE_REVISION` resta vuoto, righe `arm` 0; la revisione baked della decision family è ancora da produrre (X1).
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
