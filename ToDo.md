@@ -41,15 +41,6 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 
 ## P2
 
-- [x] `HT-099` [feature] Scheda tool-eval per gli MCP del gateway (`skills_list`,
-      `skill_read`, `mcp_catalog`, `mcp_call`, `mcp_report`) + hook `make eval` per HT-097.
-      `#eval` `#governance` · P2
-  - Pattern: `agents/a-harness/references/tool-eval.md` (10 coppie Q&A→oro per tool);
-    card già verificata da `tests/test_tool_eval_card.py`, da estendere a tutti i tool.
-  - Si chiude quando: card per tool in `eval/tool-cards/` e `make eval` nel Makefile radice.
-  - Beneficio misurabile: accuratezza risposta↔oro per tool; tool morti o opachi emergono
-    dal report, non dall'uso.
-  - Risultato 2026-12-31 (/cycle): chiuse entrambe le condizioni — 6 card in `eval/tool-cards/` (`hal_status`, `skills_list`, `skill_read`, `mcp_catalog`, `mcp_call`, `mcp_report`) con 10 coppie Q&A->gold ciascuna, verificate da `tests/test_tool_eval_card.py`; `make eval` (alias di `eval-suite`) nella Platform API radice con membro `tool_cards` in `benchmark/runner/eval_suite.py`. Suite EVAL verde.
 
 - [ ] `HT-005` — Gold set etichettato per l'eval raw di Laya (~200 casi/famiglia task) `#human` · P2 · System 1 (Laya)
   - Situazione 2026-11-18: infrastruttura e strumento consegnati (HT-008 schema+scoring; workbook con 800 id/famiglia e workflow nel foglio Istruzioni, export `benchmark/scripts/gold_set_xlsx_to_jsonl.py`). Draft versionato in `benchmark/gold_set/gold_set.jsonl`: 123 casi validati (choice 31, routing 32, score 30, noul 30) con label **confermate da umano il 2026-11-18** (`f1cdb94`). Residuo umano: (a) confermare/rettificare le 123 label — **FATTO 2026-11-18** (conferma in sessione Zed; note del workbook aggiornate a «confermata»), (b) redigere i casi mancanti fino a ~200/famiglia, re-esportando dopo ogni sessione di etichettatura. La parte automatizzata dell'acceptance è estratta in `HT-010` (sull'orma dell'estratto `HT-008`).
