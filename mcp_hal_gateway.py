@@ -579,7 +579,7 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError as error:
             self._reply(200, _json_bytes(_error(None, -32700, f"parse error: {error}")))
             return
-        meta = {
+        meta: dict[str, object] = {
             "caller": self.headers.get("X-HAL-Caller", "")
             or os.environ.get("HAL_CALLER", "unknown"),
             "purpose": self.headers.get("X-HAL-Purpose", ""),

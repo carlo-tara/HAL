@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """HT-042 — fixture known-good/known-bad per le regole Agent Skills core di skill_qa.py.
 
 Copre i cinque casi nominati dalla voce: name lungo, description >1024,
@@ -14,8 +13,8 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
     "skill_qa", str(_ROOT / "agents" / "scripts" / "skill_qa.py")
 )
+assert _spec is not None and _spec.loader is not None
 skill_qa = importlib.util.module_from_spec(_spec)
-assert _spec.loader is not None
 _spec.loader.exec_module(skill_qa)
 
 

@@ -233,6 +233,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Fixed
 
+- 2026-12-31 (reorg-root): **diagnostics type** — `tests/test_skill_qa_format.py`: assert di narrowing su `_spec`/`_spec.loader` prima dell'uso e shebang rimosso (convenzione tests/: tutti 644, senza shebang); `mcp_hal_gateway.py`: `meta` annotato `dict[str, object]` per il campo `trace` (prima inferito `dict[str, str]`).
 - **a-knowledge**: dispatch rotto di `scripts/extract.py` — `extractor(..., mode=mode)`
   passava la kwarg solo accettata da `extract_pdf_text` (TypeError su txt/html/docx);
   ora la call-site ispeziona la firma. Inoltre `check_python_package("beautifulsoup4")`
