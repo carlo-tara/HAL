@@ -145,8 +145,11 @@ pre-commit: check-secrets check-deps check-sast check-docs-skill check-calibrati
 
 check-standards: pre-commit ## Alias pre-commit
 
-ready-for-review: pre-commit test-unit test-int test-e2e ## Gate sustainable-pace (parity con il workflow CI omonimo)
+ready-for-review: pre-commit test-unit test-int test-e2e mcp-drift-gate ## Gate sustainable-pace (parity con il workflow CI omonimo)
 	@echo "======================================================"
 	@echo "Gate OK — nessun errore meccanico."
 	@echo "Pace sostenibile: umano può revisionare design alto livello."
 	@echo "======================================================"
+
+mcp-drift-gate: ## Gate drift-only: exit 1 se qualche servizio ha drift registro↔tools/list
+	@set -a; [ -f .env ] && . ./.env; set +a; python3 -c "import sys,mcp_registry as m;d=m.registry_drift(offline='skip');b={k:v for k,v in d.items() if v['status']=='drift'};[print('drift',k,v.get('undeclared'),v.get('stale')) for k,v in b.items()];sys.exit(1 if b else 0)"
