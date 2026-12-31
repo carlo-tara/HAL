@@ -175,18 +175,22 @@ PROTOCOL_METHODS = frozenset(
 
 
 def proxy_check(service: dict[str, Any], tool: str) -> tuple[bool, str]:
-    """Guardia del proxy: tool dichiarato nel registro e non in proxy_deny."""
+    """Guardia del proxy: prima la policy esplicita `proxy_deny`, poi la
+    dichiarazione nel registro. Il deny è vincolante anche se la lista `tools`
+    è driftata (2026-12-31: con check invertito, rimuovere un tool dichiarato
+    neutralizzava silenziosamente la sua riga in `proxy_deny`).
+    """
     if tool in PROTOCOL_METHODS:
         return True, "metodo di protocollo MCP-lite: non è un tool, niente guard"
-    declared = service.get("tools") or []
-    if declared and tool not in declared:
-        return False, f"tool {tool!r} non dichiarato nel registro per {service['id']}"
     denied = set(service.get("proxy_deny") or [])
     if tool in denied:
         return False, (
             f"tool {tool!r} escluso dal proxy per {service['id']} (esecuzione/privilegi; "
             "vedi public_policy nel registro)"
         )
+    declared = service.get("tools") or []
+    if declared and tool not in declared:
+        return False, f"tool {tool!r} non dichiarato nel registro per {service['id']}"
     return True, ""
 
 
@@ -536,7 +540,7 @@ def call(
                     timeout=timeout or DEFAULT_TIMEOUT,
                 ).read()
             except Exception:  # noqa: BLE001, S110 — handshake best-effort:
-                pass              # è la chiamata sotto a dichiarare l'esito reale
+                pass  # è la chiamata sotto a dichiarare l'esito reale
     if retry is None:
         retry = int(_env_num("HAL_MCP_RETRIES", 0))
     retry = max(0, min(int(retry), MAX_RETRIES))
