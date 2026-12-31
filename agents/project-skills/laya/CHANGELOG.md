@@ -1,5 +1,11 @@
 # Changelog — laya (System 1 Service)
 
+## [2.5.3] - 2026-12-31
+
+### Changed
+
+- **§CLI/§MCP allineamento post-hal_laya (bump 596201e del 2026-12-31; header completato ora)**: la CLI canonica su questo host è `/var/www/hal_system1/router.py` (shim in radice che via runpy carica `services/laya/router.py`; emette l'eco `request_hash`, testata 2026-12-31); `/var/www/hal_laya/router.py` non esiste e `/var/www/hal_gateway/router.py` è il client HAL del protocollo (scarta l'hash dell'envelope `/systemone`, può andare in `abstain`: non usarlo per i flussi di voto). Setup MCP via `python3 /var/www/hal_system1/scripts/setup_zed_mcp.py` (unica copia presente; preserva lo stato `enabled` della UI). Stato 2026-12-31: il server `systemone` è `enabled: false` nelle settings Zed — CLI e script sono l'interfaccia primaria; il passo 1 di `/commit` (commit.md 1.4.3) forza la CLI `hal_system1`, quindi il caso «prefisso scelto via MCP» non si presenta più e il voto chiude via `auto_vote_commit.py --hash`.
+
 ## [2.5.2] - 2026-12-18
 
 ### Added
