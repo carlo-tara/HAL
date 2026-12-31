@@ -1,5 +1,11 @@
 # Changelog — a-design
 
+## [1.2.20] - 2026-12-31
+
+### Changed
+
+- Sync selettivo [sync:safe]: re-pin `extends-version` 1.24.0->1.24.1 (delta del padre 1.24.1: `/commit` 1.4.3 forza il passo 1 sulla CLI Laya con path assoluto, unica che emette l'eco `request_hash` per l'auto-voto; nessun figlio ridefinisce `/commit` e nessun body partecipa all'auto-voto — voce su `commands/`, agent-versioning.md §L0-infrastructure, body invariato). Bump patch.
+
 ## [1.2.19] - 2026-12-29
 
 ### Changed
