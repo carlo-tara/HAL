@@ -38,3 +38,39 @@ def test_pin_mcp_builder_referenziato():
     assert (
         "tool-eval" in pins
     ), "la riga mcp-builder del pin non cita la carta del canone"
+
+
+# ── HT-099 (2026-12-31): card per-tool dei tool del gateway ────────────────
+GATEWAY_DIR = pathlib.Path(__file__).resolve().parent.parent
+GATEWAY_TOOLS = (
+    "skills_list",
+    "skill_read",
+    "mcp_catalog",
+    "mcp_call",
+    "mcp_report",
+    "hal_status",
+)
+GATEWAY_REQUIRED_FIELDS = (
+    "**Server**",
+    "**What it does**",
+    "**When the agent should call it**",
+    "**Expected answer",
+)
+
+
+def test_gateway_tool_cards_exist_with_ten_qa():
+    for tool in GATEWAY_TOOLS:
+        card = GATEWAY_DIR / "eval" / "tool-cards" / f"{tool}.md"
+        assert card.is_file(), f"card assente: {tool}"
+        txt = card.read_text(encoding="utf-8")
+        assert txt.count("### Q") >= 10, f"{tool}: servono ≥10 coppie Q&A"
+        for field in GATEWAY_REQUIRED_FIELDS:
+            assert field in txt, f"{tool}: campo mancante {field}"
+
+
+def test_gateway_cards_wired_in_eval_suite():
+    src = (GATEWAY_DIR / "benchmark" / "runner" / "eval_suite.py").read_text(
+        encoding="utf-8"
+    )
+    assert "def member_tool_cards()" in src
+    assert '"tool-cards": member_tool_cards' in src

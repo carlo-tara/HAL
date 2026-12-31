@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mcp_registry  # registro + telemetria (stdlib-only, stesso repo)
 
 SERVER_NAME = "hal_gateway"
-SERVER_VERSION = "1.0.2"
+SERVER_VERSION = "1.0.3"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
 DEFAULT_PORT = 8084
@@ -180,6 +180,7 @@ def tool_skills_list(_params: dict, _meta: dict[str, Any] | None = None) -> dict
         "status": "OK",
         "hal_root": str(HAL_ROOT),
         "count": len(skills),
+        "spec_clean": sum(1 for s in skills if not s["spec_gaps"]),
         "skills": skills,
     }
 

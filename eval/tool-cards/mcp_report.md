@@ -16,6 +16,27 @@
 ### Q3 — I dati grezzi dove vivono?
 **A**: `events/mcp-calls.jsonl` nel gateway (gitignored). Il tool li legge in aggregazione; per query ad-hoc si usa il tool, non grep a mano del log (formato soggetto a evoluzione).
 
+### Q4 — Come si delimita la finestra?
+**A**: Parametri `last` / `since_days` (equivalente CLI `make -C /var/www/hal_gateway mcp-report`). Dichiara sempre la finestra usata quando citi numeri.
+
+### Q5 — Se il log è vuoto o assente?
+**A**: Il report dichiara copertura nulla e non produce numeri; un report con copertura parziale va etichettato come tale.
+
+### Q6 — Chi ha chiamato?
+**A**: I `tools/call` entranti portano `X-HAL-Caller`: il report raggruppa per caller. Senza header il caller resta un proxy — per thread reali propaga lo stesso `trace_id`.
+
+### Q7 — Ci sono anche le latenze?
+**A**: Sì: p50/p95 per server:tool, oltre a conteggi di chiamate ed errori — è la base per le decisioni di budget (HT-101: nessuna ottimizzazione prima di misurare).
+
+### Q8 — Differenza con `make latency-budget`?
+**A**: `mcp_report` osserva le chiamate MCP; `latency-budget` scompone il wall-clock di una sessione nei bucket `s1`/`s2`/`tools`/`gap` con la copertura dichiarata della telemetria.
+
+### Q9 — Il log grezzo è versionato?
+**A**: No: `events/mcp-calls.jsonl` è append-only e gitignored; retention e redazione seguono `docs/05_retention_redaction.md`. Nei report solo metadati aggregati, mai payload.
+
+### Q10 — Come trovo una chiamata senza scopo?
+**A**: Il raggruppamento per purpose mostra le righe vuote: sono il difetto del chiamante. Il gate `make mcp-gate` le fa fallire alla radice.
+
 ## Criteri di qualità
 - **Grounding**: numeri citati solo da righe di report reali, con finestra dichiarata.
 - **Completezza**: distingue copertura (quante chiamate) da esiti (errori/latenze).

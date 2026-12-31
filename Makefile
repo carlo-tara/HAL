@@ -10,7 +10,7 @@ QUIET ?= 1
 LOG_DIR := logs
 
 .PHONY: help test-unit test-int test-e2e check-secrets check-deps check-sast check-calibration check-diff-sanity \
-	eval-suite eval-shadow \
+	eval eval-suite eval-shadow \
 	mcp-http mcp-catalog mcp-health mcp-report mcp-gate latency-budget status-all \
 	docs-skill check-docs-skill check-laya-bake laya-bake-report \
 	pre-commit check-standards ready-for-review check-parity sync-assets db-up seed-data
@@ -25,6 +25,8 @@ check-secrets: ## Secret scanner (scripts/check_secrets.py)
 
 check-calibration: ## Gate artefatto calibrazione (integrita+freshness; N/A se assente)
 	$(PYTHON) scripts/check_calibration.py
+
+eval: eval-suite ## Alias canonico (HT-099): la suite EVAL è l'uscita di verifica di ogni slice
 
 eval-suite: ## Gate EVAL unificato (HT-097): eval sparsi in un solo verdetto, CPU, niente GPU
 	$(PYTHON) benchmark/runner/eval_suite.py

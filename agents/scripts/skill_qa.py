@@ -36,6 +36,11 @@ NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 SKIP_DIRS = {"vendor", ".git", "__pycache__", ".tools", "node_modules"}
 DESC_MAX, DESC_MIN, BODY_MAX_LINES = 1200, 80, 500
+# Regole core Agent Skills (HT-042): limite name 64, description 1024.
+NAME_MAX = 64
+DESC_SPEC_MAX = 1024
+# Skill che usano intenzionalmente '<' '>' nella description (elenco); derogate.
+ANGLE_WAIVED = {"learn", "sync"}
 USAGE_RE = re.compile(
     r"(usa(?:re|ndo|ta|ti)?(?:\s+\w+){0,3}\s+per\b|usare\b|invocabile|invocare|trigger"
     r"|use for|when to use|usato per)",
@@ -112,6 +117,8 @@ def check(path: Path, root: Path) -> tuple[list[str], list[str]]:
         fails.append(f"name non kebab-case: {name!r}")
     elif name != path.parent.name:
         fails.append(f"name {name!r} != directory {path.parent.name!r}")
+    if name and len(name) > NAME_MAX:
+        fails.append(f"name {len(name)} char > {NAME_MAX} (Agent Skills core)")
     if not version:
         fails.append("version mancante")
     if fm.get("extends") and not fm.get("extends-version"):
@@ -119,10 +126,16 @@ def check(path: Path, root: Path) -> tuple[list[str], list[str]]:
     if not desc:
         fails.append("description mancante")
     else:
-        if len(desc) > DESC_MAX:
+        if len(desc) > DESC_SPEC_MAX:
+            fails.append(
+                f"description {len(desc)} char > {DESC_SPEC_MAX} (Agent Skills core)"
+            )
+        elif len(desc) > DESC_MAX:
             warns.append(
                 f"description {len(desc)} char > {DESC_MAX} (trigger meno preciso)"
             )
+        if ("<" in desc or ">" in desc) and name not in ANGLE_WAIVED:
+            fails.append("description con < o > (Agent Skills core)")
         if not is_competency and len(desc) < DESC_MIN:
             warns.append(f"description {len(desc)} char < {DESC_MIN}")
         if not desc.startswith("Reason why:") and not is_competency:
