@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.5.3
+version: 2.5.4
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI `python3 router.py` (interfaccia primaria; su questo host `/var/www/hal_system1/router.py`), modulo Python router o come tool MCP in Zed (`mcp_laya.py`, server `systemone` — attualmente disattivato).
 ---
@@ -290,10 +290,17 @@ Il servizio legge variabili `LAYA_*`; la carta completa (50 knob letti nel codic
 | `LAYA_CACHE_NOTES_PILOT_FAMILIES` | `laya_logger.py:42-45` | `mcp_choice,smart_option`        | famiglie del pilota; la guardia opt-in globale resta `LAYA_CACHE_NOTES_SIMILARITY` (default 0).                                                                          |
 | `LAYA_DB_BUSY_MS`                 | `laya_logger.py:58`    | `15000` (ms)                     | busy_timeout SQLite: il DB è scritto dal container e letto da processi host concorrenti (`journal_mode=delete`); senza timeout i lettori fallivano «database is locked». |
 | `LAYA_FIT_TABLE`                  | `laya_logger.py:60+`   | `benchmarks/calibration-v1.json` | tabella di fit letta per allegare `calib_version` alla telemetria; il gate del canone carica il proprio via `LAYA_CALIBRATION_DIR`.                                      |
+| `LAYA_CANARY_QUOTA` | `laya_canary.py:28` | `20` (%) | quota chiamate decision-family armate nel canario; `0` = spento |
+| `LAYA_BAKE_REVISION` | `laya_canary.py:29` · compose | vuoto | sentinella revisione baked residente; vuoto = canario inerte (X1) |
 
 - **Hot-load**: i knob `single_flight`/`cache_*`/`db_busy` sono letti all'import del modulo → richiedono restart del servizio (`docker compose restart laya`); l'artefatto di fit/calibrazione è invece letto a runtime con stamp guardato → rigenerarlo ha effetto senza restart.
 - **Mount compose (assetto 2026-12-13)**: lo stato vive fuori repo su path dell'host montati nel container — `/var/www/hal_state/laya/data` → `/app/host/data` (`laya.db` + sidecar `events.d/`) e `/var/www/hal_state/laya/benchmarks` → `/app/host/benchmarks` (`calibration-v1.json`); il gateway legge lo stesso artefatto dalla sua posizione di default (`$HAL_ROOT/benchmarks`).
 - **Versionamento dell'artefatto**: il fit rigenerato è `calibration-v<N>.json` (oggi v1); `make check-calibration` nel gateway ne verifica integrità/freshness prima che il consumo diventi normativo.
+- **Canario a 3 braccia (T-C4B17/HT-083, arma 2026-12-31)**: meccanismo deployato e attivo di default (`LAYA_CANARY_QUOTA=20`), ma inerte finché `LAYA_BAKE_REVISION` non indica una revisione baked residente: senza bake `laya_calls.arm` resta NULL (X1). Arma reale: atterrare il bake su host → revisione in `.env` → restart `laya-gpu` → verificare righe `arm` non-NULL.
+
+## Dove scrivere una conoscenza (tassonomia docs/38)
+
+Quattro destinazioni con criteri distinti (`docs/38_where_to_write_a_skill.md`, approvata HT-082): **pesi (bake)** = decisioni stabili/ripetute con teacher calibrato e prompt congelato; **skill (markdown)** = guida comportamentale con passi variabili e revisione umana; **registro/policy (JSON + gate)** = decisioni con effetti esterni o obbligo di audit; **Sthiti** = lezioni fattuali piccole, indipendenti, rimovibili. La bake cambia i pesi, Sthiti aggiunge un modello congelato: non tenere due destinazioni della stessa domanda senza nota.
 
 ## Diagnosi rapida — ABSTAIN / GPU
 

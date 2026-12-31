@@ -1,6 +1,6 @@
 # 38 — Dove scrivere una skill: pesi, testo, registro o lezioni
 
-Stato: **BOZZA in approvazione** (HT-082). Fonte: articolo embedding.in del
+Stato: **approvata** (HT-082, owner 2026-12-31). Fonte: articolo embedding.in del
 2026-11-10 «A decision skill written into the weights in 3 milliseconds»
 (testo locale: `.hal/adp-article.txt`), nota Sthiti del 2026-12, docs/35 §3.6.
 

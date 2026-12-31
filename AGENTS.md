@@ -25,6 +25,15 @@ La fonte canonica di agenti e skill è `agents/`.
   (via `VEGA_MCP_URL`, HT-085) e campo `vega` nei verdetti `laya_*`; mai il backend :8094
   direttamente. NON sostituisce Laya (testo→label resta a `laya_*`) e non è un runtime alternativo. Scala opt-in: con `VEGA_LADDER=1` il verdetto `escalate_system2` di `laya_choice`/`laya_routing` allega nel payload il campo `vega` senza toccare la raccomandazione — l'escalation resta decisione del chiamante. Operatività: `/update-vega` (hal_system1, due script bash standalone, cron 06:00: build+gate+smoke e fit batch delle policy dalle vote outcome).
 
+## Dove scrivere una conoscenza (tassonomia docs/38)
+
+- **Pesi (bake)**: decisione stabile e ripetuta, teacher calibrato pronto, prompt congelato, serve latenza minima (solo fit).
+- **Skill (testo markdown)**: guida di comportamento o ragionamento, passi variabili, revisione umana del testo.
+- **Registro/policy (JSON + gate)**: decisioni con effetti esterni o obbligo di audit; bande, soglie, `proxy_deny`.
+- **Sthiti (lezioni su modello congelato)**: fatti o lezioni piccole, verifica indipendente per lezione, rimozione singola.
+
+Distinzione di canone: la bake **cambia** i pesi del modello di decisione; Sthiti **aggiunge** un modello congelato con lezioni. Due destinazioni della stessa domanda («dove metto questa conoscenza?») non vanno tenute separate senza nota. Fonte: `docs/38_where_to_write_a_skill.md` (approvata 2026-12-31).
+
 ## Feature Flag Modelli Esterni (OrcaRouter)
 
 L'utilizzo di OrcaRouter per ciascun agente è condizionato tramite tre parametri:

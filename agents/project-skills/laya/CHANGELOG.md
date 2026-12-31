@@ -1,5 +1,12 @@
 # Changelog — laya (System 1 Service)
 
+## [2.5.4] - 2026-12-31
+
+### Added
+
+- **§Ambiente**: knob del canario `LAYA_CANARY_QUOTA`/`LAYA_BAKE_REVISION` in tabella + bullet «Canario a 3 braccia» (HT-083: attivo di default, inerte senza bake residente — X1).
+- Nuova sezione «Dove scrivere una conoscenza (tassonomia docs/38)» (close condition HT-082).
+
 ## [2.5.3] - 2026-12-31
 
 ### Changed
