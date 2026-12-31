@@ -1,11 +1,11 @@
 {
   "kind": "cycle",
   "cmd": "/cycle -y",
-  "ts": "2026-12-31T15:42:00Z",
+  "ts": "2026-12-31T22:10:00Z",
   "flags": { "y": true },
   "node_id": "N70",
-  "phase": "open-plan",
-  "summary": "Apertura N70 (HT-081/T-7C15E tool laya_bake_*): gate di rinvio soddisfatto dalla seconda bake (a7c855277200-f30084) e dal fix worker STHITI_STORE (b9af505, ricreato e verde). Laya choice: apri ora (0.607) vs attendere X1 (0.393). Ricognizione ingressi completa: mcp_laya TOOLS/HANDLERS (8 tool), laya_bank 6 firme/166 righe, canario 3 braccia, sthiti manifest+spool. Stato card aggiornato e pushato S1 8364891.",
-  "next_action": "Act-1 laya_bake_status in mcp_laya.py (TDD: smoke + rifiuto artefatto non firmato/bank stale)",
+  "phase": "closed",
+  "summary": "N70 (HT-081/T-7C15E) chiuso: 4 tool laya_bake_* (status/preview/eval/promote) esposti in mcp_laya.py con gate purpose di canone, eco nel verdetto e audit append-only; fix path di container (default /app/benchmarks, override LAYA_STATE_DIR). Test: suite bake 10 passed, suite laya 621 passed + 8 subtests, smoke via dispatch reale verde (rifiuto senza purpose, ok con purpose, righe audit). Registry MCP gateway aggiornato con i 4 tool; proxy rifiutava prima della dichiarazione, ora call funzionali via facade. Commit: S1 c0b92dc feat + b8656bf fix (pushati, HEAD==origin/main); gateway 82cda1d docs/chiusura HT-081+CHANGELOG (pushato). Layla-mcp reconstruita e verde.",
+  "next_action": "Prossimo /cycle: riprendere il work-graph rv 2026-12-30 — N81 (HT-101 budget finestra per thread) è in corso in sessione parallela; rivalutare i nodi agent rimasti aperti e la dipendenza documentata X1 (produttore artefatto firmato update-laya-bake.sh assente: senza, laya_bake_promote resta guardato e non eseguibile end-to-end).",
   "handoff_slice": "product/state/handoff-slice.json"
 }

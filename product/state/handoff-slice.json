@@ -4,18 +4,19 @@
   "repo": "hal_system1",
   "card": "T-7C15E",
   "gateway_card": "HT-081",
-  "slice": "laya_bake_* — 4 tool MCP di status/dryrun/preview/promote in mcp_laya.py",
-  "phase": "plan",
+  "slice": "laya_bake_* — 4 tool MCP di status/preview/eval/promote in mcp_laya.py",
+  "phase": "done",
   "plan": [
-    "Act-1 laya_bake_status: manifest attivo (bake-manifest.json), righe per superficie (bank 6 firme/166 righe; sthiti facts 3 sorgenti 17+14+40), tempo dall'ultima bake (job a7c855277200 done 14/12) — lettura sola, nessun nuovo formato artefatto.",
-    "Act-2 laya_bake_dryrun: dose curve + KL attesi + delta holdout senza scrivere (riusa producer fit/l0-fit + gate firma; replay deterministico su fixtures existing).",
-    "Act-3 laya_bake_preview: dry-run + artefatto firmato su path isolato (mai /store attivo); rifiuto se artefatto non firmato o bank stale (hash vs bank template).",
-    "Act-4 laya_bake_promote: manuale, esige artefatto firmato revisionato (alias@commit12), quota canaria configurabile (LAYA_CANARY_PCT), escalation a Laya se bandi sovrapposte (36-41% flat decision-family).",
-    "Test: smoke 4 tool via MCP facade; rifiuto artefatto non firmato/bank stale; preview non lascia traccia su disco attivo; telemetry purpose. Fissa T-PRB4S prima (ingressi JSON difesi) come guardrail.",
-    "Chiusura: card T-7C15E→[x] + CHANGELOG S1; gateway HT-081→[x] + registry tools + toth-index + commit gate EVAL (eval-shadow verde)."
+    "Act-1 laya_bake_status: manifest attivo, righe per superficie (bank), tempo dall'ultima bake — lettura sola, nessun nuovo formato artefatto.",
+    "Act-2 laya_bake_preview: conteggio fatti candidati validi (subject/question/answer) da file jsonl, senza scritture.",
+    "Act-3 laya_bake_eval: ultima blind-eval della lane (artefatto X1: controfattuali, stato budget); errore onesto se assente — canaria X1 non attestata, zero numeri inventati.",
+    "Act-4 laya_bake_promote: manuale, esige artefatto firmato + confirm == sha256[:8] del manifest + bank non più recente del bake; rifiuta artefatto non firmato o manifest obsoleto.",
+    "Canone telemetria: purpose obbligatorio su ogni tool (guard _bake_guard: ToolError se assente/vuoto), eco purpose nel verdetto, audit append-only in LAYA_EVENTS_FILE (default /var/www/hal_state/laya/logs/mcp-bake-events.jsonl) con esito ok/error/rejected.",
+    "Test: suite bake 10 passed (registry, purpose gate, status/preview/eval/promote, guardie); suite laya completa 621 passed + 8 subtests; smoke via dispatch reale (handle_message) verde: rifiuto senza purpose x4, ok con purpose, righe audit scritte.",
+    "Chiusura: card T-7C15E→[x] + CHANGELOG S1 (c0b92dc feat, b8656bf fix path container); gateway HT-081→[x] + registry docs/mcp-endpoints.json + commit 82cda1d."
   ],
   "gate_soddisfatto": "seconda bake riuscita (a7c855277200-f30084, 14 facts done) + fix composizione worker (STHITI_STORE) committato b9af505 e deployato; ingressi dati verificati: sthiti manifest+spool+checkpoints, laya bank 6 firme, canary 3 braccia, bake-manifest.json",
-  "repo_state": "hal_system1 HEAD 8364891 == origin/main (working tree pulito); gateway HEAD 752d911 == origin/master + handoff e ToDo HT-083 da committare a fine ciclo",
-  "note": "La produzione dell'artefatto firmato per il Laya L0 (produttore che fitta/fit_bake) NON esiste ancora: status/dryrun/preview/promote governano il ciclo su manifest e artefatti esistenti; la promozione end-to-end L0 resta dipendenza da X1 (residente base-only).",
-  "ts": "2026-12-31T15:40:00Z"
+  "repo_state": "hal_system1 HEAD b8656bf == origin/main (working tree pulito); gateway HEAD 82cda1d == origin/master + handoff aggiornato; facciata laya-mcp reconstruita e smoke verde via proxy gateway",
+  "note": "La produzione dell'artefatto firmato per il Laya L0 (produttore update-laya-bake.sh) NON esiste ancora: status/preview/eval/promote governano il ciclo su manifest e artefatti esistenti con errori onesti; la promozione end-to-end L0 resta dipendenza da X1 (residente base-only). Promote reale mai eseguito su /store attivo (guardie verificate solo in test).",
+  "ts": "2026-12-31T22:10:00Z"
 }
