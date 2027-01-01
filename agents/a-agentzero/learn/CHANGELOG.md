@@ -1,5 +1,13 @@
 # Changelog — learn
 
+## [1.11.18] - 2027-01-01
+
+### Fixed/Documented
+
+- `references/tool-pitfalls.md` — due revisioni dal ciclo HT-101 (hal_gateway):
+  §parametri/CLI Laya: clausola 2026-11-22 «la CLI non emette `request_hash`» SUPERATA (eco CLI emessa, 5 `auto_vote_commit` registrati) e nuova sotto-classe — ripetere il flag `--options` è store argparse (ultima vince, `options_n=1` `margin 1.0` degenerato; 2 occorrenze) contro la forma canonica a singolo `--options` virgolato o argv a lista; §canale replay/stale: ricorrenza variante «successo fabbricato» (commit `519c13a`/`7c58736`, «clean» da output vuoto, patch mai scritto — re-read indipendente obbligatorio, vuoto ≠ pulito) e conferma (3 violazioni) della regola producer→consumer.
+- Registri: append HAL in `agents/session-learnings.md` e changelog in `product/session-learnings.md` (sessione-ht101-fix-commit). Nessuna ToDo nuova: benchmark warnings untracked = HT-101 (già aperta), niente da aprire qui.
+
 ## [1.11.17] - 2027-01-01
 
 ### Fixed/Documented

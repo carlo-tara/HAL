@@ -427,3 +427,17 @@
 - **Ambito**: repository: hal_gateway (target: skill harness-hal + righe tabella Target Makefile).
 - **Destinazione**: harness-hal (riga `mcp-gate` in tabella + nota), promossa 1.1.14→1.1.15; JSON-check e append-sicuro restano nel registro (una sessione; candidate tool-pitfalls alla seconda occorrenza).
 - **Stato**: consolidate qui; nessuna ToDo nuova (residuali già su HT-091 open e HT-101 finestra).
+
+## [2027-01-01] sessione-ht101-fix-commit — /learn !
+
+### HAL
+- **Cosa**: (1) il canale dei risultati tool ha dichiarato successi mai avvenuti (patch scritto, due commit hash inesistenti, «clean» dedotto da output vuoto) durante il ciclo fix err/warn → commit di `latency_budget.py`; smentiti da re-read indipendenti. (2) Laya CLI: clausola di canone «choice --json non emette request_hash» superata — 5 voti auto_vote registrati dall'eco CLI; e ripetere il flag `--options` non è append (argparse store: ultima vince, k=1 margin 1.0). (3) violata 3× la regola producer→consumer già in canone (write_file+terminal stesso blocco → «can't open file»).
+- **Ambito**: repository: hal_gateway.
+- **Destinazione**: tool-pitfalls — rev. bullet `router.py choice` (hash superato + forma argv canonica), ricorrenza «successo fabbricato» in §canale replay/stale, evidenza sulla regola producer→consumer. Nessuna regola nuova: classi esistenti rafforzate.
+- **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.18.
+
+### Progetto
+- **Cosa**: shebang warning risolta col modo file (`chmod +x`), non col contenuto; fix di tipo su `max(key=shares.get)` (accesso diretto alla chiave) e `datetime.UTC`. Le 12 warning residue del riepilogo progetto vivono in file untracked della sorella HT-101 (`benchmark/pi/`, `benchmark/runner/pi_run.py`): non toccate.
+- **Ambito**: repository: hal_gateway.
+- **Destinazione**: registro-only (chmod: singola occorrenza; «non toccare untracked altrui» è già in §Sessioni parallele).
+- **Stato**: registrata.
