@@ -37,7 +37,7 @@ import json
 import math
 import sys
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -76,7 +76,7 @@ def load_events(path: Path, days: int) -> list[dict]:
         return out
     floor = None
     if days > 0:
-        floor = (datetime.now(timezone.utc) - timedelta(days=days)).timestamp()
+        floor = (datetime.now(UTC) - timedelta(days=days)).timestamp()
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         line = line.strip()
         if not line:
@@ -152,7 +152,7 @@ def thread_stats(kind: str, key: str, evs: list[dict]) -> dict:
         **{b: (lat[b] / span if span > 0 else 0.0) for b in BUCKETS},
         "gap": (gap / span if span > 0 else 0.0),
     }
-    dominant = max(shares, key=shares.get) if span > 0 else "n/a"
+    dominant = max(shares, key=lambda b: shares[b]) if span > 0 else "n/a"
     return {
         "kind": kind,
         "key": key,
@@ -197,7 +197,7 @@ def summarize(events: list[dict], gap_s: float, top: int) -> dict:
 
     spans = [t["span_s"] for t in pool]
     return {
-        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "date": datetime.now(UTC).strftime("%Y-%m-%d"),
         "events": len(events),
         "coverage_pct": round(100.0 * covered / len(events), 1) if events else 0.0,
         "threads_trace": len(real),
