@@ -585,3 +585,10 @@
 - Perimetro: mcp_registry.py, tests/test_mcp_registry.py, docs/mcp-http.md, CHANGELOG.md +ToDo riga 33 (4 file + card).
 - Handoff: product/state/handoff-slice.json (node HT-091/s3, next=/red).
 - Attesa: accept umano prima di Act.
+
+## Correzione claim rebuild (HT-091/s3, 2027-01-01)
+- Il messaggio del commit 8289d3e dichiarava "rebuild: N/A — nessun consumer residente di mcp_registry.py". VERIFICA SMENTISCE: gateway MCP residente nel container hal-mcp-http-gateway-1 (immagine hal/gateway-mcp, build dal repo senza bind-mount: codice BAKED, non mount). Era attivo dal 2026-12-31, quindi serviva codice pre-s1/s2/s3.
+- Rebuild eseguito: docker compose -f deploy/mcp-http.compose.yml build gateway && up -d gateway. Container riavviato alle 10:18Z.
+- Prova post-rebuild: health 200 su :8084; grep nel container: "bypass" x20, "--max-bypass" presente, "registry_check" x2; smoke tools/call mcp_report -> payload con chiave bypass (isError False).
+- Nota: il container non monta events/ -> la sua sezione bypass legge vuoto (count 0, coerente). Il file-ospite (usato dalla CLI mcp_registry.py e dal gate make mcp-gate) riporta i 5 blocked storici; la rilevazione e live.
+- Lezione: "nessun processo, nessuna porta" e stato misurato PRIMA del commit su un socket diverso (8080, non 8084). Il check di risidenza va fatto sul worker reale della porta del registro (entry_http) + docker ps sui container del compose deploy/mcp-http.compose.yml.
