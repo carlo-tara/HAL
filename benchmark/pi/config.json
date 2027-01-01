@@ -1,0 +1,80 @@
+{
+  "_doc": "Configurazione del pilota Pi-Pilot (docs/Analisi integrazione Pi in HAL.md §8). I flag Pi sono centralizzati qui: verificarli contro `pi --help` della versione installata prima del primo run (`python3 benchmark/runner/pi_run.py doctor`).",
+  "pi_bin": "pi",
+  "gateway_url": "http://127.0.0.1:8084/mcp",
+  "system1_facade_url": "http://127.0.0.1:9090/mcp",
+  "trace_prefix": "pp",
+  "purpose_prefix": "pi-eval",
+  "mcp_headers": {
+    "X-HAL-Caller": "pi",
+    "X-HAL-Trace-Id": "pp-{task}-{arm}",
+    "X-HAL-Purpose": "pi-eval:{task}:{arm}"
+  },
+  "runs_path": "benchmark/history/pi-runs.jsonl",
+  "verdicts_path": "benchmark/history/pi-verdicts.jsonl",
+  "tasks_path": "benchmark/pi/tasks.jsonl",
+  "models_template": "benchmark/pi/models.json",
+  "events_path": "events/mcp-calls.jsonl",
+  "sessions_dir": "benchmark/pi/sessions",
+  "runs_dir": "benchmark/pi/runs",
+  "deliverables_dir": "benchmark/pi/deliverables",
+  "defaults": {
+    "model": "orcarouter/qwen/qwen3.8-flash",
+    "thinking": "off",
+    "verify_max_s": 180,
+    "max_s": { "easy": 600, "medium": 1200, "canon": 900 }
+  },
+    "_model_note": "Modello del pilota = canone dal 2027-01-02: ACTIVE_MODEL_NAME = 'Qwen 3.8 Flash' (SystemTwoEngine, global_config.py) che in formato Pi è expected_model 'orcarouter/qwen/qwen3.8-flash'. Il pari modello (§8.2) va mantenuto: se il canone cambiasse, aggiornare ACTIVE_MODEL_NAME, defaults.model ed expected_model nella stessa transazione. In Pi il provider custom in ~/.pi/agent/models.json DEVE chiamarsi 'orcarouter' (base https://api.orcarouter.ai/v1, chiave env ORCAROUTER_API_KEY) perché --model vuole <provider>/<id>; voci MODEL_CAPABILITIES (display 'Qwen 3.8 Flash' + path): prefix caching attivo, no streaming_only. Verifica 2027-01-02 in container (pi --list-models): contesto 128K, max-out 16.4K, thinking NON supportato → defaults.thinking = off.",
+  "expected_model": "orcarouter/qwen/qwen3.8-flash",
+  "arms": {
+    "zed": {
+      "spawn": false,
+      "caller": "zed",
+      "_doc": "Baseline manuale in Zed; riga inserita via `pi_run.py record`. Verità di costo: chiave OrcaRouter dedicata ruotata per run."
+    },
+    "pi": {
+      "spawn": true,
+      "caller": "pi",
+      "canon_mcp": true,
+      "flags": ["--offline", "--no-extensions"],
+      "exclude_tools": []
+    },
+    "pi_nomcp": {
+      "spawn": true,
+      "caller": "pi-nomcp",
+      "canon_mcp": false,
+      "flags": ["--offline", "--no-extensions", "--no-context-files", "--exclude-tools", "mcp__*"],
+      "exclude_tools": []
+    },
+    "pi_acp": {
+      "spawn": false,
+      "enabled": false,
+      "caller": "pi-acp",
+      "_doc": "Braccio ACP rinviato (§10.2): il repo non consente di sostituire l'agent di Zed; solo record."
+    }
+  },
+  "container": {
+    "enabled": false,
+    "runtime": "docker",
+    "image": "pi-pilot:latest",
+    "network": "host",
+    "workdir": "/work",
+    "sessions_mount": "/pi-sessions",
+    "home": "/tmp/pihome",
+    "env_file": "/var/www/hal_system2/.env",
+    "env_pass": ["ORCAROUTER_API_KEY", "MCP_API_KEY"],
+    "mount_models": true,
+    "user": "",
+    "limits": { "cpus": "2", "memory": "3g", "pids_limit": 512 },
+    "extra_args": [],
+    "_doc": "Pi non ha permission system (README upstream): abilitare con --container o enabled=true. Il confine è il container, la worktree è solo l'oggetto del lavoro. Costruzione immagine: docker build -t pi-pilot:latest -f benchmark/pi/container/Containerfile benchmark/pi/container. Solo Linux: con network=host il loopback del container è quello dell'host (:8084/:9090 raggiungibili)."
+  },
+  "forbidden_servers": ["hal_laya", "hal_vegaml", "hal_sthiti"],
+  "thresholds": {
+    "cost_reduction_pct": 20,
+    "pass_rate_tolerance_pp": 5,
+    "mcp_degraded_share_pct": 10,
+    "canon_evidence_min_pct": 75,
+    "forbidden_backend_hits_max": 0
+  }
+}

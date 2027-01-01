@@ -6,6 +6,10 @@
 logs/
 # Telemetria harness runtime (token-budget, wire log effimeri)
 events/
+benchmark/pi/sessions/
+benchmark/pi/runs/
+benchmark/pi/deliverables/
+benchmark/pi/.cache/
 # Sidecar WAL/SHM sqlite (journal_mode=WAL, transienti mai in tracking)
 *.sqlite3-wal
 *.sqlite3-shm

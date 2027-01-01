@@ -394,21 +394,23 @@
 ## [2026-12-29] sessione-todo-regen-clean-flush — /learn !
 
 ### HAL
+
 - **Cosa**: `/todo regen+clean+flush` con sessioni parallele sullo stesso file: rigenerazione/pulizia di ToDo.md a più mani. Due lezioni: (1) un `sha256sum` multi-path può riportare una riga replay per un file inesistente — `/var/www/hal_laya/ToDo.md` non esiste, eppure l'uscita mostrava lo stesso hash del ToDo radice («mirror cross-repo» era una lettura falsa); (2) due `git checkout HEAD -- ToDo.md` per annullare i miei edit hanno azzerato due volte contenuti altrui in gara (HT-073/088, poi HT-097/098 appena aggiunti dalla sorella) — 2ª occorrenza del caso rv1213.
 - **Ambito**: repository: hal_gateway.
 - **Destinazione**: tool-pitfalls — nuovo bullet in §Strumenti (`[tool: bash]` — hash per path inesistente = replay, mai claim) ed estensione del bullet §Sessioni parallele (`[repo: hal_gateway]` — 2ª occorrenza checkout distruttivo; regola: ripristina solo la tua fetta se il diff vs HEAD contiene ID non tuoi).
 - **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.15.
 
-
 ## [2027-01-01] sessione-copertine-raster-lane — /learn !
 
 ### HAL
+
 - **Cosa**: consolidate le lezioni media-lane della transazione copertine raster (carlogandolfo): (1) rifiutata la «simulazione di non automazione» — il segnale del gate (tools/tracce) non si fabbrica, la manopola umana è l'allow-list `SYSTEM2_LANE_USE_CASES`; (2) modello inesistente upstream — qwen-image-3.5 assente da ogni lane sondato live, abilitazione impossibile alla radice; (3) il gate confronta il token `model`, le use case sono chiavate per id: allow-list dangling passa il gate e muore al routing (rv78: id `image-gen` → `qwen-image-3.0-pro`); (4) MCP `system2_chat` perde l'URL nativo lane (OSS firmata, non b64) → media via HTTP diretto :8910, body a blocchi; (5) porta da registro (8910, non la 9093 a memoria); (6) taglio silenzioso `mcp_registry` a 30s sulle chiamate lunghe. Canonizzato in docs/mcp-http.md §15.
 - **Ambito**: repository: hal_gateway (`docs/mcp-http.md` §15; registry 6 voci).
 - **Destinazione**: docs §15; registry (6 voci: 4 P1, 2 P2). Nessuna SKILL toccata → nessun bump.
 - **Stato**: consolidata qui; osservazioni rigenerate con learn_consolidate.
 
 ### Progetto
+
 - **Cosa**: chiusa anche la parte consumer: hal_system2 rv78 (`61fc3b3`, use case `lane-image-gen.yaml`) già committato e pushato da sessione parallela; carlogandolfo_it `ac0b115` (pushato, deploy Railway `success`): `gen_article_panels.py` default `image-gen`, HTTP diretto, parser doppio (URL OSS + `data:`), retry 3x, fallback `PANEL_MODEL=harness-image`; 17 pannelli 860×1179 generati e agganciati a `og.image`/`art.image`. Il repo non ha ToDo/.agents/docs: lo script (docstring + commenti) è il canone, nessun file creato (anti-rigonfiamento).
 - **Ambito**: repository: hal_system2, carlogandolfo_it.
 - **Destinazione**: solo changelog (nessun target di progetto nel consumer).
@@ -417,12 +419,14 @@
 ## [2027-01-01] sessione-ht091-s1-policy — /learn !
 
 ### HAL
+
 - **Cosa**: un `edit_file` riporta successo ma il diff porta 25 righe di riformattazione del formatter dell'editor in zone non toccate; rimedio checkout+script con assert àncora (diff finale +96/−0). Seconda: `${PIPESTATUS[0]}` non esiste in sh (exit finto). Terza: frammento CJK nel file-messaggio di commit generato — colto dallo sweep di chiusura prima della proposta. Quarta: claim ereditato da un riepilogo compattato con citazioni fabbricate («2 test che chiedono l'apertura di HT-091» con path:line e hash di commit inesistenti: grep storico vuoto, cat-file fallito) — la classe si aggrava: dal compattato ri-derivare ogni coordinata concreta.
 - **Ambito**: repository: hal_gateway.
 - **Destinazione**: tool-pitfalls — nuovi bullet §Batch edit_file, variante §sh/dash (PIPESTATUS), ricorrenza §Frammenti CJK, estensione §Asserzioni ereditate (3ª occorrenza, citazioni fabbricate dal compattato).
 - **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.17.
 
 ### Progetto
+
 - **Cosa**: `mcp-gate` rosso su run verde: il gate aggrega `events/mcp-calls.jsonl` condiviso (135 non-ok dal 2026-12-10, 1 della sessione) — il rosso era storia, non regressione; la riga mancava dalla tabella mirror CI. Tecnica: prima di backfill su JSON generato, check che `json.dumps(indent=2)` riproduca il file byte-a-byte (diff −0 garantito). Corsa: /learn di sorella (copertine-raster-lane) sugli stessi registri durante il ciclo — append-only, mai checkout, àncore rilette subito prima di scrivere.
 - **Ambito**: repository: hal_gateway (target: skill harness-hal + righe tabella Target Makefile).
 - **Destinazione**: harness-hal (riga `mcp-gate` in tabella + nota), promossa 1.1.14→1.1.15; JSON-check e append-sicuro restano nel registro (una sessione; candidate tool-pitfalls alla seconda occorrenza).
@@ -431,13 +435,41 @@
 ## [2027-01-01] sessione-ht101-fix-commit — /learn !
 
 ### HAL
+
 - **Cosa**: (1) il canale dei risultati tool ha dichiarato successi mai avvenuti (patch scritto, due commit hash inesistenti, «clean» dedotto da output vuoto) durante il ciclo fix err/warn → commit di `latency_budget.py`; smentiti da re-read indipendenti. (2) Laya CLI: clausola di canone «choice --json non emette request_hash» superata — 5 voti auto_vote registrati dall'eco CLI; e ripetere il flag `--options` non è append (argparse store: ultima vince, k=1 margin 1.0). (3) violata 3× la regola producer→consumer già in canone (write_file+terminal stesso blocco → «can't open file»).
 - **Ambito**: repository: hal_gateway.
 - **Destinazione**: tool-pitfalls — rev. bullet `router.py choice` (hash superato + forma argv canonica), ricorrenza «successo fabbricato» in §canale replay/stale, evidenza sulla regola producer→consumer. Nessuna regola nuova: classi esistenti rafforzate.
 - **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.18.
 
 ### Progetto
+
 - **Cosa**: shebang warning risolta col modo file (`chmod +x`), non col contenuto; fix di tipo su `max(key=shares.get)` (accesso diretto alla chiave) e `datetime.UTC`. Le 12 warning residue del riepilogo progetto vivono in file untracked della sorella HT-101 (`benchmark/pi/`, `benchmark/runner/pi_run.py`): non toccate.
 - **Ambito**: repository: hal_gateway.
 - **Destinazione**: registro-only (chmod: singola occorrenza; «non toccare untracked altrui» è già in §Sessioni parallele).
+- **Stato**: registrata.
+
+## [2027-01-02] sessione-pi-pilot-qwen — /learn !
+
+### HAL
+
+- **Cosa**: canone allineato al modello reale di Zed per il pilota Pi: `ACTIVE_MODEL_NAME` → «Qwen 3.8 Flash» + display key in `MODEL_CAPABILITIES` (pattern Gemini: display+path; senza, il lookup capacità ricade sui default). 664 unit OK; `eval-shadow` verde (155 casi, 89.68%) prima del commit; `eval-suite` GREEN 7/7 (gold 0.3496, shadow keep); `check-calibration` N/A documentato (artefatto assente in ROOT). Guardie: `pi_run.py doctor` confronta la triade `ACTIVE_MODEL_NAME`/`defaults.model`/`expected_model` — vanno mosse nella stessa transazione.
+- **Ambito**: repository: hal_gateway (`global_config.py`, `docs/38` §Allineamento).
+- **Destinazione**: registro + docs/38 (bullet «modello di interfaccia = voce di registro/policy»); nessuna SKILL toccata → nessun bump.
+- **Stato**: consolidata qui.
+
+### Progetto
+
+- **Cosa**: misura System 1 sui 10 item gold via `laya_routing` (facade, purpose dichiarato): match grezzo 4/10, 5 miss in `escalate_system2` (astensione onesta, decide S2), 1 solo silent miss (c010 gold=forzare_scelta, sel=astensione con rec=system1_direct). Nessuna riqualifica sui dati d'oro: il silent miss torna in calibrazione tramite voti outcome, non coi gold.
+- **Ambito**: repository: hal_gateway (`benchmark/gold_set/`, facade hal_system1).
+- **Destinazione**: registro-only (prima occorrenza della classe «raw match vs silent miss» come metrica di abstention).
+- **Stato**: registrata.
+
+- **Cosa**: il «documento GEO» creduto esistente in `docs/` non esisteva (ls/grep: nessun corpo; l'indice non elenca i numerati). Due `edit_file` su docs/38/docs/20 dichiarati «success» non erano a terra (docs/20 è inesistente); riscritti e verificati con grep post-scrittura. Metodo GEO scritto ex novo in `docs/40_geo_misura.md`: 4 metriche con fonte e soglia «da pre-registrare dopo il baseline», zero numeri di memoria. Il registro stesso si è rivelato più recente del tail letto (sessioni sorelle appendono): àncora riletta subito prima di scrivere.
+- **Ambito**: repository: hal_gateway (`docs/40`, `docs/38`, registro).
+- **Destinazione**: docs/40 (metodo); registro (classe «success senza rilettura» — ricaduta in tool-pitfalls §canale replay/stale già registrata dalla sorella ht101 qui sopra, quindi non duplicata in skill).
+- **Stato**: consolidata qui e in docs/40.
+
+- **Cosa**: fatti upstream Pi consolidati dal pilota: usage cumulativa per risposta assistant (somma ai `message_end`), nessun permission system (container = confine, verify resta sull'host: il braccio sandboxato non può rendersi verde l'oracolo), `models.json` con interpolazione `${ENV}` (nessuna chiave su disco), qwen3.8-flash senza thinking → `defaults.thinking=off` (`pi --list-models` in container: 128K ctx, 16.4K max-out), kill del client `docker run` non ferma il container (al timeout serve `docker kill`).
+- **Ambito**: repository: hal_gateway (`benchmark/pi/`, `benchmark/runner/pi_*.py` — primo commit di questi file).
+- **Destinazione**: registro-only (fatti di fornitore, candidati tool-pitfalls alla seconda occorrenza).
 - **Stato**: registrata.

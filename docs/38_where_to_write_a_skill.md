@@ -53,12 +53,12 @@ domanda («dove metto questa conoscenza?»): non vanno confuse.
 
 ## Tassonomia: quattro destinazioni, quattro criteri
 
-| Destinazione | Quando | Reversibilità | Costo di cambio |
-| --- | --- | --- | --- |
-| **Pesi (bake)** | decisione stabile e ripetuta, teacher calibrato già pronto, formato prompt congelato, serve latenza minima o shipping come solo file-modello | ripristino del layer | ms per re-solve, ma serve eval gate |
-| **Skill (testo markdown)** | guida di comportamento o ragionamento, serve spiegare il perché, formati variabili, più modelli, revisione umana del testo | edit del file | zero runtime, ma costo contesto a ogni chiamata |
-| **Registro/policy (JSON + gate)** | decisione con effetti esterni, soglie e bande, audit obbligatorio, nessuna modifica del modello | edit del registro | zero, verificato dai gate |
-| **Sthiti (lezioni su modello congelato)** | fatti/lezioni piccole, verifica indipendente per lezione, rimozione singola | rimozione della lezione | CPU/fit locale |
+| Destinazione                              | Quando                                                                                                                                       | Reversibilità           | Costo di cambio                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------- |
+| **Pesi (bake)**                           | decisione stabile e ripetuta, teacher calibrato già pronto, formato prompt congelato, serve latenza minima o shipping come solo file-modello | ripristino del layer    | ms per re-solve, ma serve eval gate             |
+| **Skill (testo markdown)**                | guida di comportamento o ragionamento, serve spiegare il perché, formati variabili, più modelli, revisione umana del testo                   | edit del file           | zero runtime, ma costo contesto a ogni chiamata |
+| **Registro/policy (JSON + gate)**         | decisione con effetti esterni, soglie e bande, audit obbligatorio, nessuna modifica del modello                                              | edit del registro       | zero, verificato dai gate                       |
+| **Sthiti (lezioni su modello congelato)** | fatti/lezioni piccole, verifica indipendente per lezione, rimozione singola                                                                  | rimozione della lezione | CPU/fit locale                                  |
 
 ## Regola di scelta (checklist)
 
@@ -86,6 +86,15 @@ domanda («dove metto questa conoscenza?»): non vanno confuse.
   congelato, HT-072 ha appena deciso di adottarlo e calibrarlo).
 - skills/embedded skills = riga 2; la regola L0/L1/L2 del canone non cambia.
 - registro (`docs/mcp-endpoints.json`, proxy_deny) = riga 3.
+- il modello di interfaccia (`SystemTwoEngine.ACTIVE_MODEL_NAME`) è una voce di
+  registro/policy (riga 3): un solo valore, la cui modifica è una transazione
+  con gate (`make eval-shadow` verde nello stesso commit), mai una fork di
+  runtime. dal 2027-01-02 il valore è «Qwen 3.8 Flash» (prima Gemini 3.5
+  Flash-Lite, allineato al modello reale di Zed per il pilota Pi,
+  benchmark/pi/); verso Pi serve la forma `<provider>/<id>`
+  (`orcarouter/qwen/qwen3.8-flash`) e la display key coerente in
+  `MODEL_CAPABILITIES` — la triade `ACTIVE_MODEL_NAME`/`defaults.model`/
+  `expected_model` va mossa nella stessa transazione (guardia `pi_run.py doctor`).
 
 ## Cosa NON fare adesso
 

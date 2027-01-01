@@ -1,0 +1,17 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "_doc": "Template del provider OrcaRouter per Pi (pilota Pi-Pilot). Installato in ~/.pi/agent/models.json da `python3 benchmark/runner/pi_run.py setup`. Nessuna segreta su disco: apiKey usa l'interpolazione upstream ${ORCAROUTER_API_KEY} (docs models.md), risolta dall'ambiente del processo pi — sull'host dal .env letto dal wrapper, nel container dal -e ORCAROUTER_API_KEY di config.container.env_pass.",
+  "providers": {
+    "orcarouter": {
+      "baseUrl": "https://api.orcarouter.ai/v1",
+      "api": "openai-completions",
+      "apiKey": "${ORCAROUTER_API_KEY}",
+      "models": [
+        {
+          "id": "qwen/qwen3.8-flash",
+          "name": "Qwen 3.8 Flash"
+        }
+      ]
+    }
+  }
+}

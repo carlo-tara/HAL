@@ -192,6 +192,12 @@ MODEL_CAPABILITIES: dict[str, dict[str, bool]] = {
         "context_cache": True,
         "streaming_only": True,
     },
+    "Qwen 3.8 Flash": {
+        "dynamic_tools": False,
+        "prefix_caching": True,
+        "context_cache": True,
+        "streaming_only": False,
+    },
     "Gemini 3.5 Flash-Lite": {
         "dynamic_tools": False,
         "prefix_caching": True,
@@ -354,11 +360,11 @@ class SystemTwoResponse(str):
 
 class SystemTwoEngine:
     """
-    Motore System 2 gestito dal modello di interfaccia corrente (es. Gemini 3.5 Flash-Lite)
+    Motore System 2 gestito dal modello di interfaccia corrente (es. Qwen 3.8 Flash)
     con supporto estensibile per futuri motori System 2, backend reali/mock e routing condizionato (OrcaRouter).
     """
 
-    ACTIVE_MODEL_NAME: ClassVar[str] = "Gemini 3.5 Flash-Lite"
+    ACTIVE_MODEL_NAME: ClassVar[str] = "Qwen 3.8 Flash"
     _custom_backend: ClassVar[Callable[..., Any] | None] = None
     _fallback_backend: ClassVar[Callable[..., Any] | None] = None
 
