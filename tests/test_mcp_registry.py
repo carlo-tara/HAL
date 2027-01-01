@@ -12,6 +12,7 @@ Acceptance:
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import sys
@@ -1089,6 +1090,138 @@ class TestRegistryCheck(unittest.TestCase):
 
     def test_check_cli_su_registro_reale(self):
         self.assertEqual(mcp_registry.main(["check"]), 0)
+
+
+class TestBypassDetection(unittest.TestCase):
+    """HT-091/s3: mcp_report è il bypass — tentativi negati dalla guardia proxy
+    visibili come conteggio e campione, e gate() che li boccia."""
+
+    def _ev(self, ts, *, status="ok", server="hal_system1", tool="laya_routing",
+            purpose="canone: test", caller="pytest", error=None):
+        ev = {
+            "ts": ts,
+            "server": server,
+            "direction": "out",
+            "tool": tool,
+            "status": status,
+            "purpose": purpose,
+            "caller": caller,
+        }
+        if error is not None:
+            ev["error"] = error
+        return ev
+
+    def _seed(self, evs):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "calls.jsonl"
+        path.write_text(
+            "\n".join(json.dumps(e, ensure_ascii=False) for e in evs) + "\n",
+            encoding="utf-8",
+        )
+        return path
+
+    def _with_log(self, path):
+        patch = mock.patch.object(mcp_registry, "TELEMETRY_PATH", path)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_report_sezione_bypass_con_sample(self):
+        now = datetime.datetime.now(datetime.UTC)
+        evs = [
+            self._ev(now.isoformat()),
+            self._ev(
+                now.isoformat(),
+                status="blocked",
+                server="hal_sthiti",
+                tool="sthiti_stats",
+                error="Proxy negato: tool 'sthiti_stats' in proxy_deny (regola facade)",
+            ),
+            self._ev(
+                (now - datetime.timedelta(hours=1)).isoformat(),
+                status="blocked",
+                server="hal_mcp_tools",
+                tool="rogue",
+                error="Proxy negato: tool non dichiarato nel registro",
+            ),
+            self._ev(now.isoformat(), status="down", tool="tools/list"),
+        ]
+        self._with_log(self._seed(evs))
+        rep = mcp_registry.report()
+        self.assertIn("bypass", rep, "report() deve esporre la sezione bypass")
+        byp = rep["bypass"]
+        self.assertEqual(byp["count"], 2, "solo gli eventi status=blocked")
+        self.assertEqual(len(byp["sample"]), 2)
+        sample = {
+            (s["server"], s["tool"]): s for s in byp["sample"]
+        }
+        self.assertIn(("hal_sthiti", "sthiti_stats"), sample)
+        self.assertIn(("hal_mcp_tools", "rogue"), sample)
+        for s in byp["sample"]:
+            self.assertIn("ts", s)
+            self.assertIn("reason", s)
+            self.assertTrue(s["reason"])
+
+    def test_gate_violazione_dedicata_bypass(self):
+        now = datetime.datetime.now(datetime.UTC)
+        evs = [
+            self._ev(now.isoformat()),
+            self._ev(
+                now.isoformat(),
+                status="blocked",
+                server="hal_vegaml",
+                tool="vega_decide",
+                error="Proxy negato: tool 'vega_decide' in proxy_deny (regola facade)",
+            ),
+        ]
+        self._with_log(self._seed(evs))
+        g = mcp_registry.gate(check_drift=False)
+        self.assertIn("bypass", g)
+        self.assertEqual(g["bypass"]["count"], 1)
+        self.assertFalse(g["ok"])
+        self.assertTrue(
+            any("bypass" in v for v in g["violations"]),
+            f"violazione bypass dedicata mancante: {g['violations']}",
+        )
+
+    def test_gate_max_bypass_tollera_fino_a_soglia(self):
+        now = datetime.datetime.now(datetime.UTC)
+        evs = [
+            self._ev(now.isoformat()),
+            self._ev(
+                now.isoformat(),
+                status="blocked",
+                server="hal_vegaml",
+                tool="vega_decide",
+                error="Proxy negato",
+            ),
+            self._ev(
+                now.isoformat(),
+                status="blocked",
+                server="hal_vegaml",
+                tool="vega_health",
+                error="Proxy negato",
+            ),
+        ]
+        self._with_log(self._seed(evs))
+        g = mcp_registry.gate(check_drift=False, max_bypass=2)
+        self.assertEqual(g["bypass"]["count"], 2)
+        self.assertEqual(g["bypass"]["max"], 2)
+        self.assertFalse(any("bypass" in v for v in g["violations"]),
+                         f"sotto soglia non deve violare il criterio bypass: {g['violations']}")
+
+    def test_cli_flag_max_bypass_accettato(self):
+        now = datetime.datetime.now(datetime.UTC)
+        self._with_log(self._seed([self._ev(now.isoformat())]))
+        rc = mcp_registry.main(
+            ["report", "--gate", "--no-drift", "--offline", "skip", "--max-bypass", "3"]
+        )
+        self.assertIn(rc, (0, 1), "argparse non deve morire sul flag (--max-bypass)")
+
+    def test_report_vuoto_bypass_zero(self):
+        self._with_log(self._seed([]))
+        rep = mcp_registry.report()
+        self.assertEqual(rep["bypass"], {"count": 0, "sample": []})
 
 
 if __name__ == "__main__":

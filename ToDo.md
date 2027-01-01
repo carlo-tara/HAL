@@ -30,9 +30,10 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 
 ## P1
 
-- [ ] `HT-091` [feature] Guardrail come policy centralizzata (policy-as-code; analisi cap. 20 → PDF Ch. 18 "Guardrails/Safety Patterns"): registro dichiarativo unico in `docs/mcp-endpoints.json` (proxy_deny, read-only, path guard, external-mode, redaction) + check di coerenza nel gate pre-commit + rilevamento bypass nel `mcp_report` (call senza purpose, tool negati tentati). `#designpattern` · P1
+- [x] `HT-091` [feature] Guardrail come policy centralizzata (policy-as-code; analisi cap. 20 → PDF Ch. 18 "Guardrails/Safety Patterns"): registro dichiarativo unico in `docs/mcp-endpoints.json` (proxy_deny, read-only, path guard, external-mode, redaction) + check di coerenza nel gate pre-commit + rilevamento bypass nel `mcp_report` (call senza purpose, tool negati tentati). `#designpattern` · P1
   - Perché utile: le difese ci sono ma sono distribuite su ~8 punti (registry, gateway, check-*, fence, worktree) e rischiano drift a ogni nuovo tool/server; l'uniformità è il moltiplicatore. Prima votata da Laya choice (0.529) il 2026-12-29. Graduatoria: `docs/37_agentic_design_patterns_graduatoria.md`.
   - Si chiude quando: ogni tool del registro dichiara la policy applicata; il gate verifica la coerenza; il report espone i tentativi di bypass con conteggi.
+  - Chiusa 2027-01-01 (/cycle s1→s3): s1 a80c6c7 registro policy-as-code + `proxy_check` tool-level; s2 4d93db1 `check-registry` sostanziale (CLI `check`, gate ha colto drift vero su `hal_mcp_tools`); s3: `report()` sezione `bypass` (count+sample eventi `blocked`), `gate()` criterio (c) `max_bypass` + flag CLI, docs §10. 664 test OK.
 
 - [ ] `HT-101` [telemetria] Budget latenza System 1/2 — finestra di osservazione di 7 giorni accesa 2026-12-30 ⏰ Scadenza 2027-01-06
   - Strumenti: `make latency-budget` (scompone il wall-clock per thread in s1/s2/tools/gap, distribuzione osservata e copertura dichiarate — nessuna bucket data per scontata) + cron `hal-latency-budget` → snapshot giornalieri in `logs/latency-budget.jsonl`; copertura reale solo con `trace_id` condiviso per sessione (`--trace-id`/`HAL_MCP_TRACE_ID`, regola AGENTS.md).
@@ -40,7 +41,6 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
   - Si chiude quando: (a) ≥3 snapshot storici con copertura dichiarata; (b) decisione documentata sul bucket dominante: `gap`/tool → regola di batch per la raccolta contesto nel canone; `s1` → cache/coalescing; `s2` → profili/token; nessun dominante o copertura bassa → nessuna regola, si archivia motivando; (c) cron `hal-latency-budget` rimosso se non confermato.
 
 ## P2
-
 
 - [ ] `HT-005` — Gold set etichettato per l'eval raw di Laya (~200 casi/famiglia task) `#human` · P2 · System 1 (Laya)
   - Situazione 2026-11-18: infrastruttura e strumento consegnati (HT-008 schema+scoring; workbook con 800 id/famiglia e workflow nel foglio Istruzioni, export `benchmark/scripts/gold_set_xlsx_to_jsonl.py`). Draft versionato in `benchmark/gold_set/gold_set.jsonl`: 123 casi validati (choice 31, routing 32, score 30, noul 30) con label **confermate da umano il 2026-11-18** (`f1cdb94`). Residuo umano: (a) confermare/rettificare le 123 label — **FATTO 2026-11-18** (conferma in sessione Zed; note del workbook aggiornate a «confermata»), (b) redigere i casi mancanti fino a ~200/famiglia, re-esportando dopo ogni sessione di etichettatura. La parte automatizzata dell'acceptance è estratta in `HT-010` (sull'orma dell'estratto `HT-008`).
@@ -85,7 +85,7 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
   - Stato 2026-12-31 (/cycle): slice N70 APERTA su hal_system1 — gate di rinvio soddisfatto (seconda bake `a7c855277200-f30084`, fix worker `b9af505`); piano 4 tool in `product/state/handoff-slice.json`, Act-1 `laya_bake_status` in corso.
   - Stato 2026-12-30: `T-7C15E` è ancora [ ] in hal_system1 (ToDo riga 90, _defer dopo la seconda bake manuale riuscita); i tool `laya_bake_*` non esistono nel codice (solo accenni in fit_policy/fit_metrics). La registrazione è bloccata a monte: senza tool consegnati il registro mentirebbe.
 
-  - Stato 2026-12-31: gate S1 soddisfatto — seconda bake manuale riuscita (`a7c855277200-f30084`, CHANGELOG S1 + `services/sthiti/docs/bake-runs.md`); `mcp_laya.py` non ha ancora riferimenti bake: la registrazione resta bloccata alla costruzione dei tool, non alla bake.  - Perché: il gap registro↔tool è quello che mcp-health ha già insegnato a vedere; e una decisione di supply-chain (pesi) chiamata «a memoria» senza purpose viola la regola di registri d’uso dell'ecosistema.
+  - Stato 2026-12-31: gate S1 soddisfatto — seconda bake manuale riuscita (`a7c855277200-f30084`, CHANGELOG S1 + `services/sthiti/docs/bake-runs.md`); `mcp_laya.py` non ha ancora riferimenti bake: la registrazione resta bloccata alla costruzione dei tool, non alla bake. - Perché: il gap registro↔tool è quello che mcp-health ha già insegnato a vedere; e una decisione di supply-chain (pesi) chiamata «a memoria» senza purpose viola la regola di registri d’uso dell'ecosistema.
   - Si chiude quando: `python3 mcp_registry.py catalog/health` senza gap sui nuovi tool; riga in `make mcp-report` per ogni purpose; when_to_use esplicita che promote è atto umano.
 
 - [ ] `HT-083` [human] Ricalibrazione T-73140 post-bake (`laya_gate.py`): rivalutare la curva margine→precisione della decision family sui dati del canary (hal_system1 `T-C4B17`, n≥300 per revisione) col metodo rv7 delle vote; se il margin torna discriminante valutare il ritiro del cap shortlist/banda mediana, altrimenti N/A documentato (precedenti `HT-011`/`HT-003`). Le costanti si muovono solo con dati misurati sul modello che serve, mai per fede nella bake. `#human` `#continuos-fit` · P2
@@ -95,6 +95,7 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
   - Arma 2026-12-31: meccanismo deployato e attivo di default (`LAYA_CANARY_QUOTA=20`); `arm_of` resta None senza revisione baked residente (X1) — 211 chiamate post-deploy con `arm` NULL lo confermano. Prossimo passo: bake lane (T-7C15E) → `LAYA_BAKE_REVISION` in `.env` → restart `laya-gpu` → verificare righe `arm` non-NULL. Procedura in skill laya §Ambiente (2.5.4).
 
   - Stato bake 2026-12-31: atterrata la seconda bake manuale Sthiti (S1 `a7c855277200-f30084`, 14/14; pickup sbloccato dal fix `STHITI_STORE` nel compose S1) — non è la lane del canario: `LAYA_BAKE_REVISION` resta vuoto, righe `arm` 0; la revisione baked della decision family è ancora da produrre (X1).
+
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_

@@ -254,11 +254,13 @@ def registry_check(data: dict | None = None) -> list[str]:
             undeclared = sorted(set(lst) - tools)
             if undeclared:
                 v.append(f"{sid}: {label} riferisce tool non dichiarati: {', '.join(undeclared)}")
-        if declared_top and isinstance(pol.get("proxy_deny"), list) and all(
-            isinstance(x, str) for x in pol["proxy_deny"]
+        if (
+            declared_top
+            and isinstance(pol.get("proxy_deny"), list)
+            and all(isinstance(x, str) for x in pol["proxy_deny"])
+            and set(svc["proxy_deny"]) != set(pol["proxy_deny"])
         ):
-            if set(svc["proxy_deny"]) != set(pol["proxy_deny"]):
-                v.append(f"{sid}: proxy_deny top-level != policy.proxy_deny (due sedi in disaccordo)")
+            v.append(f"{sid}: proxy_deny top-level != policy.proxy_deny (due sedi in disaccordo)")
     return v
 
 
@@ -447,6 +449,18 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
             "scala opt-in (VEGA_LADDER): nessuna chiamata vega_* nel gateway; la "
             "quota route/auto degli hop è in make telemetry-report (HT-075)"
         )
+    # HT-091/s3: tentativi negati dalla guardia proxy = bypass della policy.
+    bypass = [
+        {
+            "ts": str(ev.get("ts") or "?"),
+            "server": str(ev.get("server") or "?"),
+            "tool": str(ev.get("tool") or "?"),
+            "caller": str(ev.get("caller") or "n/d"),
+            "reason": str(ev.get("error") or "n/d")[:160],
+        }
+        for ev in rows
+        if str(ev.get("status")) == "blocked"
+    ]
     window = {"from": rows[0]["ts"], "to": rows[-1]["ts"]} if rows else None
     return {
         "status": "OK",
@@ -459,6 +473,7 @@ def report(last: int | None = None, since_days: float | None = None) -> dict[str
         "by_trace": dict(sorted(by_trace.items(), key=lambda kv: -kv[1])),
         "no_trace": no_trace,
         "errors": dict(sorted(errors.items(), key=lambda kv: -kv[1])),
+        "bypass": {"count": len(bypass), "sample": bypass[:5]},
         "latency_ms_p50": lat_p50,
         "latency_ms_p95": lat_p95,
         "_vega_": _vega,
@@ -958,16 +973,20 @@ def gate(
     last: int | None = None,
     since_days: float | None = None,
     max_unscoped: int = 0,
+    max_bypass: int = 0,
     check_drift: bool = True,
     offline: str = "skip",
     timeout: float = 5.0,
 ) -> dict:
     """`mcp_report` come gate, non contabilità (HT-029): verdi solo se
     (a) le chiamate senza purpose dichiarato sono ≤ `max_unscoped` e
-    (b) nessun drift registro↔`tools/list` sui servizi raggiungibili.
+    (b) nessun drift registro↔`tools/list` sui servizi raggiungibili,
+    (c) i tentativi su tool negati dalla guardia proxy (status blocked) sono
+    ≤ `max_bypass` (HT-091/s3: sezione `bypass` dedicata, non mescolata al
+    generico `failed`).
     Ritorna {ok, violations, unscoped{count, sample}, failed{count, sample},
-    drift, report}. Violazione anche per chiamate con status != ok (error,
-    blocked, down) nella finestra."""
+    bypass{count, max, sample}, drift, report}. Violazione anche per chiamate
+    con status != ok (error, blocked, down) nella finestra."""
     rep = report(last=last, since_days=since_days)
     events = read_events(last=last, since_days=since_days)
     unscoped = [
@@ -979,6 +998,8 @@ def gate(
     failed = [
         ev for ev in events if str(ev.get("status")) in ("error", "blocked", "down")
     ]
+    # HT-091/s3: sottoinsieme dedicato dei negati dalla guardia (bypass policy)
+    bypassed = [ev for ev in events if str(ev.get("status")) == "blocked"]
     violations: list[str] = []
     if failed:
         esempi = ", ".join(
@@ -993,6 +1014,14 @@ def gate(
         violations.append(
             f"{len(unscoped)} chiamate senza purpose dichiarato (soglia "
             f"{max_unscoped}): {esempi}"
+        )
+    if len(bypassed) > max_bypass:
+        esempi = ", ".join(
+            f"{ev.get('server', '?')}:{ev.get('tool', '?')}" for ev in bypassed[:5]
+        )
+        violations.append(
+            f"bypass: {len(bypassed)} tentativi su tool negati dalla guardia proxy "
+            f"(soglia {max_bypass}): {esempi}"
         )
     drift = registry_drift(timeout=timeout, offline=offline) if check_drift else None
     unchecked: list[str] = []
@@ -1028,6 +1057,11 @@ def gate(
             ],
         },
         "failed": {"count": len(failed)},
+        "bypass": {
+            "count": len(bypassed),
+            "max": max_bypass,
+            "sample": rep["bypass"]["sample"] if rep.get("bypass") else [],
+        },
         "unchecked_offline": unchecked,
         "drift": drift,
         "report": rep,
@@ -1040,6 +1074,7 @@ def _cmd_report(args: argparse.Namespace) -> int:
             last=args.last,
             since_days=args.since_days,
             max_unscoped=args.max_unscoped,
+            max_bypass=args.max_bypass,
             check_drift=not args.no_drift,
             offline=args.offline,
         )
@@ -1049,6 +1084,10 @@ def _cmd_report(args: argparse.Namespace) -> int:
             print(f"mcp-gate: {'OK' if g['ok'] else 'FAIL'}")
             print(
                 f"  chiamate senza scopo: {g['unscoped']['count']} (soglia {g['unscoped']['max']})"
+            )
+            print(
+                f"  bypass (tool negati tentati): {g['bypass']['count']} "
+                f"(soglia {g['bypass']['max']})"
             )
             for v in g["violations"]:
                 print(f"  ✗ {v}")
@@ -1160,6 +1199,12 @@ def main(argv: list[str] | None = None) -> int:
         "--gate",
         action="store_true",
         help="exit 1 se ci sono chiamate senza scopo oltre la soglia o deriva registro↔tools/list",
+    )
+    p_rep.add_argument(
+        "--max-bypass",
+        type=int,
+        default=0,
+        help="gate: tentativi su tool negati dalla guardia proxy tollerati (0 = rigido)",
     )
     p_rep.add_argument(
         "--max-unscoped",

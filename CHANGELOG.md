@@ -9,6 +9,15 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Added
 
+- 2027-01-01 (HT-091/s3): **mcp_report rende visibili i bypass** — `report()`
+  espone la sezione `bypass` (conteggio e campione degli eventi
+  `status="blocked"`, i tentativi negati dalla guardia proxy, con
+  server:tool, ts, caller, motivo); `gate()` aggiunge il criterio (c)
+  `max_bypass` (default 0) con violazione dedicata e riga di stampa CLI;
+  nuovo flag `--max-bypass` su `report`. Coperto il terzo criterio della
+  card HT-091: policy nel registro (s1) → consumata da `proxy_check` (s1)
+  → gate `check-registry` (s2) → bypass osservabile (s3).
+
 - 2027-01-01 (HT-091/s2): **`check-registry` diventa sostanziale** — `registry_check()` in `mcp_registry.py` verifica il canone del blocco policy (5 chiavi, flag bool, external_mode ∈ {off,on,n/a}), che ogni `proxy_deny` (top-level e policy) sia lista di stringhe su tool dichiarati e che le due sedi concordino; CLI `python3 mcp_registry.py check` (exit 1 su violazioni) e target `check-registry` di `agents/Makefile` che la esegue davvero. Il gate ha colto drift reale: `hal_mcp_tools.negava test_run/sync_deploy/todo_flush/l2_analyze senza dichiararli in tools (tool esistenti, confermati live da tools/list) → registro allineato. 9 test `TestRegistryCheck` (fixture + CLI su registro reale).
 - 2027-01-01 (HT-091/s1): **registro MCP policy-as-code — blocco `policy` per servizio + deny a livello tool** — ogni servizio di `docs/mcp-endpoints.json` dichiara `policy` (proxy_deny, read_only, path_guard, external_mode, redaction); `proxy_check` consuma il deny anche dal blocco (lista di servizio + `policy.tools.<nome>.proxy_deny`), restando retro-compatibile col campo di servizio. Migrazione lossless: i 3 set deny esistenti (vegaml 4, mcp_tools 4, sthiti 7) replicati invariati; test di invarianza su tutti i tool allowlisted. Derivato rigenerato: `make docs-skill` (hal-docs, 11 servizi). Slice 2 (da aprire): check-registry sostanziale nel gate + bypass count in `mcp_report` + chiusura card. Split delle slice deciso da System 2 su verdetto Laya incerto (margin 0.08, escalate by design).
 

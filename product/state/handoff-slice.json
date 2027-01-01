@@ -1,13 +1,13 @@
 {
   "kind": "slice",
   "cmd": "/slice",
-  "ts": "2027-01-01T06:46:47Z",
+  "ts": "2027-01-01T10:52:00Z",
   "flags": {"y": false},
-  "acceptance": "python3 mcp_registry.py check esce 0 su registro pulito e non-zero con violazioni: ogni servizio dichiara il blocco policy con le 5 chiavi canoniche; ogni proxy_deny (legacy top-level e policy.proxy_deny) è lista di stringhe e referenzia un tool dichiarato nel servizio; le due liste sono coerenti; external_mode in {off,on,n/a}; flag booleani. Il target check-registry di agents/Makefile esegue davvero il controllo (non solo echo)",
-  "files": "mcp_registry.py,agents/Makefile,tests/test_mcp_registry.py,docs/mcp-endpoints.json,CHANGELOG.md",
-  "node_id": "HT-091/s2",
-  "next": "GREEN reale: registry_check() + sottocomando check + wiring Makefile + backfill tools (sync_deploy/todo_flush/l2_analyze per mcp_tools; verificare vegaml/sthiti). RED già osservato: 9 errors AttributeError registry_check",
+  "acceptance": "mcp_report rende visibili i bypass: report() espone una sezione `bypass` con conteggio e campione degli eventi di telemetria rifiutati dalla guardia proxy (status=blocked, con server/tool/motivo dall'errore); la chiamata gate (--gate) fallisce con un criterio (c) se gli eventi blocked nella finestra superano max_bypass (default 0, arg CLI opzionale --max-bypass). Le chiamate senza purpose restano coperte dal criterio unscoped esistente (HT-029). Uscita di `mcp_registry.py report` senza --gate invariata salvo la nuova sezione.",
+  "files": "mcp_registry.py,tests/test_mcp_registry.py,CHANGELOG.md,docs/mcp-http.md",
+  "node_id": "HT-091/s3",
+  "next": "RED: classe TestBypassDetection su telemetria temporanea (blocked dentro/fuori finestra, miscelati a ok) — attendersi report()['bypass'] e violazione gate su max_bypass. GREEN: bypass in report(), criterio (c) in gate(), --max-bypass nel subparser report. Poi docs/mcp-http.md (semantica bypass), CHANGELOG, gate verdi, commit. Chiusura HT-091: /todo flush dopo s3.",
   "summary": "",
-  "brief": "ripresa onesta di s2: il report precedente era falso (patch mai applicata, suite ancora RED, handoff erroneamente su s3). Test TestRegistryCheck a posto; produzione da scrivere. Enum = {off,on,n/a} per canone s1.",
+  "brief": "slice finale di HT-091. s1 (a80c6c7) porta policy-as-code nel registro e in proxy_check; s2 (4d93db1) rende check-registry sostanziale. Verdetto Laya (choice, 2 opzioni): report_plus_gate — rilevazione in report() ed estensione di gate(), senza infilare mcp-gate nella catena pre-commit (pieno cablaggio è fuori card). Igiene fatta: index stonato su agents/Makefile riallineato ad HEAD, scratch di questa sessione rimosso; resta solo scratch/ di sessione parallela, non toccare. Telemetria reale: blocked = rifiuti della guardia proxy (es. hal_sthiti), status già normalizzato da log_event.",
   "token_budget": 200
 }

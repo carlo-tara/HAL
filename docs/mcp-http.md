@@ -317,7 +317,9 @@ python3 /var/www/hal_gateway/mcp_registry.py report [--last N] [--since-days D]
 - **Gate (HT-029)**: `python3 mcp_registry.py report --gate` (o `make mcp-gate`)
   esce 1 se nella finestra ci sono chiamate senza `purpose` oltre la soglia
   (`--max-unscoped N`), eventi con `status` non `ok`, o deriva
-  registro↔`tools/list` (tool `undeclared`/`stale` per servizio). I servizi
+  registro↔`tools/list` (tool `undeclared`/`stale` per servizio), o tentativi su
+  tool negati dalla guardia proxy oltre `--max-bypass N` (sezione `bypass` del
+  report, HT-091/s3). I servizi
   offline restano `unchecked` (`offline=fail` li rende violazioni): il gate ha
   senso a rete locale attiva, altrimenti copre solo la telemetria. Non è target
   CI (stub e servizi spenti lo renderebbero falso-positivo): è un gate umano o

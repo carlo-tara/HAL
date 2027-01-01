@@ -575,3 +575,13 @@
 - READY con exit OSSERVATI (senza pipe, classe $?-after-pipe rispettata): make test-unit 0 (659 OK skipped=1, +9 TestRegistryCheck); make -C agents pre-commit 0 (check-registry reale in catena); make pre-commit 0; docs-skill rigenerato (hal-docs +5 righe, il gate ha colto lui lo stale).
 - Il gate ha colto al primo colpo il drift VERO: hal_mcp_tools negava test_run/sync_deploy/todo_flush/l2_analyze senza dichiararli → backfill; poi ha colto il derivato stale (test_check_no_drift fallito) → rigenerato.
 - Commit NON eseguito (norma /commit: serve richiesta esplicita). Allow-list proposta in handoff-cycle. Card HT-091 resta aperta: punta 3 (bypass in mcp_report) = s3.
+
+## Sessione 2027-01-01 HT-091/s3 (slice aperto — rilevazione bypass in mcp_report)
+
+- /slice dopo commit s2 (4d93db1 push + voto noul ok). Ultimo criterio di accettazione card: bypass in `mcp_report` (senza purpose, retry, proxy refusals) → green gate, card chiusa.
+- Ground truth: gateway `mcp_report` delega a `mcp_registry.report()` → implementazione nel registro. Stati telemetria reali: ok 381, offline 73, error 22, auth 19, down 17, blocked 10, refused 1. `gate()` (HT-029) conta solo unscoped (purpose n/d).
+- Decisione architetturale: `bypass_events()`+`bypass()` NEW (rileva e rende azionabile), gate invariato (innesco = flaky, canone 2026-12-21).
+- Laya choice (2 opzioni): verdetto mai osservato — riga ereditata da asserzione post-compattazione (classe TP "asserzioni ereditate"). Verità: run reale 2027-01-01 su scope s3 = incerto (margin 0.23, top1 0.53, escalate_system2; CLI ha spezzato le opzioni sulle virgole). Decisione System 2: seguire acceptance approvata — sezione bypass in report() + criterio (c) in gate() con --max-bypass.
+- Perimetro: mcp_registry.py, tests/test_mcp_registry.py, docs/mcp-http.md, CHANGELOG.md +ToDo riga 33 (4 file + card).
+- Handoff: product/state/handoff-slice.json (node HT-091/s3, next=/red).
+- Attesa: accept umano prima di Act.
