@@ -1,7 +1,7 @@
 ---
 name: harness-hal
 extends: a-harness
-version: 1.1.14
+version: 1.1.15
 extends-version: 1.12.5
 description: >-
   Reason why: senza specchio CI e bootstrap, ogni sessione sul gateway re-inventa i gate.
@@ -70,6 +70,7 @@ version-chains/sync). `/steward` root non tocca `agents/Makefile` e viceversa.
 | `check-parity`        | **N/A** dual-canon — i mirror del bundle (`.agents/skills`, `.zed/prompts`) sono governati da `agents/Makefile` (`sync-agents --dry-run`) e `agents/scripts/link-workspace-skills.sh`; dopo modifiche al bundle eseguire lo script di link                            |
 | `sync-assets`         | **N/A** — nessun artefatto canone→runtime nel gateway                                                                                                                                                                                                                 |
 | `ready-for-review`    | `pre-commit` + `test-unit` (+ tier N/A dichiarati) — parity con il workflow CI omonimo                                                                                                                                                                                |
+| `mcp-gate`            | gate telemetria (`mcp_registry.py report --gate --offline skip`): purpose mancanti + drift registro↔tools/list. Rosso spesso PREESISTENTE: aggrega `events/mcp-calls.jsonl` condiviso tra sessioni — prima di attribuirlo al diff, controllare i `ts` degli eventi non-ok (2027-01-01: 135 non-ok dal 2026-12-10, 1 della sessione in corso) |
 | `db-up` / `seed-data` | **N/A** — nessun DB effimero in CI; `system2_metrics.sqlite3` è locale                                                                                                                                                                                                |
 
 ## Regole L2 (delta su L1)

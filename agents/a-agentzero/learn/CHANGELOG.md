@@ -1,5 +1,12 @@
 # Changelog — learn
 
+## [1.11.17] - 2027-01-01
+
+### Fixed/Documented
+
+- `references/tool-pitfalls.md` — quattro delta di classe dalla sessione /cycle HT-091/s1 (hal_gateway): §«Batch edit_file non atomico» ricorrenza 2027-01-01 (edit singolo riuscito + reformatting fuori zona del formatter; rimedio checkout+script con assert àncora); §«sh/dash» variante `${PIPESTATUS[0]}` bash-only (exit finto 2 su run verde); §«Frammenti CJK» ricorrenza 2027-01-01 (历史 nel .commit-msg.txt, colto dallo sweep di chiusura — conferma che messaggio-in-file+sweep funziona); §«Asserzioni ereditate dopo compaction» 3ª occorrenza (riepilogo compattato con citazioni fabbricate: frase mai esistita nel repo, hash commit inesistente — ri-derivare ogni coordinata concreta).
+- Registri: append HAL in `agents/session-learnings.md` e changelog in `product/session-learnings.md` (sessione-ht091-s1-policy). Nessuna ToDo nuova: residuali su HT-091 (open) e HT-101 (finestra).
+
 ## [1.11.16] - 2026-12-30
 
 ### Fixed/Documented

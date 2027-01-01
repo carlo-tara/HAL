@@ -1,6 +1,6 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2026-12-31 16:06 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2027-01-01 03:01 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |
@@ -61,6 +61,19 @@
 | OBS-054 | **Il `model` di una bake Sthiti deve essere un id HF caricabile, non un tag ollama** — `qwen2.5:3b-instruct` (default vuoto `STHITI_BASE_MODEL`, forma locale) non è risolvibile via `from_pretrained`; il lineage del manifest e la cache HF del mount (`/store/hf`) usano `Qwen/Qwen2-0.5B`. Corretto il campo `model` nel file-job in inbox prima del pickup. Regola: prima di enqueue confrontare il modello con la voce manifest della bake precedente. P2. | 1 | — | 2026-12-31 |
 | OBS-055 | **Seconda bake manuale riuscita: gate `T-7C15E`/HT-081 soddisfatto; canario HT-083 inerte, `signed:false`** — job `a7c855277200-f30084`: 14 fatti dalla lista storica `pilota-registro-202611` (sha server `06fe3156e4e69471` = hash dei 3 campi canonici, non la sha della riga-file `844a8496…`); riuso conforme alla regola di ripartenza, ma la lista dei 40 dimenticata il 13/12 resta fuori (eventuale futura bake dedicata). Entry `signed:false` perché `/store/secrets/bake_sign_ed25519.pem` non esiste (HT-089: chiave da fornire). Il canario laya (decision family, sentinella `LAYA_BAKE_REVISION`) è lane separata: 0 righe `arm` prima e dopo, DB 114.248 righe arm tutti NULL. Consolidato: CHANGELOG S1, `services/sthiti/docs/bake-runs.md`, note HT-081/HT-083 nel ToDo. P1. | 1 | — | 2026-12-31 |
 | OBS-056 | **Worker sthiti senza `STHITI_STORE`: la coda bake è invisibile, il job resta `queued` per sempre** — `worker.py` risolve lo spool dall'env con default `/app/store`; il server enquea nel volume condiviso `/store/spool/inbox`. Il servizio `sthiti-worker` del compose di hal_system1 non passava la variabile: job `a7c855277200` fermo 14:58→15:10, worker `online` con `loaded:false` e nessun errore da nessuna parte. Fix: `STHITI_STORE: "/store"` nel compose; recreate → pickup al primo poll, `done` 14/14. Sintomo da riconoscere: `queued_jobs>0` + worker `busy:false` + file presente in `/store/spool/inbox` = mismatch di store, non worker giù. P1. | 1 | — | 2026-12-31 |
+| OBS-057 | **/learn concorrente sulla stessa coppia di registri** — la sorella copertine-raster-lane ha scritto gli stessi registri condivisi durante il mio ciclo; append-only (script, mai checkout, mai rewrite) e àncore rilette subito prima di scrivere hanno tenuto intatti entrambi i tagli. Coerenza con SKILL §Condivisione. P1. | 1 | — | 2027-01-01 |
+| OBS-058 | **CJK anche nei file-messaggio generati** — `历史` nel `.commit-msg.txt` (2027-01-01): intercettato dallo sweep di chiusura PRIMA della proposta; il canone messaggio-in-file + sweep + `git commit -F` ha funzionato. Nessuna regola nuova: evidenza di classe. P2. | 1 | — | 2027-01-01 |
+| OBS-059 | **Check re-dump prima di backfill JSON generato** — `json.dumps(data, indent=2)` confrontato col file (diff zero) prima di modificare: garantisce che l'edit via script produca solo il delta voluto (+11 blocchi policy, −0). Una sessione, non ancora canone. P2. | 1 | — | 2027-01-01 |
+| OBS-060 | **I riepiloghi compattati possono fabbricare citazioni** — claim «2 test che chiedono l'apertura di HT-091» con path:line e hash commit mai esistiti (`git log --all -S` vuoto, `git cat-file` fallito). 3ª occorrenza asserzioni ereditate: ri-derivare ogni coordinata da compattato prima di farne premessa. Consolidato: tool-pitfalls. P1. | 1 | — | 2027-01-01 |
+| OBS-061 | **Il gate confronta il token `model` richiesto, la use case è chiave per id — allow-list dangling passa il gate e muore al routing** — `is_interactive` check 3 confronta `model_requested` con `SYSTEM2_LANE_USE_CASES`; il routing risolve la use case solo sugli id (`app/config.py`): il token `image-gen` passava il gate e andava a vuoto (il file `image-gen.yaml` aveva id `harness-image`). Sistemato con use case `id: image-gen` → `qwen-image-3.0-pro` (rv78). Regola: un'allow-list vale quanto l'id di catalogo che referenzia. P1. | 1 | — | 2027-01-01 |
+| OBS-062 | **Il modello non esiste upstream: sondare i cataloghi prima di toccare il gate** — qwen-image-3.5 non esiste in nessuna lane (`GET /v1/models` live 2027-01-01: Token Plan 25 id, PAYG 107, OrcaRouter 223 — il più vicino è 3.0-pro). L'abilitazione era impossibile a prescindere dal gate; PAYG espone la famiglia 3.0 con automazione consentita = via script legittima. Regola: su «abilita modello X», confronto con i cataloghi live di ogni lane. P1. | 1 | — | 2027-01-01 |
+| OBS-063 | **MCP `system2_chat` perde l'immagine nativa lane: media via HTTP diretto** — il tool normalizza la risposta in `ok/content/model/usage`; qwen-image risponde in forma nativa (`output.choices[].message.content[].image` = URL OSS firmata, non b64) → `content:null` pure con `usage` che certifica l'immagine. Body inoltre a `content` di blocchi e nient'altro (stringa o `modalities`/`extra_base64` → upstream 400 → 502 §14). Canonizzato in docs/mcp-http.md §15. P1. | 1 | — | 2027-01-01 |
+| OBS-064 | **Porta endpoint da registro, non a memoria** — claim «:9093 giù» basato su porta ricordata: port_local hal_system2 = 8910 (`docs/mcp-endpoints.json`), listener sempre attivo; il claim errato ha ritardato la diagnosi di un passo. Variante «assenze da verificare» con prova porta/endpoint. P2. | 1 | — | 2027-01-01 |
+| OBS-065 | **Un `edit_file` «riuscito» può portare reformatting fuori zona** — su `tests/test_mcp_registry.py` (2027-01-01, HT-091/s1) un solo edit ha prodotto +96/−25: le −25 erano riformattazione del formatter dell'editor in zone mai toccate. Rimedio riuscito: checkout da HEAD + reinserimento via script con assert àncora `count()==1` → diff +96/−0. Consolidato: tool-pitfalls §Batch edit_file (learn 1.11.17). P1. | 1 | — | 2027-01-01 |
+| OBS-066 | **Un gate che aggrega log condivisi può essere rosso di storia altrui** — `mcp-gate`: 135 eventi non-ok dal 2026-12-10 (servizi giù di altre sessioni), 1 solo della mia run; il rosso era preesistente, non regressione. Regola: controllare i `ts` degli eventi prima di attribuire. Consolidato: harness-hal 1.1.15 (riga `mcp-gate` aggiunta nella tabella mirror CI, mancante). P1. | 1 | — | 2027-01-01 |
+| OBS-067 | **`${PIPESTATUS[0]}` in sh è «Bad substitution»** — l'exit 2 sembra del test verde: bashism introdotto per misurare `make \| tail` ha peggiorato la misurazione. Canone: exit code senza pipe (`cmd > log; echo EXIT=$?`). Consolidato: tool-pitfalls §sh/dash. P1. | 1 | — | 2027-01-01 |
+| OBS-068 | **`mcp_registry` taglia in silenzio le chiamate lunghe a 30s** — default `HAL_MCP_TIMEOUT`=30: una generazione immagine (~40-90s) esce `status:"error"` con `latency_ms≈30060` e `payload:null`, sembra errore upstream ed è il client che molla. Alzare l'env per i media; la variabile è documentata nel registro, il taglio no. P2. | 1 | — | 2027-01-01 |
+| OBS-069 | **«Simulare una non automazione» è spoofing del segnale del gate — rifiutare, instradare sulla manopola umana** — richiesta di abilitare qwen-image «simulando una non automazione»: `lane_gate.py` (hal_system2, T1-01) riconosce l'interattivo da array `tools`/tracce tool/use case in allow-list; fabbricare tools finti inventa una sessione inesistente e viola i termini della lane Token Plan. La manopola umana esiste ed è documentata: allow-list `SYSTEM2_LANE_USE_CASES` (default `image-gen`). Rifiuto + via documentata risolta col token use case. P1. | 1 | — | 2027-01-01 |
 
 ## OBS-001 · HAL
 
@@ -509,3 +522,107 @@
 - **Fonti:** sessione-bake-n2-sthiti
 - **Tag:** #deploy, #sthiti
 - **Cycle:** prima 2026-12-31 · ultimo 2026-12-31
+
+## OBS-057 · HAL
+
+- **Credenza:** **/learn concorrente sulla stessa coppia di registri** — la sorella copertine-raster-lane ha scritto gli stessi registri condivisi durante il mio ciclo; append-only (script, mai checkout, mai rewrite) e àncore rilette subito prima di scrivere hanno tenuto intatti entrambi i tagli. Coerenza con SKILL §Condivisione. P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #registri, #sessioni
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-058 · HAL
+
+- **Credenza:** **CJK anche nei file-messaggio generati** — `历史` nel `.commit-msg.txt` (2027-01-01): intercettato dallo sweep di chiusura PRIMA della proposta; il canone messaggio-in-file + sweep + `git commit -F` ha funzionato. Nessuna regola nuova: evidenza di classe. P2.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #canale, #uscita
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-059 · HAL
+
+- **Credenza:** **Check re-dump prima di backfill JSON generato** — `json.dumps(data, indent=2)` confrontato col file (diff zero) prima di modificare: garantisce che l'edit via script produca solo il delta voluto (+11 blocchi policy, −0). Una sessione, non ancora canone. P2.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #diff, #json
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-060 · HAL
+
+- **Credenza:** **I riepiloghi compattati possono fabbricare citazioni** — claim «2 test che chiedono l'apertura di HT-091» con path:line e hash commit mai esistiti (`git log --all -S` vuoto, `git cat-file` fallito). 3ª occorrenza asserzioni ereditate: ri-derivare ogni coordinata da compattato prima di farne premessa. Consolidato: tool-pitfalls. P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #claim, #verifica
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-061 · HAL
+
+- **Credenza:** **Il gate confronta il token `model` richiesto, la use case è chiave per id — allow-list dangling passa il gate e muore al routing** — `is_interactive` check 3 confronta `model_requested` con `SYSTEM2_LANE_USE_CASES`; il routing risolve la use case solo sugli id (`app/config.py`): il token `image-gen` passava il gate e andava a vuoto (il file `image-gen.yaml` aveva id `harness-image`). Sistemato con use case `id: image-gen` → `qwen-image-3.0-pro` (rv78). Regola: un'allow-list vale quanto l'id di catalogo che referenzia. P1.
+- **Prove:** 1
+- **Fonti:** sessione-copertine-raster-lane
+- **Tag:** #config, #system2
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-062 · HAL
+
+- **Credenza:** **Il modello non esiste upstream: sondare i cataloghi prima di toccare il gate** — qwen-image-3.5 non esiste in nessuna lane (`GET /v1/models` live 2027-01-01: Token Plan 25 id, PAYG 107, OrcaRouter 223 — il più vicino è 3.0-pro). L'abilitazione era impossibile a prescindere dal gate; PAYG espone la famiglia 3.0 con automazione consentita = via script legittima. Regola: su «abilita modello X», confronto con i cataloghi live di ogni lane. P1.
+- **Prove:** 1
+- **Fonti:** sessione-copertine-raster-lane
+- **Tag:** #media, #verifica
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-063 · HAL
+
+- **Credenza:** **MCP `system2_chat` perde l'immagine nativa lane: media via HTTP diretto** — il tool normalizza la risposta in `ok/content/model/usage`; qwen-image risponde in forma nativa (`output.choices[].message.content[].image` = URL OSS firmata, non b64) → `content:null` pure con `usage` che certifica l'immagine. Body inoltre a `content` di blocchi e nient'altro (stringa o `modalities`/`extra_base64` → upstream 400 → 502 §14). Canonizzato in docs/mcp-http.md §15. P1.
+- **Prove:** 1
+- **Fonti:** sessione-copertine-raster-lane
+- **Tag:** #media, #system2
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-064 · HAL
+
+- **Credenza:** **Porta endpoint da registro, non a memoria** — claim «:9093 giù» basato su porta ricordata: port_local hal_system2 = 8910 (`docs/mcp-endpoints.json`), listener sempre attivo; il claim errato ha ritardato la diagnosi di un passo. Variante «assenze da verificare» con prova porta/endpoint. P2.
+- **Prove:** 1
+- **Fonti:** sessione-copertine-raster-lane
+- **Tag:** #ops, #verifica
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-065 · HAL
+
+- **Credenza:** **Un `edit_file` «riuscito» può portare reformatting fuori zona** — su `tests/test_mcp_registry.py` (2027-01-01, HT-091/s1) un solo edit ha prodotto +96/−25: le −25 erano riformattazione del formatter dell'editor in zone mai toccate. Rimedio riuscito: checkout da HEAD + reinserimento via script con assert àncora `count()==1` → diff +96/−0. Consolidato: tool-pitfalls §Batch edit_file (learn 1.11.17). P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #canale, #tool
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-066 · HAL
+
+- **Credenza:** **Un gate che aggrega log condivisi può essere rosso di storia altrui** — `mcp-gate`: 135 eventi non-ok dal 2026-12-10 (servizi giù di altre sessioni), 1 solo della mia run; il rosso era preesistente, non regressione. Regola: controllare i `ts` degli eventi prima di attribuire. Consolidato: harness-hal 1.1.15 (riga `mcp-gate` aggiunta nella tabella mirror CI, mancante). P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #gate, #telemetria
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-067 · HAL
+
+- **Credenza:** **`${PIPESTATUS[0]}` in sh è «Bad substitution»** — l'exit 2 sembra del test verde: bashism introdotto per misurare `make | tail` ha peggiorato la misurazione. Canone: exit code senza pipe (`cmd > log; echo EXIT=$?`). Consolidato: tool-pitfalls §sh/dash. P1.
+- **Prove:** 1
+- **Fonti:** sessione-ht091-s1-policy
+- **Tag:** #shell, #tool
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-068 · HAL
+
+- **Credenza:** **`mcp_registry` taglia in silenzio le chiamate lunghe a 30s** — default `HAL_MCP_TIMEOUT`=30: una generazione immagine (~40-90s) esce `status:"error"` con `latency_ms≈30060` e `payload:null`, sembra errore upstream ed è il client che molla. Alzare l'env per i media; la variabile è documentata nel registro, il taglio no. P2.
+- **Prove:** 1
+- **Fonti:** sessione-copertine-raster-lane
+- **Tag:** #mcp
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01
+
+## OBS-069 · HAL
+
+- **Credenza:** **«Simulare una non automazione» è spoofing del segnale del gate — rifiutare, instradare sulla manopola umana** — richiesta di abilitare qwen-image «simulando una non automazione»: `lane_gate.py` (hal_system2, T1-01) riconosce l'interattivo da array `tools`/tracce tool/use case in allow-list; fabbricare tools finti inventa una sessione inesistente e viola i termini della lane Token Plan. La manopola umana esiste ed è documentata: allow-list `SYSTEM2_LANE_USE_CASES` (default `image-gen`). Rifiuto + via documentata risolta col token use case. P1.
+- **Prove:** 1
+- **Fonti:** sessione-copertine-raster-lane
+- **Tag:** #policy, #system2
+- **Cycle:** prima 2027-01-01 · ultimo 2027-01-01

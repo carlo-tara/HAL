@@ -1,5 +1,11 @@
 # Changelog — harness-hal
 
+## [1.1.15] - 2027-01-01
+
+### Fixed/Documented
+
+- Tabella `Target Makefile`: aggiunta la riga `mcp-gate` mancante nello specchio CI. Nota operativa da /cycle HT-091/s1: il gate aggrega `events/mcp-calls.jsonl` condiviso tra sessioni e può essere rosso per telemetria preesistente (135 eventi non-ok dal 2026-12-10 alla run del 2027-01-01) — attribuire ai `ts` degli eventi prima di incolpare il diff.
+
 ## [1.1.14] - 2026-12-30
 
 ### Added

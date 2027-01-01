@@ -398,3 +398,32 @@
 - **Ambito**: repository: hal_gateway.
 - **Destinazione**: tool-pitfalls — nuovo bullet in §Strumenti (`[tool: bash]` — hash per path inesistente = replay, mai claim) ed estensione del bullet §Sessioni parallele (`[repo: hal_gateway]` — 2ª occorrenza checkout distruttivo; regola: ripristina solo la tua fetta se il diff vs HEAD contiene ID non tuoi).
 - **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.15.
+
+
+## [2027-01-01] sessione-copertine-raster-lane — /learn !
+
+### HAL
+- **Cosa**: consolidate le lezioni media-lane della transazione copertine raster (carlogandolfo): (1) rifiutata la «simulazione di non automazione» — il segnale del gate (tools/tracce) non si fabbrica, la manopola umana è l'allow-list `SYSTEM2_LANE_USE_CASES`; (2) modello inesistente upstream — qwen-image-3.5 assente da ogni lane sondato live, abilitazione impossibile alla radice; (3) il gate confronta il token `model`, le use case sono chiavate per id: allow-list dangling passa il gate e muore al routing (rv78: id `image-gen` → `qwen-image-3.0-pro`); (4) MCP `system2_chat` perde l'URL nativo lane (OSS firmata, non b64) → media via HTTP diretto :8910, body a blocchi; (5) porta da registro (8910, non la 9093 a memoria); (6) taglio silenzioso `mcp_registry` a 30s sulle chiamate lunghe. Canonizzato in docs/mcp-http.md §15.
+- **Ambito**: repository: hal_gateway (`docs/mcp-http.md` §15; registry 6 voci).
+- **Destinazione**: docs §15; registry (6 voci: 4 P1, 2 P2). Nessuna SKILL toccata → nessun bump.
+- **Stato**: consolidata qui; osservazioni rigenerate con learn_consolidate.
+
+### Progetto
+- **Cosa**: chiusa anche la parte consumer: hal_system2 rv78 (`61fc3b3`, use case `lane-image-gen.yaml`) già committato e pushato da sessione parallela; carlogandolfo_it `ac0b115` (pushato, deploy Railway `success`): `gen_article_panels.py` default `image-gen`, HTTP diretto, parser doppio (URL OSS + `data:`), retry 3x, fallback `PANEL_MODEL=harness-image`; 17 pannelli 860×1179 generati e agganciati a `og.image`/`art.image`. Il repo non ha ToDo/.agents/docs: lo script (docstring + commenti) è il canone, nessun file creato (anti-rigonfiamento).
+- **Ambito**: repository: hal_system2, carlogandolfo_it.
+- **Destinazione**: solo changelog (nessun target di progetto nel consumer).
+- **Stato**: consolidata qui; follow-up compressione PNG (~1.3 MB cad.) proposto ma non confermato → non in ToDo.
+
+## [2027-01-01] sessione-ht091-s1-policy — /learn !
+
+### HAL
+- **Cosa**: un `edit_file` riporta successo ma il diff porta 25 righe di riformattazione del formatter dell'editor in zone non toccate; rimedio checkout+script con assert àncora (diff finale +96/−0). Seconda: `${PIPESTATUS[0]}` non esiste in sh (exit finto). Terza: frammento CJK nel file-messaggio di commit generato — colto dallo sweep di chiusura prima della proposta. Quarta: claim ereditato da un riepilogo compattato con citazioni fabbricate («2 test che chiedono l'apertura di HT-091» con path:line e hash di commit inesistenti: grep storico vuoto, cat-file fallito) — la classe si aggrava: dal compattato ri-derivare ogni coordinata concreta.
+- **Ambito**: repository: hal_gateway.
+- **Destinazione**: tool-pitfalls — nuovi bullet §Batch edit_file, variante §sh/dash (PIPESTATUS), ricorrenza §Frammenti CJK, estensione §Asserzioni ereditate (3ª occorrenza, citazioni fabbricate dal compattato).
+- **Stato**: consolidata qui e in tool-pitfalls, promossa learn 1.11.17.
+
+### Progetto
+- **Cosa**: `mcp-gate` rosso su run verde: il gate aggrega `events/mcp-calls.jsonl` condiviso (135 non-ok dal 2026-12-10, 1 della sessione) — il rosso era storia, non regressione; la riga mancava dalla tabella mirror CI. Tecnica: prima di backfill su JSON generato, check che `json.dumps(indent=2)` riproduca il file byte-a-byte (diff −0 garantito). Corsa: /learn di sorella (copertine-raster-lane) sugli stessi registri durante il ciclo — append-only, mai checkout, àncore rilette subito prima di scrivere.
+- **Ambito**: repository: hal_gateway (target: skill harness-hal + righe tabella Target Makefile).
+- **Destinazione**: harness-hal (riga `mcp-gate` in tabella + nota), promossa 1.1.14→1.1.15; JSON-check e append-sicuro restano nel registro (una sessione; candidate tool-pitfalls alla seconda occorrenza).
+- **Stato**: consolidate qui; nessuna ToDo nuova (residuali già su HT-091 open e HT-101 finestra).
