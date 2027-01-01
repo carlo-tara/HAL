@@ -55,6 +55,13 @@
         "public": true,
         "build": "python:3.12-slim, stdlib-only",
         "start": "MCP_HOST=0.0.0.0 PORT=$PORT python3 mcp_hal_gateway.py"
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": true,
+        "external_mode": "off",
+        "redaction": true
       }
     },
     {
@@ -127,7 +134,14 @@
         "cpu": 8092
       },
       "source_repo": "/var/www/hal_laya",
-      "notes": "Facade :9090 = bridge laya-mcp host-network del control plane hal_system1 (repo /var/www/hal_laya). Da hal_laya 4a061a4e è facade multi-backend (FACADE_BACKENDS): fonde sthiti_* (:8096, STHITI_MCP_URL) e vega_* (:8094, VEGA_MCP_URL) con cache TTL 30s per backend e auth pass-through."
+      "notes": "Facade :9090 = bridge laya-mcp host-network del control plane hal_system1 (repo /var/www/hal_laya). Da hal_laya 4a061a4e è facade multi-backend (FACADE_BACKENDS): fonde sthiti_* (:8096, STHITI_MCP_URL) e vega_* (:8094, VEGA_MCP_URL) con cache TTL 30s per backend e auth pass-through.",
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": true,
+        "external_mode": "off",
+        "redaction": false
+      }
     },
     {
       "id": "hal_vegaml",
@@ -171,7 +185,19 @@
         "vega_risk",
         "vega_policy",
         "vega_health"
-      ]
+      ],
+      "policy": {
+        "proxy_deny": [
+          "vega_decide",
+          "vega_risk",
+          "vega_policy",
+          "vega_health"
+        ],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "n/a",
+        "redaction": false
+      }
     },
     {
       "id": "hal_system2",
@@ -212,6 +238,13 @@
       },
       "railway": {
         "public": true
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": true,
+        "path_guard": false,
+        "external_mode": "off",
+        "redaction": false
       }
     },
     {
@@ -251,6 +284,18 @@
       "railway": {
         "public": "solo allowlist",
         "image": "base con Chrome (playwright) — immagine grande"
+      },
+      "policy": {
+        "proxy_deny": [
+          "test_run",
+          "sync_deploy",
+          "todo_flush",
+          "l2_analyze"
+        ],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "n/a",
+        "redaction": false
       }
     },
     {
@@ -286,6 +331,13 @@
         "volumes": [
           "chunks"
         ]
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": true,
+        "external_mode": "n/a",
+        "redaction": false
       }
     },
     {
@@ -317,6 +369,13 @@
       },
       "railway": {
         "public": true
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "n/a",
+        "redaction": false
       }
     },
     {
@@ -346,6 +405,13 @@
           "voices",
           "cache"
         ]
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "n/a",
+        "redaction": false
       }
     },
     {
@@ -387,6 +453,13 @@
       },
       "railway": {
         "public": false
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "n/a",
+        "redaction": false
       }
     },
     {
@@ -421,6 +494,13 @@
       "public_policy": "NON pubblicare: i bank contengono la memoria del progetto; tenere su loopback. Prima di ogni retain passa redact_text di hal_secrets (mai mandare in banca segreti grezzi)",
       "railway": {
         "public": false
+      },
+      "policy": {
+        "proxy_deny": [],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "off",
+        "redaction": true
       }
     },
     {
@@ -469,7 +549,22 @@
         "sthiti_stats",
         "sthiti_ask",
         "sthiti_forget"
-      ]
+      ],
+      "policy": {
+        "proxy_deny": [
+          "sthiti_health",
+          "sthiti_bake",
+          "sthiti_jobs",
+          "sthiti_facts",
+          "sthiti_stats",
+          "sthiti_ask",
+          "sthiti_forget"
+        ],
+        "read_only": false,
+        "path_guard": false,
+        "external_mode": "n/a",
+        "redaction": false
+      }
     }
   ]
 }

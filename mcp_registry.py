@@ -179,10 +179,18 @@ def proxy_check(service: dict[str, Any], tool: str) -> tuple[bool, str]:
     dichiarazione nel registro. Il deny è vincolante anche se la lista `tools`
     è driftata (2026-12-31: con check invertito, rimuovere un tool dichiarato
     neutralizzava silenziosamente la sua riga in `proxy_deny`).
+    HT-091/s1 (2027-01-01): il deny è consumato anche dal blocco `policy`
+    (lista di servizio + dinieghi a livello singolo tool); il campo di servizio
+    `proxy_deny` resta letto, retro-compatibile.
     """
     if tool in PROTOCOL_METHODS:
         return True, "metodo di protocollo MCP-lite: non è un tool, niente guard"
     denied = set(service.get("proxy_deny") or [])
+    policy = service.get("policy") or {}
+    denied |= set(policy.get("proxy_deny") or [])
+    for _tname, _tpol in (policy.get("tools") or {}).items():
+        if isinstance(_tpol, dict) and _tpol.get("proxy_deny"):
+            denied.add(_tname)
     if tool in denied:
         return False, (
             f"tool {tool!r} escluso dal proxy per {service['id']} (esecuzione/privilegi; "

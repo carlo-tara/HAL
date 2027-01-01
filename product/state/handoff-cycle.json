@@ -1,11 +1,13 @@
 {
   "kind": "cycle",
-  "cmd": "/cycle -y",
-  "ts": "2026-12-31T22:10:00Z",
-  "flags": { "y": true },
-  "node_id": "N70",
-  "phase": "closed",
-  "summary": "N70 (HT-081/T-7C15E) chiuso: 4 tool laya_bake_* (status/preview/eval/promote) esposti in mcp_laya.py con gate purpose di canone, eco nel verdetto e audit append-only; fix path di container (default /app/benchmarks, override LAYA_STATE_DIR). Test: suite bake 10 passed, suite laya 621 passed + 8 subtests, smoke via dispatch reale verde (rifiuto senza purpose, ok con purpose, righe audit). Registry MCP gateway aggiornato con i 4 tool; proxy rifiutava prima della dichiarazione, ora call funzionali via facade. Commit: S1 c0b92dc feat + b8656bf fix (pushati, HEAD==origin/main); gateway 82cda1d docs/chiusura HT-081+CHANGELOG (pushato). Layla-mcp reconstruita e verde.",
-  "next_action": "Prossimo /cycle: riprendere il work-graph rv 2026-12-30 — N81 (HT-101 budget finestra per thread) è in corso in sessione parallela; rivalutare i nodi agent rimasti aperti e la dipendenza documentata X1 (produttore artefatto firmato update-laya-bake.sh assente: senza, laya_bake_promote resta guardato e non eseguibile end-to-end).",
-  "handoff_slice": "product/state/handoff-slice.json"
+  "cmd": "/cycle",
+  "ts": "2027-01-01T02:26:49Z",
+  "flags": {"y": false},
+  "acceptance": "",
+  "files": "",
+  "node_id": "HT-091/s1",
+  "next": "commit proposto; poi slice 2: check-registry sostanziale nel gate + bypass count mcp_report + chiusura card HT-091",
+  "summary": "",
+  "brief": "",
+  "token_budget": 200
 }

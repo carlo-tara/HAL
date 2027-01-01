@@ -20,7 +20,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import ClassVar, Self
+from typing import Any, ClassVar, Self
 from unittest import mock
 
 _project_root = str(Path(__file__).resolve().parent.parent)
@@ -110,13 +110,19 @@ class _StubHandler(BaseHTTPRequestHandler):
         pass
 
 
+class _StubHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer con maniglia verso lo StubServer per gli handler."""
+
+    stub: StubServer
+
+
 class StubServer:
     last_headers: ClassVar[dict] = {}
     last_request: ClassVar[dict] = {}
 
     def __enter__(self) -> Self:
         self.requests = 0  # conteggio do_POST (HT-090: prova dei tentativi)
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+        self.httpd = _StubHTTPServer(("127.0.0.1", 0), _StubHandler)
         self.httpd.stub = self
         self.port = self.httpd.server_address[1]
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
@@ -613,7 +619,7 @@ class TestRetry(McpRegistryTestCase):
         sleeper = mock.patch.object(mcp_registry.time, "sleep", sleeps.append)
         sleeper.start()
         self.addCleanup(sleeper.stop)
-        kwargs = {"purpose": "test"}
+        kwargs: dict[str, Any] = {"purpose": "test"}
         if retry is not None:
             kwargs["retry"] = retry
         with self._env_retry(env):
@@ -640,7 +646,7 @@ class TestRetry(McpRegistryTestCase):
 
     def test_env_retries_abilita(self) -> None:
         """HAL_MCP_RETRIES è l'interruttore globale per i chiamanti non espliciti."""
-        res, sleeps, stub = self._call_retry(
+        res, _sleeps, stub = self._call_retry(
             "flaky-1", None, HAL_MCP_RETRIES="1", HAL_MCP_BACKOFF_BASE="0.01"
         )
         self.assertEqual(res["status"], "ok", res.get("error"))
@@ -655,14 +661,14 @@ class TestRetry(McpRegistryTestCase):
 
     def test_errore_strutturato_non_ritentato(self) -> None:
         """Risposta valida con `error` JSON-RPC: il server ha risposto, non retrya."""
-        res, sleeps, stub = self._call_retry("jsonrpc", 2)
+        res, _sleeps, stub = self._call_retry("jsonrpc", 2)
         self.assertEqual(res["status"], "error")
         self.assertEqual(stub.requests, 1)
         self.assertEqual(res.get("retries"), 0)
 
     def test_esaurimento_ABSTAIN_con_laya_health(self) -> None:
         """Dopo i retry: errore esplicito + cap dichiarato + laya_health (ABSTAIN)."""
-        res, sleeps, stub = self._call_retry(
+        res, _sleeps, stub = self._call_retry(
             "flaky-99", 2, HAL_MCP_BACKOFF_BASE="0.25", HAL_MCP_BACKOFF_CAP="2.0"
         )
         self.assertEqual(res["status"], "error")
@@ -674,7 +680,7 @@ class TestRetry(McpRegistryTestCase):
 
     def test_backoff_esp_jitter_cap(self) -> None:
         """Sleep crescente (esponenziale) e confinata in [0, min(cap, base·2^k)]."""
-        res, sleeps, stub = self._call_retry(
+        _res, sleeps, _stub = self._call_retry(
             "flaky-99", 2, HAL_MCP_BACKOFF_BASE="0.25", HAL_MCP_BACKOFF_CAP="2.0"
         )
         self.assertEqual(len(sleeps), 2)
@@ -684,7 +690,7 @@ class TestRetry(McpRegistryTestCase):
 
     def test_retry_clampato_a_massimo_2(self) -> None:
         """`retry>2` è abuso del chiamante: il clampa del canone tiene (niente raffiche)."""
-        res, sleeps, stub = self._call_retry(
+        res, _sleeps, stub = self._call_retry(
             "flaky-99", 5, HAL_MCP_BACKOFF_BASE="0.01"
         )
         self.assertEqual(res["retries"], mcp_registry.MAX_RETRIES)
@@ -692,7 +698,7 @@ class TestRetry(McpRegistryTestCase):
 
     def test_connessione_rifiutata_ABSTAIN(self) -> None:
         """URLError (servizio giù) con opt-in: retry, poi down dichiarato ABSTAIN."""
-        res, sleeps, stub = self._call_retry(
+        res, _sleeps, stub = self._call_retry(
             "ok", 1, url_down=True, HAL_MCP_BACKOFF_BASE="0.01"
         )
         self.assertEqual(res["status"], "down")
@@ -703,7 +709,7 @@ class TestRetry(McpRegistryTestCase):
 
     def test_record_tiene_i_retry(self) -> None:
         """Telemetria: UNA riga per chiamata, con il conteggio dei retry."""
-        res, sleeps, stub = self._call_retry(
+        _res, _sleeps, _stub = self._call_retry(
             "flaky-1", 2, HAL_MCP_BACKOFF_BASE="0.01"
         )
         evs = mcp_registry.read_events()
@@ -885,6 +891,121 @@ class TestGate(McpRegistryTestCase):
             check=False,
         )
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+
+
+class TestPolicyAsCode(unittest.TestCase):
+    """HT-091/s1 (2027-01-01): registro MCP policy-as-code.
+
+    Chiede: ogni servizio dichiara il blocco policy (proxy_deny, read_only,
+    path_guard, external_mode, redaction) e proxy_check consuma il deny anche
+    a livello tool, restando retro-compatibile con proxy_deny di servizio.
+    Slice 1/2: enforcement reale solo su proxy_deny; le altre dimensioni sono
+    dichiarate e verranno verificate dal gate di slice 2 (check-registry).
+    """
+
+    REGISTRY = os.path.join(
+        os.path.dirname(os.path.abspath(mcp_registry.__file__)),
+        "docs",
+        "mcp-endpoints.json",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        with open(cls.REGISTRY, encoding="utf-8") as fh:
+            cls.data = json.load(fh)
+        cls.services = cls.data["services"]
+
+    def test_ogni_servizio_dichiara_blocco_policy(self):
+        for svc in self.services:
+            pol = svc.get("policy")
+            self.assertIsInstance(pol, dict, svc["id"] + ": manca il blocco policy")
+            for key in (
+                "proxy_deny",
+                "read_only",
+                "path_guard",
+                "external_mode",
+                "redaction",
+            ):
+                self.assertIn(key, pol, svc["id"] + ": policy senza " + key)
+            self.assertIsInstance(pol["proxy_deny"], list, svc["id"])
+            for flag in ("read_only", "path_guard", "redaction"):
+                self.assertIsInstance(pol[flag], bool, svc["id"] + ": " + flag)
+            self.assertIn(pol["external_mode"], ("off", "n/a"), svc["id"])
+
+    def test_migrazione_proxy_deny_lossless(self):
+        # Insieme dal git baseline pre-migrazione (HEAD 70853ae): la policy
+        # replica il livello di servizio senza inventare nulla.
+        expected = {
+            "hal_vegaml": {"vega_decide", "vega_risk", "vega_policy", "vega_health"},
+            "hal_mcp_tools": {"test_run", "sync_deploy", "todo_flush", "l2_analyze"},
+            "hal_sthiti": {
+                "sthiti_health",
+                "sthiti_bake",
+                "sthiti_jobs",
+                "sthiti_facts",
+                "sthiti_stats",
+                "sthiti_ask",
+                "sthiti_forget",
+            },
+        }
+        for svc in self.services:
+            legacy = set(svc.get("proxy_deny") or [])
+            pol = svc.get("policy") or {}
+            declared = set(pol.get("proxy_deny") or [])
+            self.assertEqual(
+                declared, legacy, svc["id"] + ": policy.proxy_deny != livello servizio"
+            )
+            if svc["id"] in expected:
+                self.assertEqual(legacy, expected[svc["id"]], svc["id"])
+            else:
+                self.assertEqual(legacy, set(), svc["id"] + ": deny inatteso")
+
+    def test_proxy_check_deny_livello_tool(self):
+        svc = {
+            "id": "hal_fake",
+            "tools": ["leggi", "scrivi"],
+            "policy": {
+                "proxy_deny": [],
+                "read_only": False,
+                "path_guard": False,
+                "external_mode": "n/a",
+                "redaction": False,
+                "tools": {"scrivi": {"proxy_deny": True}},
+            },
+        }
+        ok, _ = mcp_registry.proxy_check(svc, "scrivi")
+        self.assertFalse(ok, "deny a livello tool in policy non consumato")
+        ok2, _ = mcp_registry.proxy_check(svc, "leggi")
+        self.assertTrue(ok2, "tool non negato in policy deve passare")
+
+    def test_proxy_check_policy_servizio_e_legacy(self):
+        legacy = {"id": "hal_fake", "tools": ["a"], "proxy_deny": ["a"]}
+        ok, _ = mcp_registry.proxy_check(legacy, "a")
+        self.assertFalse(ok, "retro-compat: proxy_deny di servizio senza blocco policy")
+        pol = {"id": "hal_fake", "tools": ["a"], "policy": {"proxy_deny": ["a"]}}
+        ok2, why2 = mcp_registry.proxy_check(pol, "a")
+        self.assertFalse(
+            ok2, "proxy_deny nel blocco policy non consumato: " + str(why2)
+        )
+
+    def test_allowlist_comportamento_invariato(self):
+        for svc in self.services:
+            pol = svc.get("policy") or {}
+            deny = set(svc.get("proxy_deny") or []) | set(pol.get("proxy_deny") or [])
+            for tool in svc.get("tools") or []:
+                if tool in deny:
+                    continue
+                ok, why = mcp_registry.proxy_check(svc, tool)
+                self.assertTrue(
+                    ok, svc["id"] + "/" + tool + ": diniego inatteso " + repr(why)
+                )
+            ok, _ = mcp_registry.proxy_check(svc, "tool_non_dichiarato")
+            self.assertFalse(
+                ok, svc["id"] + ": tool fuori registro deve restare negato"
+            )
+        for method in mcp_registry.PROTOCOL_METHODS:
+            ok, _ = mcp_registry.proxy_check({"id": "hal_fake", "tools": []}, method)
+            self.assertTrue(ok, "metodo protocollo " + method + " deve passare")
 
 
 if __name__ == "__main__":

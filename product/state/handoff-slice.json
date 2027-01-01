@@ -1,22 +1,13 @@
 {
   "kind": "slice",
-  "node": "N70",
-  "repo": "hal_system1",
-  "card": "T-7C15E",
-  "gateway_card": "HT-081",
-  "slice": "laya_bake_* — 4 tool MCP di status/preview/eval/promote in mcp_laya.py",
-  "phase": "done",
-  "plan": [
-    "Act-1 laya_bake_status: manifest attivo, righe per superficie (bank), tempo dall'ultima bake — lettura sola, nessun nuovo formato artefatto.",
-    "Act-2 laya_bake_preview: conteggio fatti candidati validi (subject/question/answer) da file jsonl, senza scritture.",
-    "Act-3 laya_bake_eval: ultima blind-eval della lane (artefatto X1: controfattuali, stato budget); errore onesto se assente — canaria X1 non attestata, zero numeri inventati.",
-    "Act-4 laya_bake_promote: manuale, esige artefatto firmato + confirm == sha256[:8] del manifest + bank non più recente del bake; rifiuta artefatto non firmato o manifest obsoleto.",
-    "Canone telemetria: purpose obbligatorio su ogni tool (guard _bake_guard: ToolError se assente/vuoto), eco purpose nel verdetto, audit append-only in LAYA_EVENTS_FILE (default /var/www/hal_state/laya/logs/mcp-bake-events.jsonl) con esito ok/error/rejected.",
-    "Test: suite bake 10 passed (registry, purpose gate, status/preview/eval/promote, guardie); suite laya completa 621 passed + 8 subtests; smoke via dispatch reale (handle_message) verde: rifiuto senza purpose x4, ok con purpose, righe audit scritte.",
-    "Chiusura: card T-7C15E→[x] + CHANGELOG S1 (c0b92dc feat, b8656bf fix path container); gateway HT-081→[x] + registry docs/mcp-endpoints.json + commit 82cda1d."
-  ],
-  "gate_soddisfatto": "seconda bake riuscita (a7c855277200-f30084, 14 facts done) + fix composizione worker (STHITI_STORE) committato b9af505 e deployato; ingressi dati verificati: sthiti manifest+spool+checkpoints, laya bank 6 firme, canary 3 braccia, bake-manifest.json",
-  "repo_state": "hal_system1 HEAD b8656bf == origin/main (working tree pulito); gateway HEAD 82cda1d == origin/master + handoff aggiornato; facciata laya-mcp reconstruita e smoke verde via proxy gateway",
-  "note": "La produzione dell'artefatto firmato per il Laya L0 (produttore update-laya-bake.sh) NON esiste ancora: status/preview/eval/promote governano il ciclo su manifest e artefatti esistenti con errori onesti; la promozione end-to-end L0 resta dipendenza da X1 (residente base-only). Promote reale mai eseguito su /store attivo (guardie verificate solo in test).",
-  "ts": "2026-12-31T22:10:00Z"
+  "cmd": "/slice",
+  "ts": "2027-01-01T00:24:00Z",
+  "flags": {"y": false},
+  "acceptance": "Registro MCP policy-as-code: ogni servizio dichiara il blocco policy (proxy_deny, read_only, path_guard, external_mode, redaction); proxy_check consuma il deny anche a livello tool restando retro-compatibile con proxy_deny di servizio; nessun cambio di comportamento per i tool gia allowlisted",
+  "files": "docs/mcp-endpoints.json,mcp_registry.py,tests/test_mcp_registry.py",
+  "node_id": "HT-091/s1",
+  "next": "/red: test proxy_check su deny a livello tool (atteso: oggi non nega)",
+  "summary": "",
+  "brief": "slice 1/2; decisione split presa da System 2 su verdetto Laya incerto (hash 9ffdfd74, margin 0.08, escalate by design). slice 2 = check-registry sostanziale nel gate + bypass count in mcp_report + chiusura card ToDo/CHANGELOG",
+  "token_budget": 200
 }
