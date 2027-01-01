@@ -1008,5 +1008,88 @@ class TestPolicyAsCode(unittest.TestCase):
             self.assertTrue(ok, "metodo protocollo " + method + " deve passare")
 
 
+class TestRegistryCheck(unittest.TestCase):
+    """HT-091/s2: check-registry sostanziale (gate di integrità).
+
+    registry_check(data) restituisce la lista delle violazioni;
+    main(["check"]) esce 0 sul registro reale del canone. Canone: blocco
+    policy a 5 chiavi; proxy_deny lista di stringhe su tool dichiarati;
+    top-level legacy coerente con policy.proxy_deny; external_mode in
+    {off,on,n/a}; flag booleani.
+    """
+
+    def mksvc(self, **over):
+        svc = {
+            "id": "hal_ok",
+            "tools": ["alfa", "bravo"],
+            "proxy_deny": ["bravo"],
+            "policy": {
+                "proxy_deny": ["bravo"],
+                "read_only": False,
+                "path_guard": False,
+                "external_mode": "off",
+                "redaction": False,
+            },
+        }
+        for key, val in over.items():
+            if val is None:
+                svc.pop(key, None)
+            elif key == "policy":
+                svc["policy"] = val
+            else:
+                svc[key] = val
+        return svc
+
+    def mkreg(self, *svcs):
+        return {"kind": "mcp-endpoints.hal/v1", "services": list(svcs)}
+
+    def viol(self, svcs):
+        return mcp_registry.registry_check(self.mkreg(*svcs))
+
+    def test_registry_pulito_zero_violazioni(self):
+        self.assertEqual(self.viol([self.mksvc(), self.mksvc(id="hal_b")]), [])
+
+    def test_blocco_policy_mancante(self):
+        v = self.viol([self.mksvc(policy=None)])
+        self.assertTrue(any("hal_ok" in x and "policy" in x for x in v), v)
+
+    def test_chiavi_policy_incomplete(self):
+        pol = self.mksvc()["policy"]
+        pol.pop("redaction")
+        v = self.viol([self.mksvc(policy=pol)])
+        self.assertTrue(any("redaction" in x for x in v), v)
+
+    def test_deny_non_lista_di_stringhe(self):
+        pol = self.mksvc()["policy"]
+        pol["proxy_deny"] = "bravo"
+        v = self.viol([self.mksvc(policy=pol)])
+        self.assertTrue(any("proxy_deny" in x for x in v), v)
+
+    def test_deny_tool_non_dichiarato(self):
+        pol = self.mksvc()["policy"]
+        pol["proxy_deny"] = ["fantasma"]
+        v = self.viol([self.mksvc(proxy_deny=None, policy=pol)])
+        self.assertTrue(any("fantasma" in x for x in v), v)
+
+    def test_legacy_top_level_incoerente(self):
+        v = self.viol([self.mksvc(proxy_deny=["alfa", "bravo"])])
+        self.assertTrue(any("hal_ok" in x and "proxy_deny" in x for x in v), v)
+
+    def test_external_mode_fuori_enum(self):
+        pol = self.mksvc()["policy"]
+        pol["external_mode"] = "forse"
+        v = self.viol([self.mksvc(policy=pol)])
+        self.assertTrue(any("external_mode" in x for x in v), v)
+
+    def test_flag_non_booleano(self):
+        pol = self.mksvc()["policy"]
+        pol["read_only"] = "sì"
+        v = self.viol([self.mksvc(policy=pol)])
+        self.assertTrue(any("read_only" in x for x in v), v)
+
+    def test_check_cli_su_registro_reale(self):
+        self.assertEqual(mcp_registry.main(["check"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

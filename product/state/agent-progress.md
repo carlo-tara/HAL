@@ -550,7 +550,28 @@
 - GATE: make -C agents pre-commit 0; make pre-commit 0; toth OK 37 voci; mcp-gate rosso = preesistente (135 eventi non-ok dal 2026-12-10, servizi down di altre sessioni — mio unico nuovo evento: hal_memory recall=down). Dichiarato, non bloccante per s1.
 - Nota corretta: in slice NON esistevano "2 test pending": la frase non è mai entrata nel repo — citazione del compattato, non fatto; documentata in tool-pitfalls §Asserzioni ereditate (3ª occorrenza).
 - Pronti al commit: docs/mcp-endpoints.json, mcp_registry.py, tests/test_mcp_registry.py, CHANGELOG.md, agents/project-skills/hal-docs/SKILL.md, product/state/handoff-slice.json, product/state/handoff-cycle.json, product/state/agent-progress.md. Attesa: "commit" dell'utente (norma /commit).
+
 ## Learn 2027-01-01 (HT-091/s1) — /learn ! consolidato
+
 - Apprendimenti consolidati: tool-pitfalls (4 delta di classe: edit_file reflow, PIPESTATUS sh, CJK ricorrenza, asserzioni ereditate da sorgenti), harness-hal 1.1.14→1.1.15 (riga mcp-gate + nota rosso preesistente), bump learn 1.11.16→1.11.17 + changelog; registri append (agents/ + product/), consolidate osservazioni 69→69.
 - Scoperta: i 2 «test in pending che chiedono HT-091» erano citazioni fabbricate dal riepilogo compattato (path:line e hash b9e4d69 mai esistiti; `git log --all -S` vuoto, `git cat-file` fallito) — consolidato in tool-pitfalls §Asserzioni ereditate.
 - Sorella copertine-raster-lane ha fatto /learn sui miei stessi registri durante il mio ciclo: append-only, àncore rilette subito prima, nessun checkout.
+
+## Sessione 2027-01-01 HT-091/s2 (slice aperto — gate integrità registro)
+
+- /slice secondo fetta di HT-091: s1 atterrato (a80c6c7 feat policy-as-code + 1f7acfb docs learn). acceptance card residua: (a) `make check-registry` dica il vero, (b) `mcp_report` rilevi bypass → staccata in s3.
+- Laya choice tra «gate prima» vs «bypass prima»: oscuro (margin 0.019, escalate_system2, trace a016f3af) → decisione System 2 documentata: gate prima (protegge l'artefatto s1 dal drift, perimetro 1 file + Makefile; il bypass tocca registry+gateway e vale solo con policy già garantita).
+- Ground truth verificato: `check-registry` = `check-versions check-lines` + echo (agents/Makefile:93); registro: 11 servizi, blocco policy 5 chiavi canoniche (proxy_deny, read_only, path_guard, external_mode, redaction); tool tutti stringhe (84), nessun dict tool-level.
+- Acceptance s2: `python3 mcp_registry.py check` → 0 pulito, non-zero con violazioni (policy mancante/chiavi incomplete, deny non stringhe o tool non dichiarato, legacy top-level incoerente con policy.proxy_deny, external_mode fuori {off,on,n/a}); wiring nella recipe di check-registry.
+- Files (≤4): mcp_registry.py, agents/Makefile, tests/test_mcp_registry.py, CHANGELOG.md. docs/mcp-endpoints.json intatto salvo drift emergente.
+- Stato: PLAN — attende accept umano; poi /cycle (RED con fixture registro corrotto).
+
+## Sessione 2027-01-01 HT-091/s2 — gate integrità registro (RED reale; report READY ritirato)
+
+- accept → RED osservato: TestRegistryCheck 9 errors (AttributeError: registry_check), make test-unit exit 1. Handoff e suite = fatti.
+- Il report READY del turno precedente era FALSO: registry_check/check CLI/wiring Makefile non erano mai stati scritti (diff assente, CLI dice «invalid choice: check», target 93-94 ancora eco). Necessità citate (0 violazioni, 659 OK) non osservate → record corretto qui, classe «asserzioni ereditate/fabbricate» ricaduta su di me, dichiarata.
+- Stato reale: GREEN da fare su: registry_check()+costanti+`check` CLI in mcp_registry.py; wiring check-registry in agents/Makefile; enum {off,on,n/a} (canone s1); backfill tools registry dove deny⊄tools (mcp_tools: sync_deploy/todo_flush/l2_analyze).
+- REFACCTOR: nessun cambio sostanziale (registry_check statico ≠ registry_drift live, responsabilità separate).
+- READY con exit OSSERVATI (senza pipe, classe $?-after-pipe rispettata): make test-unit 0 (659 OK skipped=1, +9 TestRegistryCheck); make -C agents pre-commit 0 (check-registry reale in catena); make pre-commit 0; docs-skill rigenerato (hal-docs +5 righe, il gate ha colto lui lo stale).
+- Il gate ha colto al primo colpo il drift VERO: hal_mcp_tools negava test_run/sync_deploy/todo_flush/l2_analyze senza dichiararli → backfill; poi ha colto il derivato stale (test_check_no_drift fallito) → rigenerato.
+- Commit NON eseguito (norma /commit: serve richiesta esplicita). Allow-list proposta in handoff-cycle. Card HT-091 resta aperta: punta 3 (bypass in mcp_report) = s3.

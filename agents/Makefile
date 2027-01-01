@@ -91,7 +91,8 @@ check-lines:
 	@bash "$(ROOT)/scripts/check-line-length.sh"
 
 check-registry: check-versions check-lines
-	@echo "check-registry OK (transazione bump-changelog + cap righe)"
+	@python3 "$(ROOT)/../mcp_registry.py" check
+	@echo "check-registry OK (integrità registro + transazione bump-changelog + cap righe)"
 
 # Indice toth del canone fresco (HT-021): rigenerato da toth_index.py, drift = stop
 check-toth-index:

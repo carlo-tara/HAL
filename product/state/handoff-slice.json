@@ -1,13 +1,13 @@
 {
   "kind": "slice",
   "cmd": "/slice",
-  "ts": "2027-01-01T00:24:00Z",
+  "ts": "2027-01-01T06:46:47Z",
   "flags": {"y": false},
-  "acceptance": "Registro MCP policy-as-code: ogni servizio dichiara il blocco policy (proxy_deny, read_only, path_guard, external_mode, redaction); proxy_check consuma il deny anche a livello tool restando retro-compatibile con proxy_deny di servizio; nessun cambio di comportamento per i tool gia allowlisted",
-  "files": "docs/mcp-endpoints.json,mcp_registry.py,tests/test_mcp_registry.py",
-  "node_id": "HT-091/s1",
-  "next": "/red: test proxy_check su deny a livello tool (atteso: oggi non nega)",
+  "acceptance": "python3 mcp_registry.py check esce 0 su registro pulito e non-zero con violazioni: ogni servizio dichiara il blocco policy con le 5 chiavi canoniche; ogni proxy_deny (legacy top-level e policy.proxy_deny) è lista di stringhe e referenzia un tool dichiarato nel servizio; le due liste sono coerenti; external_mode in {off,on,n/a}; flag booleani. Il target check-registry di agents/Makefile esegue davvero il controllo (non solo echo)",
+  "files": "mcp_registry.py,agents/Makefile,tests/test_mcp_registry.py,docs/mcp-endpoints.json,CHANGELOG.md",
+  "node_id": "HT-091/s2",
+  "next": "GREEN reale: registry_check() + sottocomando check + wiring Makefile + backfill tools (sync_deploy/todo_flush/l2_analyze per mcp_tools; verificare vegaml/sthiti). RED già osservato: 9 errors AttributeError registry_check",
   "summary": "",
-  "brief": "slice 1/2; decisione split presa da System 2 su verdetto Laya incerto (hash 9ffdfd74, margin 0.08, escalate by design). slice 2 = check-registry sostanziale nel gate + bypass count in mcp_report + chiusura card ToDo/CHANGELOG",
+  "brief": "ripresa onesta di s2: il report precedente era falso (patch mai applicata, suite ancora RED, handoff erroneamente su s3). Test TestRegistryCheck a posto; produzione da scrivere. Enum = {off,on,n/a} per canone s1.",
   "token_budget": 200
 }

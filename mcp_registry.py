@@ -202,6 +202,79 @@ def proxy_check(service: dict[str, Any], tool: str) -> tuple[bool, str]:
     return True, ""
 
 
+POLICY_KEYS = ("proxy_deny", "read_only", "path_guard", "external_mode", "redaction")
+EXTERNAL_MODES = ("off", "on", "n/a")
+
+
+def registry_check(data: dict | None = None) -> list[str]:
+    """Integrità strutturale del registro MCP: lista di violazioni (vuota = ok).
+
+    HT-091/s2: canone del blocco policy (5 chiavi; flag bool; external_mode in
+    {off,on,n/a}); proxy_deny — top-level legacy e policy — lista di stringhe
+    che referenzia solo tool dichiarati nel servizio, e le due sedi devono
+    essere coerenti. Non tocca i server: è il guardiano statico del file, il
+    confronto con tools/list vivo resta a registry_drift()/mcp-gate.
+    """
+    if data is None:
+        data = load_registry()
+    v: list[str] = []
+    services = data.get("services") or []
+    if not services:
+        return ["registro: nessuna voce in services"]
+    for svc in services:
+        sid = str(svc.get("id") or "?")
+        tools = {t for t in svc.get("tools") or [] if isinstance(t, str)}
+        pol = svc.get("policy")
+        if not isinstance(pol, dict):
+            v.append(f"{sid}: blocco policy mancante o non-dict")
+            continue
+        missing = [k for k in POLICY_KEYS if k not in pol]
+        if missing:
+            v.append(f"{sid}: policy senza chiavi: {', '.join(missing)}")
+        for flag in ("read_only", "path_guard", "redaction"):
+            if flag in pol and not isinstance(pol[flag], bool):
+                v.append(f"{sid}: policy.{flag} non booleano")
+        if "external_mode" in pol and pol["external_mode"] not in EXTERNAL_MODES:
+            v.append(
+                f"{sid}: policy.external_mode fuori enum {EXTERNAL_MODES}: "
+                f"{pol['external_mode']!r}"
+            )
+        declared_top = isinstance(svc.get("proxy_deny"), list) and all(
+            isinstance(x, str) for x in svc["proxy_deny"]
+        )
+        for label, lst in (
+            ("proxy_deny (top-level)", svc.get("proxy_deny")),
+            ("proxy_deny (policy.proxy_deny)", pol.get("proxy_deny")),
+        ):
+            if lst is None:
+                continue
+            if not isinstance(lst, list) or not all(isinstance(x, str) for x in lst):
+                v.append(f"{sid}: {label} non lista di stringhe")
+                continue
+            undeclared = sorted(set(lst) - tools)
+            if undeclared:
+                v.append(f"{sid}: {label} riferisce tool non dichiarati: {', '.join(undeclared)}")
+        if declared_top and isinstance(pol.get("proxy_deny"), list) and all(
+            isinstance(x, str) for x in pol["proxy_deny"]
+        ):
+            if set(svc["proxy_deny"]) != set(pol["proxy_deny"]):
+                v.append(f"{sid}: proxy_deny top-level != policy.proxy_deny (due sedi in disaccordo)")
+    return v
+
+
+def _cmd_check(_args) -> int:
+    """Sottocomando `check`: exit 0 = registro integro, 1 = violazioni."""
+    v = registry_check()
+    if v:
+        print(f"check-registry: {len(v)} violazioni")
+        for line in v:
+            print("  ✗", line)
+        return 1
+    n = len((load_registry()).get("services") or [])
+    print(f"check-registry OK ({n} servizi)")
+    return 0
+
+
 def caller_default() -> str:
     env = os.environ.get("HAL_MCP_CALLER")
     if env:
@@ -1106,6 +1179,12 @@ def main(argv: list[str] | None = None) -> int:
         help="con --gate: servizio non raggiungibile ⇒ avvertenza (skip) o violazione (fail)",
     )
     p_rep.set_defaults(fn=_cmd_report)
+
+    p_check = sub.add_parser(
+        "check",
+        help="integrità strutturale del registro (gate pre-commit; HT-091/s2)",
+    )
+    p_check.set_defaults(fn=_cmd_check)
 
     p_rec = sub.add_parser("recent", help="ultime N righe del JSONL di telemetria")
     p_rec.add_argument("--n", type=int, default=10)

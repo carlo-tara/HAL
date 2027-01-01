@@ -79,7 +79,7 @@ python3 /var/www/hal_gateway/mcp_registry.py call <server> <tool> '<json>' --pur
 ### `hal_mcp_tools` — Cassetta degli attrezzi QA/telemetria/out-of-context: test runner, scrape, playwright, sync/version/todo, impersonate.
 
 - **quando:** Eseguire gate/test fuori contesto, scraping deterministico, lettura eventi sqlite/JSONL, report sync o version-pending, lente oracolo su codice.
-- **tool:** `scrape`, `playwright_navigate`, `skills_list`, `skill_read`, `impersonate`
+- **tool:** `scrape`, `playwright_navigate`, `skills_list`, `skill_read`, `impersonate`, `test_run`, `sync_deploy`, `todo_flush`, `l2_analyze`
 - **proxy_deny:** `test_run`, `sync_deploy`, `todo_flush`, `l2_analyze`
 - **policy:** NON pubblicare test_run/sync_deploy/todo_flush/events_*: esecuzione comandi sul server. Allowlist consigliata: scrape,playwright_navigate,skills_list,skill_read,impersonate
 - **secrets (env dichiarati):** LAYA_API_KEY (outbound)

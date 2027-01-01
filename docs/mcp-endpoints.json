@@ -268,7 +268,11 @@
         "playwright_navigate",
         "skills_list",
         "skill_read",
-        "impersonate"
+        "impersonate",
+        "test_run",
+        "sync_deploy",
+        "todo_flush",
+        "l2_analyze"
       ],
       "tools_count": 14,
       "allowlist_env": "MCP_TOOL_ALLOWLIST (csv: pubblicare SOLO i tool sicuri)",

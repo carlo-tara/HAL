@@ -1,12 +1,12 @@
 {
   "kind": "cycle",
   "cmd": "/cycle",
-  "ts": "2027-01-01T02:26:49Z",
+  "ts": "2027-01-01T06:50:14Z",
   "flags": {"y": false},
   "acceptance": "",
   "files": "",
-  "node_id": "HT-091/s1",
-  "next": "commit proposto; poi slice 2: check-registry sostanziale nel gate + bypass count mcp_report + chiusura card HT-091",
+  "node_id": "HT-091/s2",
+  "next": "commit su richiesta esplicita; poi s3 = mcp_report bypass (ultima punta card)",
   "summary": "",
   "brief": "",
   "token_budget": 200
