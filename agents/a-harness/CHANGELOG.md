@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.12.7] - 2027-01-02
+
+### Added
+
+- Due policy L1 promosse da osservazioni locali (scope `Progetto`, 1 prova ciascuna, su conferma esplicita dell'utente): **Specchi derivati → gate di drift** (OBS-018: lo specchio CI si staffila dal Makefile radice — 7 dichiarati, 8 esistenti; aggiornamento nella stessa transazione + specchio generato o gate di confronto) e **Integrità dell'oracolo** (OBS-041: il braccio sandboxato non può certificarsi verde — il voto deve provenire dall'esecuzione reale; i fatti vendor Pi restano nel registro locale fino alla 2ª occorrenza).
+
 ## [1.12.6] - 2026-12-31
 
 ### Changed

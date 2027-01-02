@@ -1,6 +1,6 @@
 ---
 name: laya
-version: 2.5.4
+version: 2.5.5
 description: >-
   Reason why: senza un modello System 1 veloce e a basso costo per routing, scelte discrete, scoring euristico, stima di confidenza e chiarezza del contesto, l'agente spreca ragionamento su decisioni preliminari. Interfaccia per Laya System 1: routing di categorie, choice tra opzioni, score euristico di rischio o aderenza, confidence 0-100%, context 0-100%, noul. Invocabile via CLI `python3 router.py` (interfaccia primaria; su questo host `/var/www/hal_system1/router.py`), modulo Python router o come tool MCP in Zed (`mcp_laya.py`, server `systemone` — attualmente disattivato).
 ---
@@ -161,6 +161,8 @@ Regole vincolanti (tutte già nel codice, qui diventano contratto):
 6. **la soglia di review del commit non è più il numero fisso 0.40** — le statiche (zona cauta `MARGIN_CAUTION` 0.2 / `MARGIN_FAST` 0.4, `ROUTE_SELF_CONSISTENT` 0.4 / `ROUTE_FAST` 0.6 per il routing) restano **fallback documentato**: il valore effettivo per famiglia è il `T` dell'artefatto, e la provenienza di ogni soglia applicata è tracciata nella risposta (`calib_reason`).
 
 7. **Contratto producer → consumer: rigenera nella stessa transazione** — quando cambia il payload di `fit_calibrate.py` (chiavi, forma delle famiglie), l'artefatto già su disco resta firmato col vecchio producer e `laya_gate.py` lo respinge con `sha-mismatch` → banda statica dichiarata (regola 5). Evidenza T-CONS1 2026-12-18: chiavi `n_t`→`n_decision`/`n_context` resero orfano l'artefatto del 14/12, gate rosso sul proprio prodotto. Regola: la modifica del producer non è chiusa finché `check-calibration` non è verde sull'artefatto rigenerato (gitignored in `benchmarks/`: nessun diff lo ricorda, lo dice il gate).
+
+8. **Onestà della misura: match grezzo, astensione = silenzio (OBS-043, 2027-01-02, 1ª occorrenza — promossa su conferma utente)** — la metrica onesta su un gold set è il **match grezzo**: un miss finito in `escalate_system2` è astensione onesta (conta come miss, mai come «corretto»), mentre il **silent miss** (sel=astensione ma rec=`system1_direct` dove il gold attende una classe) è astensione non onesta e conta come perdita. Nessuna riqualifica sui dati d'oro: il silent miss torna in calibrazione tramite i voti outcome, non coi gold. Evidenza: hal_system1, gold set 10 item via `laya_routing` (facade, purpose dichiarato): match grezzo 4/10, 5 miss in `escalate_system2`, 1 silent miss (c010 gold=forzare_scelta).
 
 ### _Rebuild, not retrain_
 

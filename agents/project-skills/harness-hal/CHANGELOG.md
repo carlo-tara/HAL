@@ -1,5 +1,11 @@
 # Changelog — harness-hal
 
+## [1.1.16] - 2027-01-02
+
+### Changed
+
+- Re-pin `extends-version` 1.12.5 → 1.12.7 (padre `a-harness`: due policy L1 promosse da OBS-018/OBS-041 — specchi derivati → gate di drift, integrità dell'oracolo; riallinea anche il pin rimasto STALE su 1.12.6). Bump patch.
+
 ## [1.1.15] - 2027-01-01
 
 ### Fixed/Documented

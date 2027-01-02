@@ -1,5 +1,11 @@
 # Changelog — laya (System 1 Service)
 
+## [2.5.5] - 2027-01-02
+
+### Added
+
+- §Fit + Calibrate, regola vincolante 8 «Onestà della misura» (promossa da OBS-043, scope `Progetto`, 1 prova, su conferma utente): la metrica onesta su gold set è il match grezzo — astensione onesta = miss in `escalate_system2`, silent miss (rec=`system1_direct` su gold che attende classe) = perdita; nessuna riqualifica sui gold, il silent miss torna in calibrazione via voti outcome.
+
 ## [2.5.4] - 2026-12-31
 
 ### Added

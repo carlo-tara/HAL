@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.19] - 2027-01-02
+
+### Added
+
+- `references/tool-pitfalls.md` — due promozioni L2→L0 da `agents/observations.jsonl` (scope `Progetto`, 1 prova ciascuna, promosse su conferma esplicita dell'utente): **OBS-020** in §Registri condivisi (gate rosso su telemetria condivisa ≠ regressione propria — attribuire ai `ts` prima di indagare il diff; mai backfillare a mano file generati senza verifica byte-identical, o si corrompe la provenance) e **OBS-042** come variante «successo su path inesistente» nel bullet `edit_file` no-op (esito del tool ≠ riflesso sul disco in nessuna direzione: verifica indipendente dopo ogni scrittura).
+
 ## [1.11.18] - 2027-01-01
 
 ### Fixed/Documented

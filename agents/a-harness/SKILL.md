@@ -1,7 +1,7 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.12.6
+version: 1.12.7
 extends-version: 1.24.1
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
@@ -42,6 +42,10 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 - **Verifica dell'output dei gate (policy L1)** — exit 0 non è prova del contratto: ogni comando che produce artefatti (PDF, immagini, archivi, rendering, export) nei gate DEVE essere verificato programmaticamente sull'output: magic bytes (`%PDF-`), struttura ZIP/OOXML, size>0, contenuto quando possibile (frames, pixel, RMS audio, durate), print dei path artefatto. Disciplina TEST.md two-phase (piano PRIMA del codice, con workflow multi-step realistici; risultati appendati DOPO); E2E contro comando installato (force-installed mode), non solo import sorgente. Reconciliazione di layer: runtime MCP = degrado leggibile (canone HAL invariato), gate che dichiarano backend obbligatorio = fail-loud, skip sempre dichiarati e contati (mai verdi silenziosi). Dettagli: `references/output-verification.md` (distillato HKUDS/CLI-Anything `HARNESS.md`, Apache-2.0).
 
 - **Bozze SKILL.md da CLI (policy L1)** — per ogni nuovo tool/CLI del canone, generare il draft di skill deterministico con `scripts/skill-draft.py --command <cli...> --out <SKILL.md>` (parse Click/argparse dell'`--help`; idempotente, zero timestamp), poi rifinire description (contratto del trigger), prerequisiti ed esempi verificati e promuovere solo dopo QA: mai partire da pagina bianca, mai pubblicare la bozza com'è.
+
+- **Specchi derivati → gate di drift (policy L1, OBS-018 2027-01-01, 1ª occorrenza — promossa su conferma utente)** — una tabella che replica una fonte (specchio CI del Makefile radice, cataloghi, indici) si staffila in silenzio appena la fonte cambia: 7 gate dichiarati nello specchio, 8 esistenti nel Makefile, `mcp-gate` mancante. Canone: chi aggiunge/cambia un gate o una fonte aggiorna lo specchio nella STESSA transazione, e lo specchio va generato (o ha un check che lo confronta con la fonte — come `toth-index.json` e il gate `check-toth-index`), mai mantenuto a mano. Evidenza: hal_gateway 2027-01-01 (riga `mcp-gate` nella tabella Target Makefile di `harness-hal`, `make check-gates` verde).
+
+- **Integrità dell'oracolo: il braccio sandboxato non può certificarsi verde (policy L1, OBS-041 2027-01-01, 1ª occorrenza — promossa su conferma utente)** — un esito di verifica prodotto DENTRO un braccio sandboxato/automatizzato non è prova che il requisito sia soddisfatto: il voto (o l'oracolo) deve provenire dall'esecuzione reale/sandbox, mai dall'asserzione del braccio che dovrebbe verificare; un «verde» self-certified fuori dal perimetro di verifica è un falso verde. Evidenza: hal_gateway 2027-01-01 (valutazione harness Pi 0.104: «il braccio sandboxato non può rendersi verde l'oracolo»). I fatti vendor di supporto (`docker kill` per container stuck, interpolazione `${ENV}` in `models.json`, `thinking=off` per modelli senza thinking block) restano nel registro locale `agents/observations.jsonl` fino alla seconda occorrenza (regola fatti vendor, `consolidation-targets.md`).
 
 ## Riferimenti LLM-ops (vendor)
 

@@ -8,6 +8,8 @@ I CHANGELOG degli agenti (`a-*/CHANGELOG.md`) restano ownership di `/version`.
 
 ### Added
 
+- Promozioni L2→L0/L1 dalle osservazioni consolidate locali (`agents/observations.jsonl`, scope `Progetto`, 1 prova ciascuna, su conferma esplicita dell'utente 2027-01-02): **OBS-020** e **OBS-042** in `tool-pitfalls.md` (gate rosso su telemetria condivisa ≠ regressione + no backfill non byte-identical di log generati; `edit_file` successo-su-path-inesistente) → `learn` 1.11.19; **OBS-018** (specchi derivati → gate di drift) e **OBS-041** (integrità dell'oracolo: il braccio sandboxato non può certificarsi verde) come policy L1 → `a-harness` 1.12.7 + re-pin `harness-hal` 1.1.16; **OBS-043** (onestà della misura: match grezzo, astensione = silenzio, no retrain sui gold) come regola 8 di §Fit + Calibrate → `laya` 2.5.5. I fatti vendor Pi di OBS-041 restano nel registro locale fino alla 2ª occorrenza; le note di destinazione/scope (OBS-019/028/029/030/033/035/036/037/038/044/046/047/048) e i fatti consumer (OBS-022/023) non promote (meta-specifiche, anti-grasso).
+
 - `learn` 1.10.0→1.11.0 (P1.3, modello Observations di Hindsight, MIT): §Osservazioni nel canone — consolidamento deterministico 0-LLM del registro `/learn !` in credenze con prove/fonti/history (refine-not-overwrite) via `scripts/learn_consolidate.py`; artefatti `observations.jsonl` + `OBSERVATIONS.md`; workflow `!` +passo, `/learn ?` consulta le osservazioni. 8 test nel canone.
 
 - Adozione corpus `anthropics/skills` (Apache 2.0, clone `vendor/anthropic-skills/`, pin `a-agentzero/references/anthropic-skills-source.md`): distillazioni cross-L1 — `sheets` (a-seozoom 1.11.0), `pdf-ops` + `scripts/pdf_ops.py` (a-knowledge 1.3.0), `skill-creator` + `scripts/skill_qa.py` (a-agentzero 1.19.0), policy tool-MCP (a-harness 1.11.11), `deck-authoring`/`docx-authoring` (a-product 2.3.0), reference E2E playwright (gherkin 1.1.18), estetica intenzionale (uiux 1.2.2), interop tabellati (a-b2b 2.3.15), discernment nudge e co-autoria `/document` (L0). Skip motivati nel pin (claude-api, brand-guidelines, academy-guide, web-artifacts-builder, slack-gif-creator).
@@ -44,6 +46,7 @@ I CHANGELOG degli agenti (`a-*/CHANGELOG.md`) restano ownership di `/version`.
 - Fold Profilo B2B + facade a-b2b + `/learn` ToDo/docs (`e24c41b`)
 - Escaping the Build Trap → a-product 1.2.0 (`7a74469`)
 - `/sync !` deploy post Build Trap/Kata
+
 ### Changed
 
 - Calibrazione gate `skill_qa.py` (WARN 53→0): `USAGE_RE` allargato alle varianti reali
@@ -54,4 +57,3 @@ I CHANGELOG degli agenti (`a-*/CHANGELOG.md`) restano ownership di `/version`.
   `harness-hal` 1.1.8→1.1.9 (Reason why + uso), `gdrive-sync-safe` 1.0.1→1.0.2
   (Reason why + uso), `hal-docs` 1.0.0→1.0.1 via generatore (+uso, rigenerato senza
   drift). toth-index 36 voci e fence AGENTS.md rigenerati.
-
