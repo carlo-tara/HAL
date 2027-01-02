@@ -35,6 +35,7 @@ from pathlib import Path
 _SECTION_RE = re.compile(r"^##\s+\[(\d{4}-\d{2}-\d{2})\]\s+(.+?)\s*[—-]\s*/learn", re.M)
 _AREA_RE = re.compile(r"^###\s+(.+)$", re.M)
 _BULLET_RE = re.compile(r"^-\s+(.+)$", re.M)
+_STRUCT_LINE_RE = re.compile(r"^(?:#{1,6}\s|-\s)")
 _META_RE = re.compile(r"·\s*(P\d)\b")
 _TAG_RE = re.compile(r"`#([\w:.-]+)`|(?<!\w)#([\w:.-]+)")
 _STOP = {
@@ -75,6 +76,18 @@ def parse_log(path: Path) -> list[dict]:
                 if apos < pos:
                     area = name
             text = b.group(1).strip()
+            # HT-104: aggrega le continuation lines (non blank, non header, non
+            # bullet nuovo); i bullet multi-riga venivano troncati alla 1a riga.
+            cpos = block.find("\n", b.end())
+            cpos = len(block) if cpos == -1 else cpos + 1
+            while cpos < len(block):
+                nl = block.find("\n", cpos)
+                line = block[cpos:] if nl == -1 else block[cpos:nl]
+                cpos = len(block) if nl == -1 else nl + 1
+                stripped = line.strip()
+                if not stripped or _STRUCT_LINE_RE.match(line):
+                    break
+                text = f"{text} {stripped}"
             if not text or text.startswith("(nessuno"):
                 continue
             pm = _META_RE.search(text)

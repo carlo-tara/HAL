@@ -166,5 +166,49 @@ class TestCanonicalArtifacts(unittest.TestCase):
         self.assertIn("GENERATA da `learn_consolidate.py`", md)
 
 
+class TestMultilineBulletHT104(unittest.TestCase):
+    """HT-104: bullet multi-riga → belief integrale (continuation aggregate)."""
+
+    def test_continuation_aggregated(self) -> None:
+        log_content = (
+            "# Changelog apprendimenti\n\n"
+            "## [2026-12-20] sessione-gamma — /learn !\n\n"
+            "### HAL\n"
+            "- **Suite verde ≠ percorso servito**: il gateway rispondeva 500\n"
+            "  perché il mirror era stale · P1 · `#gate`\n"
+            "- Bullet semplice · P2 · `#altro`\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "session-learnings.md"
+            log.write_text(log_content, encoding="utf-8")
+            entries = LC.parse_log(log)
+        self.assertEqual(len(entries), 2)
+        first = entries[0]
+        self.assertIn("gateway rispondeva 500", first["text"])
+        self.assertIn("perché il mirror era stale", first["text"])
+        self.assertEqual(first["priority"], "P1")
+        self.assertEqual(first["tags"], ["gate"])
+        self.assertEqual(entries[1]["priority"], "P2")
+
+    def test_blank_line_ends_continuation(self) -> None:
+        log_content = (
+            "# Changelog apprendimenti\n\n"
+            "## [2026-12-21] sessione-delta — /learn !\n\n"
+            "### HAL\n"
+            "- Prima riga del bullet\n"
+            "\n"
+            "Prosa non correlata al bullet.\n"
+            "\n"
+            "- Secondo bullet · P3\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "session-learnings.md"
+            log.write_text(log_content, encoding="utf-8")
+            entries = LC.parse_log(log)
+        self.assertEqual(len(entries), 2)
+        self.assertNotIn("Prosa non correlata", entries[0]["text"])
+        self.assertNotIn("Prosa non correlata", entries[1]["text"])
+
+
 if __name__ == "__main__":
     unittest.main()

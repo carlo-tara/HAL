@@ -91,10 +91,10 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
       Perché utile: il renderer corrente non riproduce agents/OBSERVATIONS.md committed nemmeno partendo dal suo stesso input committed — render da `product/session-learnings.md` intatto → 346 righe di diff; da `agents/session-learnings.md` → 751 righe. Drift di versione script/parametri: rigenerare produce churn di r*num*erazione non correlato alle aggiunte, quindi `/learn !` non può rigenerare le osservazioni in sicurezza e le voci recenti restano assenti da OBSERVATIONS.md.
       Si chiude quando: `learn_consolidate.py` è idempotente (render dall'input committed → nessun diff) o riallineato ai parametri attesi; poi rigenerare OBSERVATIONS.md/observations.jsonl per includere le 3 voci di learn-promote-s1 (commit 8fd9711: collasso output multiriga del canale tool, àncore di header di sezione esatti, cross-check /proc/locks). Evidenza: sessione learn-promote-s1 2027-01-02.
 
-- [ ] `HT-104` — learn_consolidate.py: troncamento belief nel parser (continuation lines scartate) `#learn #agents` · P2 · agents
-      Perché utile: il parser dei belief usa un regex per-bullet che cattura solo la prima riga di ogni bullet: le continuation lines (senza marker `-`) vengono scartate e il belief resta troncato a metà frase nel JSONL di output. Verificato hal_gateway 2027-01-02 (sorgente `_BULLET_RE` + test empirico: bullet multi-riga → solo prima riga catturata); stesso bug segnalato da hal_system2 (OBS-017/019/023 troncati). Distinto da HT-103 (drift renderer): qui il difetto è in parse_log (input→JSONL), là nel render (→OBSERVATIONS.md).
-      Si chiude quando: `parse_log` aggrega le continuation lines fino al bullet/sezione successiva (delimitatore) o marca esplicitamente il troncamento, + test di regressione su bullet multi-riga; poi riallineare observations.jsonl/OBSERVATIONS.md (coord. con HT-103). Evidenza: inbox/bug-learn-consolidate-troncamento-2027-01-02.txt (hal_system2 T2-42, 2027-01-02).
-
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_
+
+### Fixed
+
+- `learn_consolidate.py` `parse_log` (HT-104): i bullet multi-riga del registro venivano troncati alla prima riga (continuation lines scartate) → ora aggregate fino al delimiter (header/bullet) o a riga vuota; nuova `_STRUCT_LINE_RE`; test di regressione `TestMultilineBulletHT104` (2 casi). Verificato: parse invariato sul registro corrente (96 entry identiche). Slice `learn-consolida-troncamento`, 2027-01-02.
