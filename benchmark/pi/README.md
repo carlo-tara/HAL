@@ -19,13 +19,18 @@ directory e la history, il canone resta pulito.
    (pytest, grep, oracoli in `fixtures/`). La "prima passate" della §8.2 è quindi
    riproducibile, non un giudizio.
 4. **Lane di billing (correzione 2027-01-02).** Il braccio `zed` consuma il Token
-   Plan Qwen Cloud (Standard: 80.000 crediti = $17 → $0.0002125/credito;
-   tariffaurna 60/188/12 cr per 1M in/out/cache, notte −60%), gli arm Pi pagano
-   listino OrcaRouter. Confrontare i $ di lane diverse è un artefatto: il report
-   calcola `cost_plan` per ogni riga (token × stessa tariffa credituale) e
-   `cost_reduction` usa quella, in lane coerente. I token zed vengono da
-   `telemetry.log` di Zed (evento `Usage Updated`, join su `thread_id`, max per
-   `prompt_id` perché gli snapshot sono cumulativi).
+   Plan Qwen Cloud (Individual Standard: 80.000 crediti = $17 → $0.0002125/credito;
+   tariffa diurna 60/188/12 cr per 1M in/out/cache; sconto notte: **40%** secondo
+   il console export del 2027-01-02 — i docs del 2026-12-13 riportavano 60%, da
+   rimisurare), gli arm Pi pagano listino OrcaRouter. Confrontare i $ di lane
+   diverse è un artefatto: il report calcola `cost_plan` per ogni riga (token ×
+   stessa tariffa credituale) e `cost_reduction` usa quella, in lane coerente. I
+   token zed vengono da `telemetry.log` di Zed (evento `Usage Updated`, join su
+   `thread_id`, max per `prompt_id` perché gli snapshot sono cumulativi).
+   Coerenza col console export: consumo ciclo = 28.697 (piano) + 19.972 (pack)
+   ≈ 48.670 crediti; l'intera suite dei 4 bracci vale ~92 crediti (~$0,02):
+   il benchmark è statisticamente irrilevante sul piano e non isolabile dal
+   resto del ciclo — per future verifiche usare il filtro "Group by Model".
 
 ## Bracci
 
