@@ -12,9 +12,9 @@ _(nessuna)_
 
 ## P2
 
-- [ ] Test di parità tool↔fallback per gli oracoli: scheda via MCP `impersonate` == lettura diretta di `app/oracles.py`. `#product` · P2
-  - Perché utile: lo step 7 di `/impersonate` dichiara «stesse schede, stesse chiavi», ma la parità dei due percorsi d'accesso è documentata e non asserita da test; un drift tool/file resta invisibile finché non si rompe (finding `/impersonate kentbeck` 2026-11-08).
-  - Acceptance: test in `/var/www/hal_mcp_tools` che serializza ogni oracolo via tool e via fallback e asserisce uguaglianza (o JSON canonico), sull'esempio dei test sul cap `_CARD_FIELDS` (≤ 4000 char).
+- [ ] Verificare che tool e lettura diretta diano gli stessi risultati per gli oracoli: la scheda letta via MCP `impersonate` deve coincidere con la lettura diretta di `app/oracles.py`. `#product` · P2
+  - Perché utile: lo step 7 di `/impersonate` promette «stesse schede, stesse chiavi», ma nessun test controlla che i due modi di leggere i dati diano lo stesso risultato; se uno dei due cambia, la differenza non si vede finché qualcosa non si rompe (trovato durante `/impersonate kentbeck` 2026-11-08).
+  - Acceptance: test in `/var/www/hal_mcp_tools` che legge ogni oracolo sia tramite tool sia tramite lettura diretta e controlla che il risultato sia identico (stesso confronto di JSON canonico), seguendo l'esempio dei test sul limite `_CARD_FIELDS` (≤ 4000 caratteri).
 
 ## Già fatto
 
