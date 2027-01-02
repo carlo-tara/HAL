@@ -1,7 +1,21 @@
 {
   "$schema": "https://pi.dev/schemas/models.schema.json",
-  "_doc": "Template del provider OrcaRouter per Pi (pilota Pi-Pilot). Installato in ~/.pi/agent/models.json da `python3 benchmark/runner/pi_run.py setup`. Nessuna segreta su disco: apiKey usa l'interpolazione upstream ${ORCAROUTER_API_KEY} (docs models.md), risolta dall'ambiente del processo pi — sull'host dal .env letto dal wrapper, nel container dal -e ORCAROUTER_API_KEY di config.container.env_pass.",
+  "_doc": "Template del provider OrcaRouter per Pi (pilota Pi-Pilot). Installato in ~/.pi/agent/models.json da `python3 benchmark/runner/pi_run.py setup`. Nessuna segreta su disco: apiKey usa l'interpolazione upstream ${ORCAROUTER_API_KEY} (docs models.md), risolta dall'ambiente del processo pi — sull'host dal .env letto dal wrapper, nel container dal -e ORCAROUTER_API_KEY di config.container.env_pass. cost/contextWindow/maxTokens (2027-01-02, GET /v1/models OrcaRouter entry qwen/qwen3.8-flash): prompt 0.15/M, completion 0.47/M, cache-read 0.0184/M, context_length 1000000, max_completion_tokens 131072; cacheWrite non dichiarato dal provider → addebitato come input (0.15). Senza cost, Pi riporta usage.cost=0 con totalFromProvider=false: costo misurato solo dal dashboard.",
   "providers": {
+    "qwen-tp": {
+      "baseUrl": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
+      "api": "openai-completions",
+      "apiKey": "${QWEN_API_KEY}",
+      "models": [
+        {
+          "id": "qwen3.8-flash",
+          "name": "Qwen 3.8 Flash (Token Plan)",
+          "contextWindow": 1000000,
+          "maxTokens": 131072,
+          "cost": { "input": 0.01275, "output": 0.03995, "cacheRead": 0.00255, "cacheWrite": 0.01275 }
+        }
+      ]
+    },
     "orcarouter": {
       "baseUrl": "https://api.orcarouter.ai/v1",
       "api": "openai-completions",
@@ -9,7 +23,15 @@
       "models": [
         {
           "id": "qwen/qwen3.8-flash",
-          "name": "Qwen 3.8 Flash"
+          "name": "Qwen 3.8 Flash",
+          "contextWindow": 1000000,
+          "maxTokens": 131072,
+          "cost": {
+            "input": 0.15,
+            "output": 0.47,
+            "cacheRead": 0.0184,
+            "cacheWrite": 0.15
+          }
         }
       ]
     }

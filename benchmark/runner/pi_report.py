@@ -60,7 +60,12 @@ def ts_of(v):
 
 
 def load_events(path, purpose_prefix, arms):
-    """Eventi del registro limitati alle run del pilota, indicizzati per purpose."""
+    """Eventi del registro del pilota, indicizzati per (task, arm).
+
+    Chiave dal purpose «pi-eval:<task>:<arm>» o, in fallback, dalla trace
+    «pp-<task>-<arm>» ereditata dall'ambiente: le chiamate partite da bash
+    dentro il container (mcp_registry.py senza --purpose) restano attribuite.
+    """
     idx = {}
     total = 0
     if not Path(path).is_file():
@@ -75,16 +80,23 @@ def load_events(path, purpose_prefix, arms):
             except json.JSONDecodeError:
                 continue
             total += 1
+            key = None
             p = ev.get("purpose") or ""
-            if not p.startswith(purpose_prefix + ":"):
+            if p.startswith(purpose_prefix + ":"):
+                parts = p.split(":")
+                if len(parts) >= 3:
+                    key = (parts[1], parts[2])
+            if key is None:
+                tr = ev.get("trace_id") or ""
+                if tr.startswith("pp-"):
+                    tid_, _, arm_ = tr[3:].partition("-")
+                    if tid_ and arm_:
+                        key = (tid_, arm_)
+            if key is None:
                 continue
-            parts = p.split(":")
-            if len(parts) < 3:
+            if arms and key[1] not in arms:
                 continue
-            arm = parts[2]
-            if arms and arm not in arms:
-                continue
-            idx.setdefault(p, []).append(ev)
+            idx.setdefault(key, []).append(ev)
     return idx, total
 
 
@@ -156,7 +168,7 @@ def first_pass_rate(vals):
 def canon_consulted(run, task, events):
     """True se la run ha davvero letto il canone: tool MCP o evidenze nel testo."""
     evidence = task.get("canon_evidence") or []
-    tools = set()
+    tools = set(str(t) for t in (run.get("observed_tools") or []))
     for ev in events or []:
         if ev.get("tool"):
             tools.add(str(ev["tool"]))
@@ -170,6 +182,12 @@ def canon_consulted(run, task, events):
 def build_report(cfg, runs, purpose_idx, tasks_by_id):
     thresholds = cfg["thresholds"]
     base = cfg["defaults"]["model"]
+    # le history è append-only e le re-run sostituiscono le precedenti:
+    # per ogni (task, arm) conta solo l'ultima riga
+    latest: dict = {}
+    for r in runs:
+        latest[(r.get("task_id"), r.get("arm"))] = r
+    runs = list(latest.values())
     by_task = {}
     for r in runs:
         by_task.setdefault(r.get("task_id"), {})[r.get("arm")] = r
@@ -183,17 +201,25 @@ def build_report(cfg, runs, purpose_idx, tasks_by_id):
             "arms": {},
         }
         for arm, r in arms_here.items():
-            purpose = r.get("purpose") or f"{cfg['purpose_prefix']}:{tid}:{arm}"
-            ev = purpose_idx.get(purpose, [])
+            ev = purpose_idx.get((tid, arm), [])
             ms = mcp_stats(ev)
+            ins, outs, crd, cwr = (
+                r.get("input"),
+                r.get("output"),
+                r.get("cache_read"),
+                r.get("cache_write"),
+            )
+            toks = (
+                None
+                if all(v is None for v in (ins, outs, crd, cwr))
+                else (ins or 0) + (outs or 0) + (crd or 0) + (cwr or 0)
+            )
             row["arms"][arm] = {
                 "status": r.get("status"),
                 "wall_s": r.get("wall_s"),
                 "cost_total": r.get("cost_total"),
-                "tokens": (r.get("input", 0) or 0)
-                + (r.get("output", 0) or 0)
-                + (r.get("cache_read", 0) or 0)
-                + (r.get("cache_write", 0) or 0),
+                "cost_plan": r.get("cost_plan"),
+                "tokens": toks,
                 "first_pass": r.get("first_pass"),
                 "verify_passed": r.get("verify_passed"),
                 "tool_calls": r.get("tool_calls"),
@@ -213,7 +239,12 @@ def build_report(cfg, runs, purpose_idx, tasks_by_id):
         if pi_arm:
             b = arms_here.get("zed", {})
             p = arms_here[pi_arm]
-            bc, pc = b.get("cost_total"), p["cost_total"]
+
+            def lane(d):  # confronto a pari lane: plan normalizzato se presente
+                v = d.get("cost_plan")
+                return v if v is not None else d.get("cost_total")
+
+            bc, pc = lane(b), lane(p)
             cost_delta = (
                 round(100.0 * (pc - bc) / bc, 1)
                 if isinstance(bc, (int, float)) and bc and isinstance(pc, (int, float))
@@ -252,23 +283,28 @@ def build_report(cfg, runs, purpose_idx, tasks_by_id):
     # guardie di canone: nessuna chiamata diretta ai backend vietati
     bad = set(cfg.get("forbidden_servers") or [])
     viol = []
-    for purpose, evs in purpose_idx.items():
+    for (vtid, varm), evs in purpose_idx.items():
         for ev in evs:
             if ev.get("direction") == "out" and ev.get("server") in bad:
                 viol.append(
-                    {"purpose": purpose, "server": ev["server"], "tool": ev.get("tool")}
+                    {
+                        "run": f"{vtid}:{varm}",
+                        "server": ev["server"],
+                        "tool": ev.get("tool"),
+                    }
                 )
 
     # verdetti
     checks = []
     pi_arms = [a for a in agg if a != "zed"]
     for a in pi_arms:
+
+        def _lane(d):
+            v = d.get("cost_plan")
+            return v if v is not None else d.get("cost_total")
+
         pair = [
-            (
-                r["task_id"],
-                r["arms"].get("zed", {}).get("cost_total"),
-                r["arms"][a]["cost_total"],
-            )
+            (r["task_id"], _lane(r["arms"].get("zed", {})), _lane(r["arms"][a]))
             for r in rows
             if a in r["arms"] and "zed" in r["arms"]
         ]
@@ -443,7 +479,7 @@ def text_table(rep):
         out += ["", "## violazioni di canone", ""]
         for v in rep["violations"]:
             out.append(
-                f"- {v['purpose']}: chiamata diretta a {v['server']} ({v['tool']})"
+                f"- {v.get('run') or v.get('purpose')}: chiamata diretta a {v['server']} ({v['tool']})"
             )
     out += [
         "",

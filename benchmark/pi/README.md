@@ -18,6 +18,14 @@ directory e la history, il canone resta pulito.
 3. **Esiti meccanici.** Ogni task di `tasks.jsonl` ha un `verify_cmd` a exit code
    (pytest, grep, oracoli in `fixtures/`). La "prima passate" della §8.2 è quindi
    riproducibile, non un giudizio.
+4. **Lane di billing (correzione 2027-01-02).** Il braccio `zed` consuma il Token
+   Plan Qwen Cloud (Standard: 80.000 crediti = $17 → $0.0002125/credito;
+   tariffaurna 60/188/12 cr per 1M in/out/cache, notte −60%), gli arm Pi pagano
+   listino OrcaRouter. Confrontare i $ di lane diverse è un artefatto: il report
+   calcola `cost_plan` per ogni riga (token × stessa tariffa credituale) e
+   `cost_reduction` usa quella, in lane coerente. I token zed vengono da
+   `telemetry.log` di Zed (evento `Usage Updated`, join su `thread_id`, max per
+   `prompt_id` perché gli snapshot sono cumulativi).
 
 ## Bracci
 
@@ -25,12 +33,12 @@ Corrispondenza con i bracci B1/B2/B3 del documento (§8.1): `zed`=B1, `pi`=B2,
 `pi_acp`=B3; `pi_nomcp` è un braccio di controllo aggiunto per isolare il
 contributo del canone MCP.
 
-| braccio    | cosa fa                                                  | automatizzato |
-| ---------- | -------------------------------------------------------- | ------------- |
-| `zed`      | Zed Agent, stesso modello, stessa chiave                 | no → `record` |
-| `pi`       | `pi --mode json` headless, canone MCP via `.pi/mcp.json` | sì (`run`)    |
-| `pi_nomcp` | stesso modello, `--no-mcp`, senza contesto               | sì (`run`)    |
-| `pi_acp`   | ACP nel client — **rinviato** (§10.2), solo schema       | no → `record` |
+| braccio    | cosa fa                                                  | automatizzato        |
+| ---------- | -------------------------------------------------------- | -------------------- |
+| `zed`      | Zed Agent, stesso modello, stessa chiave                 | no → `record`        |
+| `pi`       | `pi --mode json` headless, canone MCP via `.pi/mcp.json` | sì (`run`)           |
+| `pi_nomcp` | stesso modello, `--no-mcp`, senza contesto               | sì (`run`)           |
+| `pi_acp`   | adapter `pi-acp` (ACP↔`pi --mode rpc`, registry Zed)     | sì → `pi_acp_run.py` |
 
 ## Prerequisiti (verificare prima del primo run)
 
@@ -97,8 +105,9 @@ python3 benchmark/runner/pi_run.py run --arms pi,pi_nomcp
 #    (runbook per-task in ZED_BASELINE.md) e registrarli:
 python3 benchmark/runner/pi_run.py record --task T05 --arm zed --tier medium \
     --model orcarouter/qwen/qwen3.8-flash \
-    --wall-s 480 --input 52000 --output 2100 --cache-read 140000 --cost 0.31 \
+    --wall-s 480 --input 52000 --output 2100 --cache-read 140000 \
     --mcp-calls 6 --interventions 0
+#    (il --cost manuale è facoltativo: v. cfg.pricing flat + recalc-cost --all)
 
 # 3. report e verdetto (soglie pre-registrate in config.thresholds, §9)
 python3 benchmark/runner/pi_report.py --append

@@ -18,7 +18,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -133,6 +135,16 @@ def parse_stream(path: Path):
                     acc["cache_write"] += int(u.get("cacheWrite") or 0)
                     acc["cost_total"] += float(c.get("total") or 0)
                     cur_usage = None
+            elif et == "tool_execution_start":
+                # il canone può essere consultato via bash (mcp_registry.py dal
+                # container): nessun tool mcp__ nel flusso, ma gli argomenti lo
+                # provano. Tag pseudo-tool per il canon_evidence del report.
+                if (ev.get("toolName") or "") == "bash":
+                    blob = json.dumps(ev.get("args") or {}, ensure_ascii=False).lower()
+                    if "mcp_registry" in blob:
+                        observed_tools.add("bash:mcp_registry")
+                    if "laya" in blob:
+                        observed_tools.add("bash:laya")
             elif et == "tool_execution_end":
                 name = ev.get("toolName") or ""
                 acc["tool_calls"] += 1
@@ -193,14 +205,23 @@ def expand_headers(cfg, task_id, arm):
 
 
 def write_pi_mcp_json(worktree: Path, cfg, task_id, arm):
-    """Configurazione MCP della worktree (canone): hal_gateway + facade hal_system1.
+    """Configurazione MCP di canone della run: hal_gateway + facade hal_system1.
 
-    La chiave bearer, se disponibile, viene espansa nell'header a tempo di script:
-    il file `.pi/mcp.json` vive nella worktree temporanea (rimossa dal wrapper),
-    mai nel repo e mai con segrete in chiaro versionate.
+    Va nella posizione GLOBALE di Pi, non nel progetto: il `.pi/mcp.json` di
+    progetto NON risulta letto nemmeno con -a (osservato su pi 1.12.0: mcp=0
+    anche con auth e trust; il config globale home/.pi/agent/mcp.json è invece
+    sempre caricato — verificato: `pi mcp list` connected, errors []). Il file
+    vive accanto alla worktree (runs/<id>/mcp.json, gitignored): container lo
+    monta ro su $HOME/.pi/agent/mcp.json, su host la run usa una HOME isolata
+    (pihome) con i file copiati. Header già espansi per-run (trace/purpose);
+    bearer con fallback sk-local identico a mcp_registry.token_for (senza
+    Authorization gateway e facade rispondono 401). Mai segrete nel repo.
+    Ritorna il path scritto (None se disabilitato).
     """
     hdr = expand_headers(cfg, task_id, arm)
-    key = os.environ.get("MCP_API_KEY", "")
+    key = (
+        os.environ.get("MCP_API_KEY") or "sk-local"
+    )  # fallback identico a mcp_registry.token_for
     servers = {}
     for name in ("hal_gateway", "hal_system1"):
         url = cfg["gateway_url"] if name == "hal_gateway" else cfg["system1_facade_url"]
@@ -210,12 +231,12 @@ def write_pi_mcp_json(worktree: Path, cfg, task_id, arm):
     if key:
         for s in servers.values():
             s["headers"]["Authorization"] = f"Bearer {key}"
-    pi_dir = worktree / ".pi"
-    pi_dir.mkdir(parents=True, exist_ok=True)
-    (pi_dir / "mcp.json").write_text(
+    out = worktree.parent / "mcp.json"
+    out.write_text(
         json.dumps({"mcpServers": servers}, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+    return out
 
 
 def git(worktree_or_repo: Path, *args, check=True):
@@ -243,7 +264,17 @@ def drop_worktree(wt: Path):
 
 
 def build_invocation(
-    cfg, arm, task, model, thinking, run_id, wt, sessions, trace_id, caller
+    cfg,
+    arm,
+    task,
+    model,
+    thinking,
+    run_id,
+    wt,
+    sessions,
+    trace_id,
+    caller,
+    mcp_file=None,
 ):
     """Costruisce (argv, cwd, env, session_file, in_container) per il braccio.
 
@@ -280,6 +311,14 @@ def build_invocation(
 
     cont = cfg.get("container") or {}
     if not cont.get("enabled"):
+        if mcp_file:
+            home_dir = wt.parent / "pihome"
+            (home_dir / ".pi" / "agent").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(mcp_file, home_dir / ".pi" / "agent" / "mcp.json")
+            _models = Path.home() / ".pi" / "agent" / "models.json"
+            if _models.is_file():
+                shutil.copyfile(_models, home_dir / ".pi" / "agent" / "models.json")
+            env["HOME"] = str(home_dir)
         return pi_argv(str(sessions)), str(wt), env, stream, False
 
     runtime = cont.get("runtime", "docker")
@@ -308,6 +347,8 @@ def build_invocation(
     models = Path.home() / ".pi" / "agent" / "models.json"
     if cont.get("mount_models", True) and models.is_file():
         dargv += ["-v", f"{models}:{home}/.pi/agent/models.json:ro"]
+    if mcp_file:
+        dargv += ["-v", f"{mcp_file}:{home}/.pi/agent/mcp.json:ro"]
     if cont.get("user"):
         dargv += ["--user", str(cont["user"])]
     lim = cont.get("limits") or {}
@@ -426,8 +467,9 @@ def cmd_run(args):
                     run_id,
                     args.ref or task.get("git_ref") or "HEAD",
                 )
+                mcp_file = None
                 if acfg.get("canon_mcp"):
-                    write_pi_mcp_json(wt, cfg, tid, arm)
+                    mcp_file = write_pi_mcp_json(wt, cfg, tid, arm)
                 sessions = REPO / cfg["sessions_dir"] / arm
                 sessions.mkdir(parents=True, exist_ok=True)
                 model = args.model or task.get("model") or cfg["defaults"]["model"]
@@ -443,6 +485,7 @@ def cmd_run(args):
                     sessions,
                     trace_id,
                     acfg.get("caller", arm),
+                    mcp_file,
                 )
                 if args.dry_run:
                     print(
@@ -592,6 +635,136 @@ def cmd_setup(args):
     )
 
 
+def cmd_recalc_cost(args):
+    """Ricalcola cost_total con il modello di prezzo dichiarato nel config.
+
+    cfg.pricing.model == "flat" (piano reale Qwen Cloud, $17/80.000 tok):
+    costo = somma(input+output+cache_read+cache_write) × rate, su TUTTI i
+    bracci — è il numero che confronta Zed e Pi con la spesa effettiva,
+    inclusa la cache letta (assunzione dichiarata nel config). Con --all
+    sovrascrive anche righe già prezzate; senza, tocca solo costo 0/assente.
+    Fallback per-classe (listino models.json) per righe Pi a costo 0 quando
+    il config non ha flat.
+    """
+    cfg = load_json(Path(args.config))
+    hist = Path(args.runs) if args.runs else REPO / cfg["runs_path"]
+    if not hist.is_file():
+        sys.exit(f"history assente: {hist}")
+    rows = [
+        json.loads(l)
+        for l in hist.read_text(encoding="utf-8").splitlines()
+        if l.strip()
+    ]
+
+    pricing = cfg.get("pricing") or {}
+    if pricing.get("model") == "flat":
+        rate = float(pricing["usd"]) / float(pricing["per_tokens"])
+        n = 0
+        for r in rows:
+            vals = [r.get(k) for k in ("input", "output", "cache_read", "cache_write")]
+            if all(v is None for v in vals):
+                continue
+            if not args.all and (r.get("cost_total") or 0):
+                continue
+            tot = sum(v or 0 for v in vals)
+            r["cost_total"] = round(tot * rate, 5)
+            r[
+                "cost_source"
+            ] = f"plan Qwen Cloud ${pricing['usd']}/{pricing['per_tokens']} tok (cache incl.)"
+            n += 1
+        hist.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+            encoding="utf-8",
+        )
+        print(
+            f"[recalc flat] {n} righe a ${rate * 1e6:.1f}/Mtok su somma(in+out+cache)"
+        )
+        return
+
+    mj = json.loads(
+        (REPO / cfg.get("models_template", "benchmark/pi/models.json")).read_text(
+            encoding="utf-8"
+        )
+    )
+    prov = mj["providers"]["orcarouter"]
+    cost = (prov["models"][0] or {}).get("cost") or {}
+    need = ("input", "output", "cacheRead", "cacheWrite")
+    if not all(k in cost for k in need):
+        sys.exit(f"prezzi incompleti nel template ({need}): costo non ricalcolabile")
+    out, touched = [], 0
+    for r in rows:
+        if r.get("arm") in ("pi", "pi_nomcp") and not (r.get("cost_total") or 0):
+            c = (
+                (r.get("input") or 0) * cost["input"]
+                + (r.get("output") or 0) * cost["output"]
+                + (r.get("cache_read") or 0) * cost["cacheRead"]
+                + (r.get("cache_write") or 0) * cost["cacheWrite"]
+            ) / 1_000_000
+            if c > 0:
+                r["cost_total"] = round(c, 5)
+                r["cost_source"] = "recalc:tokens x pricing template"
+                touched += 1
+        out.append(json.dumps(r, ensure_ascii=False))
+    hist.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"[recalc] {touched} righe aggiornate (prezzi/Mtok {cost})")
+
+
+def iso_ts(s):
+    """ISO con nanosecondi (threads.db) -> datetime."""
+    return datetime.fromisoformat(re.sub(r"(\.\d{6})\d*", r"\1", s))
+
+
+def cmd_zed_durations(args):
+    """Wall reali dei thread 'zed-baseline Txx' da threads.db (read-only).
+
+    Seriali->creato/distrutto = durata vera. Con --apply riscrive wall_s
+    nelle righe zed della history (ultima per task) con la nota di origine.
+    """
+    db = Path.home() / ".local/share/zed/threads/threads.db"
+    if not db.is_file():
+        sys.exit(f"threads.db non trovato: {db}")
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    con.execute("PRAGMA busy_timeout=3000")
+    q = "SELECT summary, created_at, updated_at FROM threads WHERE summary LIKE 'zed-baseline%'"
+    params = ()
+    if args.since:
+        q += " AND created_at >= ?"
+        params = (args.since,)
+    out = {}
+    for summary, created, updated in con.execute(q, params):
+        m = re.search(r"T\d{2}", summary)
+        if not m:
+            continue
+        w = round((iso_ts(updated) - iso_ts(created)).total_seconds(), 1)
+        if w > 0:
+            out[m.group(0)] = w
+    print(json.dumps(out, ensure_ascii=False, sort_keys=True))
+    if not args.apply:
+        return
+    cfg = load_json(Path(args.config))
+    hist = REPO / cfg["runs_path"]
+    rows = [
+        json.loads(l)
+        for l in hist.read_text(encoding="utf-8").splitlines()
+        if l.strip()
+    ]
+    last = {}
+    for i, r in enumerate(rows):
+        if r.get("arm") == "zed":
+            last[r["task_id"]] = i
+    touched = 0
+    for tid, i in last.items():
+        if tid in out:
+            rows[i]["wall_s"] = out[tid]
+            rows[i]["note"] = (rows[i].get("note") or "") + " | wall=threads.db"
+            touched += 1
+    hist.write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+        encoding="utf-8",
+    )
+    print(f"[apply] {touched} righe zed aggiornate con wall da threads.db")
+
+
 def cmd_record(args):
     cfg = load_json(Path(args.config))
     history = Path(args.runs) if args.runs else REPO / cfg["runs_path"]
@@ -615,9 +788,9 @@ def cmd_record(args):
         "cost_total": args.cost,
         "tool_calls": args.tool_calls,
         "tool_calls_mcp": args.mcp_calls,
-        "retries": 0,
-        "compactions": 0,
-        "aborted": False,
+        "retries": None,
+        "compactions": None,
+        "aborted": None,
         "verify_passed": passed,
         "first_pass": passed and interventions == 0,
         "interventions": interventions,
@@ -692,6 +865,17 @@ def cmd_doctor(args):
                     "[ok] ~/.pi/agent/models.json: provider orcarouter con "
                     f"{expected_mid}"
                 )
+                ment = next(
+                    (m for m in prov.get("models", []) if m.get("id") == expected_mid),
+                    {},
+                )
+                if not (ment.get("cost") or {}).get("input"):
+                    warns.append(
+                        f"models.json: blocco cost assente per {expected_mid}: "
+                        "il braccio Pi registrerebbe costo 0 "
+                        "(totalFromProvider=false) — prezzi OrcaRouter + "
+                        "setup --force, poi recalc-cost per le righe vecchie"
+                    )
             else:
                 warns.append(
                     "~/.pi/agent/models.json presente ma senza "
@@ -808,13 +992,13 @@ def main():
     rec.add_argument("--model", default=None)
     rec.add_argument("--thinking", default=None)
     rec.add_argument("--wall-s", type=float, required=True)
-    rec.add_argument("--input", type=int, default=0)
-    rec.add_argument("--output", type=int, default=0)
-    rec.add_argument("--cache-read", type=int, default=0)
-    rec.add_argument("--cache-write", type=int, default=0)
-    rec.add_argument("--cost", type=float, default=0.0)
-    rec.add_argument("--tool-calls", type=int, default=0)
-    rec.add_argument("--mcp-calls", type=int, default=0)
+    rec.add_argument("--input", type=int, default=None)
+    rec.add_argument("--output", type=int, default=None)
+    rec.add_argument("--cache-read", type=int, default=None)
+    rec.add_argument("--cache-write", type=int, default=None)
+    rec.add_argument("--cost", type=float, default=None)
+    rec.add_argument("--tool-calls", type=int, default=None)
+    rec.add_argument("--mcp-calls", type=int, default=None)
     rec.add_argument("--interventions", type=int, default=0)
     rec.add_argument("--no-pass", action="store_true", help="esito fallito")
     rec.add_argument("--note", default="")
@@ -831,6 +1015,32 @@ def main():
         help="sovrascrive un models.json esistente diverso (con .bak)",
     )
     s.set_defaults(func=cmd_setup)
+
+    zd = sub.add_parser(
+        "zed-durations", help="wall reali dei thread zed-baseline da threads.db"
+    )
+    zd.add_argument(
+        "--since",
+        default=None,
+        help="filtra thread creati dopo ISO-UTC (es. 2027-01-02T06:00)",
+    )
+    zd.add_argument(
+        "--apply",
+        action="store_true",
+        help="riscrive wall_s nelle righe zed della history (ultima per task)",
+    )
+    zd.set_defaults(func=cmd_zed_durations)
+
+    rcj = sub.add_parser(
+        "recalc-cost", help="ricalcola cost_total col modello cfg.pricing"
+    )
+    rcj.add_argument("--runs", default=None, help="override path history")
+    rcj.add_argument(
+        "--all",
+        action="store_true",
+        help="ricalcola anche righe già con costo (default: solo 0/assente)",
+    )
+    rcj.set_defaults(func=cmd_recalc_cost)
 
     args = ap.parse_args()
     args.func(args)

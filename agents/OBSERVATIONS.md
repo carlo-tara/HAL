@@ -1,6 +1,6 @@
 # Osservazioni consolidate — HAL
 
-> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2027-01-02 06:16 UTC — non editare a
+> GENERATA da `learn_consolidate.py` su `session-learnings.md` · 2027-01-02 06:25 UTC — non editare a
 > mano: la fonte è il registro; rigenerare con `/learn !` o CLI.
 
 | id | credenza | prove | P | ultimo |

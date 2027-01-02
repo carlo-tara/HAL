@@ -13,8 +13,10 @@ def main(argv):
         print("uso: verify_services.py <out.json> <registry.json>", file=sys.stderr)
         return 2
     try:
-        got_list = json.load(open(argv[0], encoding="utf-8"))
-        reg = json.load(open(argv[1], encoding="utf-8"))
+        with open(argv[1], encoding="utf-8") as fh:
+            got_list = json.load(fh)
+        with open(argv[2], encoding="utf-8") as fh:
+            reg = json.load(fh)
     except Exception as exc:  # noqa: BLE001 — l'oracolo deve solo dire rosso
         print(f"lettura fallita: {exc}", file=sys.stderr)
         return 1
