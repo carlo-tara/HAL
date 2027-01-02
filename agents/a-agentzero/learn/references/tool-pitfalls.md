@@ -117,6 +117,14 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 
 - **`test_run` non restituisce mai lo stdout del comando:** anche con esito PASS e `output_chars_total` > 0, il campo `summary` può essere vuoto (2026-12-10: PASS 513 test, summary `""`; e `log_path` del driver che non crea il file). Unico ponte affidabile: il comando scrive da sé il proprio output su file (script python `open(...)`) e si legge con `read_file`. Corollario: mai emettere due chiamate duplicate di un comando mutativo nella stessa risposta — la seconda FAIL è un falso allarme che sporca l'esito.
 
+- **Esito dichiarato con exit 0 non è errore da inseguire (hal_system2, 2026-12-27)**: `/sync <`
+  (l2-analyzer) su progetto senza `.agents/skills/` restituisce «Cartella skills non trovata» con
+  exit 0: esito dichiarato su sistema allineato, non failure da diagnosticare. Conferma positiva da
+  registrare: `/sync !` su sistema allineato è idempotente — dry-run e deploy riportano entrambi 0
+  catene obsolete, 0 link drift, nessuna skill L2 nel consumer. Regola: leggere l'exit code prima
+  di diagnosticare; un «non trovata» dichiarato su progetto che non ha davvero skill L2 è l'esito
+  atteso. Evidenza: hal_system2 `/sync !` + `/sync <` 2026-12-27.
+
 ## Output lunghi restituiti a frammenti
 
 - `terminal` e `read_file` possono restituire risposte lunghe come **frammenti tagliati o disordinati** (righe di sezioni diverse, output mancante) mentre i file su disco sono integri: non concludere che uno script sia corrotto dal display. Verificare con comandi corti e mirati (`grep -n`, `sed -n` ≤25 righe, `wc -l`, `print(repr(...))` su riga singola) prima di ogni riscrittura.
@@ -196,6 +204,46 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 
 - Evidenza: HAL sessione 2026-10-30 (compose run ucciso da fuori → container orfano; hang diagnosticato con probe bounded `timeout -s ABRT` + `PYTHONFAULTHANDLER=1`, nota in `product/session-learnings.md`) e brainbeez sessione /graph -y rv11 (2026-11-05: cancello esterno a metà `make test-unit` → container `api-run-*` orfano «Up» con pytest a 46% per ~3 ore; individuato con `docker ps`, ripulito con `docker rm -f`, gate rilanciato bounded `timeout 1500` con exit reale; seconda evidenza, promozione ammissibile ex policy ≥2 sessioni). e brainbeez sessione /learn ! #20 (2026-11-06: TRE kill esterni nella stessa sessione — `test_run` context-timeout con container `api-run-*` orfano «Up» mentre esegue pytest, `nohup make test-unit` morto alla chiusura pty con log fermo a metà senza esito, container --rm terminato senza exit code reperibile; risolto con setsid + marcatore `EXIT_UNIT=`/`EXIT_STATIC=` e polling bounded: ec=0 reale misurato prima del push) e brainbeez /graph -y rv16 + S74 (/learn ! #21, 2026-11-07: `test_run` MCP su `make test-unit` → «Context server request timeout»; rilanciato con `setsid sh -c 'cmd > log 2>&1; echo $? > log.ec'` + polling bounded del marcatore `.ec`, gate ec=0 reale misurato 4 volte nella sessione (N98a, N98b, N98d, S74); `docker ps` ispezionato post-timeout: nessun container `*-run-*` orfano)
 
+## Deploy e rebuild
+
+- **Solo i file runtime giustificano `compose up` (hal_system2, 2026-12-27)**: commit che toccano
+  solo `product/` (docs, handoff) → push senza rebuild: la finestra 7d T1-02 NON si resetta
+  (fd0b8eb). Commit che toccano `app/` (versione FastAPI) → deploy necessario per image==HEAD e la
+  finestra 7d si resetta con il `Created` del container ricreato. Regola: prima di
+  `docker compose up -d --build` verificare lo scope del diff (`git show --stat`): docs-only → no
+  rebuild; runtime → rebuild + verifica post-deploy (health 200, `Created` del container).
+  Corollario: la ricalibrazione dei riferimenti di finestra nei grafi va fatta dopo OGNI deploy
+  runtime. Evidenza: hal_system2 sessione 2026-12-27 (push docs-only fd0b8eb senza rebuild;
+  deploy runtime reset finestra 7d).
+
+- **Una misura puntuale in un documento di pianificazione è uno snapshot, non un fatto
+  (hal_system2, 2026-12-27)**: contatore cache (hit L2) riportato come numero nudo nei grafi e
+  nelle card; il numero invecchia con lo snapshot, la serie no: dopo un deploy runtime la finestra
+  si resetta (vedi policy rebuild) e il contatore legge diversamente. Regola: ogni misura citata in
+  documento di pianificazione/grafico deve riportare metodo di lettura (comando/endpoint) e
+  timestamp («letto il <data> con <cmd>»), mai il numero nudo; priorità: snapshot → tempo →
+  refresh. Famiglia «derived ≠ prova» (cfr. guardia toth-index §262). Evidenza: hal_system2
+  rv23→rv24 (2026-12-27).
+
+- **Suite verde ≠ percorso servito (hal_system2, 2026-12-27, rv32)**: il gateway rispondeva 500 su
+  `/v1/chat/completions` (`AttributeError: 'ChatTurn' object has no attribute 'use_case'`) mentre
+  `venv/bin/python -m pytest -q` era verde (1145 passed): i due dereference `turn.use_case` stavano
+  solo nei branch hit/miss dell'agente (bypass tools/stream) che nessun test attraversa (`grep -n
+  lookup_cache tests/test_semantic_cache.py` → 0; `cache_l2_hit` altrove compare solo in eventi
+  sintetici). Regola: ogni nuovo ramo con emissioni di eventi richiede almeno 1 test che lo
+  attraversi con un `ChatTurn` reale (non solo a livello modulo); regressione RED-first (rosso
+  prima del fix con lo stesso AttributeError dei log, verde dopo: 1146 passed); hot deploy
+  verificato in-container (`inspect.getsource`, `/health` 200). Evidenza: hal_system2 rv32 RCA-500
+  (fix `turn.model_requested`).
+
+- **Probe stantii: verificare sui docs operativi correnti, non su riferimenti datati (hal_system2,
+  2026-12-27)**: una probe vecchia citava la porta 8010 (LanguageTool) per l'orchestratore, che in
+  realtà ascolta 8910 (host-network); la trappola sta nei documenti datati (riferimenti nel grafo,
+  card vecchie) che ereditano l'endpoint vecchio. Regola: le probe di salute (`/health`, porte)
+  vanno verificate sui docs operativi correnti (compose, docs/24) prima di fidarsene; se un
+  servizio cambia porta, aggiornare nello stesso slice tutti i riferimenti datati (grafi, card).
+  Evidenza: hal_system2 rv23 (probe 8010 vs 8910; `/health` 200 verificato su 8910).
+
 ## Shell di lavoro `sh`/dash: sostituzione di processo e quoting `bash -c` annidato
 
 - Il tool terminal esegue in **`sh`/dash**, non bash: `<(...)` (process substitution) fallisce con `Syntax error "(" unexpected` e il quoting `bash -c` annidato può fallire (exit 2). Per confronti fra output/file: `python3` in heredoc o **file temporanei reali** (`cmd > /tmp/a.txt; cmd2 > /tmp/b.txt; diff /tmp/a.txt /tmp/b.txt`). - **Marker di freschezza in dash: `echo X-$RANDOM` restituisce `X-` vuoto** (2026-12-16, hal_gateway: due marcatori sembravano persi e invece `$RANDOM` non esiste in sh/dash — confuso con replay); riga composta da solo token (`NN-123;`) eseguita come comando → exit **127** «command not found» con resto della pipeline non eseguita. Regola: marcatore = `echo "NN-$(date +%s)"` (epoch, sempre presente); il 127 nudo sul primo token è la firma della riga-marcatore non echeggiata.
@@ -213,6 +261,15 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
   - **Canone operativo:** quotare sempre i pattern (`--include='*.py'`); prima di asserire un'assenza, positive control con una stringa che DEVE esserci.
 
 - **Raccolta pytest: mai bare dalla root (hal_gateway, 2026-12-16)** — `python3 -m pytest` senza path raccoglie anche gli script vendorizzati in `agents/vendor/**` (clone gitignored di google-skills): un import a livello di modulo (`validate_promql.py` → `promql_parser` non installato) produce **INTERNALERROR** con ~14 errori che sembrano regressione della suite ma sono solo collezione fuori scope. Canone: gate = `make test-unit` (unittest discover) oppure `pytest tests/<file>` con path espliciti; un «rosso» da collezione va diagnosticato come tale prima di aprirci sopra una carta.
+
+- **Variante — interprete nudo ≠ venv del progetto (hal_system2, 2026-12-27):** `python
+  --version` dalla root risolve a `/usr/bin/python` (3.12.3) mentre il progetto gira su
+  `venv/bin/python` (3.14.5, pytest 9.0.2): il «verde» locale è di un interprete che non è quello
+  di produzione. Sintomo: test verdi che non toccano il code-path reale (es. AttributeError su
+  `turn.model_requested` in produzione, 1145 passed in locale). Canone: usare sempre
+  `venv/bin/python` esplicito; se un errore compare solo in produzione, verificare l'interprete
+  prima di assumere regressione. Complementare a §213 (raccolta bare dalla root): qui il problema
+  non è lo scope della raccolta ma l'ambiente. Evidenza: hal_system2 rv32 RCA-500.
 
 - **`${PIPESTATUS[0]}` è bash-only**: in sh/dash risulta «Bad substitution» e l'exit restituito (2) è attribuito alla shell, non al comando misurato — ironia: il bashism introdotto per correggere la misurazione di `$?` dopo pipe (§Tool call paralleli) produce una menzogna nuova (2027-01-01, HT-091/s1: una run verde di `make test-unit` sembrava exit 2). Canone: quando serve l'exit code, niente pipe — `cmd > out.log 2>&1; echo EXIT=$?`, o run diretta e lettura del log dopo.
 
@@ -260,6 +317,15 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 ## Registri condivisi: flush e guardie
 
 - **Il flush appiattisce le voci chiuse multi-bullet (catena Auto Ontology 2026-11-20, HT-015 §1)**: `todo_flush` (`agents/a-agentzero/scripts/agent-todo.py`) trasferisce in CHANGELOG la **sola riga titolo** della voce `[x]`; i sotto-bullet (`Ref` / `Perché utile` / `Acceptance` / `Esito`) vengono **scartati**. Meccanismo: la riga di titolo viene cercata nel buffer `## Già fatto` già formattato come voce CHANGELOG (`- \`ID\` — …`), che non contiene i bullet. Regola: prima di flushare, spostare a mano il corpo della voce nel buffer `### Added/Fixed` in forma «- ID — … : <corpo>»; dopo il flush, verificare sul CHANGELOG che il corpo ci sia (`grep -c '<ID>'` ≥ 2: titolo + corpo). Evidenza: voce HT-013 persa al primo passaggio, ricostituita a mano.
+- **Seconda evidenza (hal_system2, 2026-12-27, /todo flush rv23)**: recidiva della stessa classe
+  su hal_system2 — il flush sposta in CHANGELOG solo la riga-titolo, scartando i sotto-bullet.
+  Workaround canonico confermato: prima del flush spostare a mano il corpo delle entry `[x]` nel
+  buffer `### Added/Fixed` del CHANGELOG in forma «- ID — …: <corpo>», poi verificare con
+  `grep -A2` che il corpo sia presente. Guardia L0 suggerita (script): `agent-todo.py` dovrebbe
+  rilevare le entry `[x]` multi-bullet sotto «## Già fatto» e rifiutare o warnare il flush o
+  portare automaticamente il corpo nel buffer CHANGELOG. Evidenza: hal_system2 /todo flush rv23
+  (2026-12-27).
+
 - **Le assert delle guardie RED-first si ri-armano al flush (HT-015 §2)**: un contratto che verifica «la voce è chiusa nel backlog» puntando solo ToDo.md diventa FAIL dopo il flush (la voce non vive più nel ToDo: sta solo nel CHANGELOG), e una guardia che asserisce una proposizione verificabile direttamente sul contenuto (grep del testo promesso su file) non dipende dall'id della voce. Canone: le asserzioni di una guardia devono essere riformulate sul contenuto effettivo, non sullo stato del backlog; se serve lo stato del backlog, cercare ToDo.md **o** CHANGELOG. Evidenza: `check-ontology-bc-boundary.sh` assert 4 flipped GREEN→RED→GREEN dopo riscrittura su `grep -qF 'claim #1: 7 tool'`.
 - **Il gate su una frazione del percorso non è una guardia (slice ht-066, Toth cintura 2026-12-13)**: `check-toth-index` esisteva già nel chain `make -C agents pre-commit` (land/ready) e intanto i commit diretti su master lasciavano `toth-index.json` stale per ore — SKILL 1.20.1 contro indice 1.20.0, rosso che nessuno vedeva fuori dal land. Regola: la guardia di un artefatto derivato va su OGNI percorso di scrittura (cintura dentro `agent-commit.sh`, prima di `git commit`), il gate resta rete di secondo livello; e una guardia si dichiara viva solo testandone l'ABORT sul repo reale (bump finto 1.21.1 senza rigenerazione → `CINTURA TOTH`, HEAD immutato), non solo con test fixture. Evidenza: `8bae441` + prova live in sessione.
 - **Il pin di un figlio è artefatto derivato dal bump del padre (hal_gateway 2026-12-29, re-pin 8 L1 a 1.24.0):** dopo il consumo [sync:safe] dei figli, il bump patch di `a-harness` (1.12.4→1.12.5) ha lasciato STALE la project-skill `harness-hal` (pinnata a 1.12.4): lo prende solo `make -C agents version-chains` — il root Makefile non ha regole `test-contract`/`version-chains`, quindi la cintura `pre-commit` del root da sola non basta. Regola: in ogni transazione che tocca versioni di bundle, chiudere con `version-chains` (cascade padre→figli L1 e L1→project-skills) + re-pin dei figli STALE (bump + changelog + rigenerazione toth nello stesso commit). Evidenza: `harness-hal` 1.1.13 (pin → a-harness 1.12.5).
