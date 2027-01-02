@@ -32,9 +32,9 @@ import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 
-_SECTION_RE = re.compile(r"^##\s+\[(\d{4}-\d{2}-\d{2})\]\s+(.+?)\s*[—-]\s*/learn", re.M)
-_AREA_RE = re.compile(r"^###\s+(.+)$", re.M)
-_BULLET_RE = re.compile(r"^-\s+(.+)$", re.M)
+_SECTION_RE = re.compile(r"^##\s+\[(\d{4}-\d{2}-\d{2})\]\s+(.+?)\s*[—-]\s*/learn", re.MULTILINE)
+_AREA_RE = re.compile(r"^###\s+(.+)$", re.MULTILINE)
+_BULLET_RE = re.compile(r"^-\s+(.+)$", re.MULTILINE)
 _STRUCT_LINE_RE = re.compile(r"^(?:#{1,6}\s|-\s)")
 _META_RE = re.compile(r"·\s*(P\d)\b")
 _TAG_RE = re.compile(r"`#([\w:.-]+)`|(?<!\w)#([\w:.-]+)")
