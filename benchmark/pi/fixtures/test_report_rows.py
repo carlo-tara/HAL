@@ -16,6 +16,7 @@ def test_json_flag(tmp_path):
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout) == [{"a": 1}, {"a": 2}]
@@ -29,6 +30,7 @@ def test_tabella_default(tmp_path):
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert proc.returncode == 0, proc.stderr
     assert "a" in proc.stdout  # tabella, non JSON

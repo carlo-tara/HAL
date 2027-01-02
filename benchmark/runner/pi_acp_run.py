@@ -26,11 +26,11 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import pi_run  # noqa: E402  (stesso repertorio: snapshot, verify, helper)
+import pi_run
 
 REPO = pi_run.REPO
 
@@ -42,11 +42,12 @@ def acp_version(bin_: str):
             capture_output=True,
             text=True,
             timeout=20,
+            check=False,
         )
         for tok in (p.stdout or "").split():
             if tok.startswith("pi-acp@"):
                 return tok
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001, S110
         pass
     return "pi-acp?"
 
@@ -84,8 +85,10 @@ class AcpClient:
 
     # ---- framing ----
     def send(self, obj):
-        self.p.stdin.write(json.dumps(obj, ensure_ascii=False) + "\n")
-        self.p.stdin.flush()
+        stdin = self.p.stdin
+        assert stdin is not None  # PIPE garantito dal costruttore
+        stdin.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        stdin.flush()
 
     def request(self, method, params, event):
         rid = self.next_id
@@ -152,12 +155,14 @@ class AcpClient:
 
     def pump_until(self, event, rid=None):
         """Leggi stdout finché la risposta per (event, rid) non arriva o scadenz."""
+        stdout = self.p.stdout
+        assert stdout is not None  # PIPE garantito dal costruttore
         while time.monotonic() < self.deadline:
             if rid is not None and self.result.get(rid) is not None:
                 return self.result[rid]
             if rid is None and event in self.result:
                 return self.result[event]
-            line = self.p.stdout.readline()
+            line = stdout.readline()
             if not line:
                 return None
             line = line.strip()
@@ -179,9 +184,11 @@ class AcpClient:
         return None
 
     def close(self):
+        stdin = self.p.stdin
+        assert stdin is not None  # PIPE garantito dal costruttore
         try:
-            self.p.stdin.close()
-        except Exception:  # noqa: BLE001
+            stdin.close()
+        except Exception:  # noqa: BLE001, S110
             pass
         try:
             self.p.wait(timeout=5)
@@ -246,7 +253,7 @@ def prepare_pihome(wt: Path, mcp_file, cfg):
 def run_one(cfg, task, args, adapter_ver):
     tid = task["task_id"]
     arm = "pi_acp"
-    run_id = f"{tid}-pi_acp-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
+    run_id = f"{tid}-pi_acp-{datetime.now(UTC):%Y%m%d-%H%M%S}"
     trace_id = pi_run.make_trace(cfg, tid, arm)
     purpose = pi_run.make_purpose(cfg, tid, arm)
     tier = task.get("tier", "easy")

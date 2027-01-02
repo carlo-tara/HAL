@@ -17,7 +17,7 @@ import argparse
 import json
 import statistics
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -168,7 +168,7 @@ def first_pass_rate(vals):
 def canon_consulted(run, task, events):
     """True se la run ha davvero letto il canone: tool MCP o evidenze nel testo."""
     evidence = task.get("canon_evidence") or []
-    tools = set(str(t) for t in (run.get("observed_tools") or []))
+    tools = {str(t) for t in (run.get("observed_tools") or [])}
     for ev in events or []:
         if ev.get("tool"):
             tools.add(str(ev["tool"]))
@@ -404,7 +404,7 @@ def build_report(cfg, runs, purpose_idx, tasks_by_id):
             )
     red = [c for c in checks if c.get("verdict") == "RED"]
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "model_default": base,
         "thresholds": thresholds,
         "arms": agg,
@@ -483,8 +483,10 @@ def text_table(rep):
             )
     out += [
         "",
-        "_Il documento fissa soglie e criteri (§8.3/§9); i numeri che non esistono ancora "
-        "non vanno interpretati: la history è `benchmark/history/pi-runs.jsonl`._",
+        (
+            "_Il documento fissa soglie e criteri (§8.3/§9); i numeri che non esistono ancora "
+            "non vanno interpretati: la history è `benchmark/history/pi-runs.jsonl`._"
+        ),
         "",
     ]
     return "\n".join(out)

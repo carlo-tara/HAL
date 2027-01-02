@@ -24,14 +24,14 @@ import sqlite3
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 
 
 def now_iso():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def load_json(path: Path):
@@ -176,7 +176,11 @@ def parse_stream(path: Path):
 def pi_version(pi_bin: str):
     try:
         p = subprocess.run(
-            [pi_bin, "--version"], capture_output=True, text=True, timeout=30
+            [pi_bin, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
         )
         out = (p.stdout or p.stderr).strip()
         return out.splitlines()[0] if out else None
@@ -386,8 +390,9 @@ def kill_container(cfg, run_id):
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001, S110
         pass
 
 
@@ -402,6 +407,7 @@ def run_verify(worktree: Path, verify_cmd: str, max_s: int):
             capture_output=True,
             text=True,
             timeout=max_s,
+            check=False,
         )
         return p.returncode, time.monotonic() - t0
     except subprocess.TimeoutExpired:
@@ -425,7 +431,7 @@ def cmd_run(args):
     if args.no_container:
         cfg.setdefault("container", {})["enabled"] = False
     if (cfg.get("container") or {}).get("enabled"):
-        if not shutil.which((cfg["container"].get("runtime") or "docker")):
+        if not shutil.which(cfg["container"].get("runtime") or "docker"):
             sys.exit("container abilitato ma runtime non nel PATH")
         if not cfg["container"].get("image"):
             sys.exit("container abilitato ma config.container.image mancante")
@@ -465,7 +471,7 @@ def cmd_run(args):
             if not acfg.get("spawn") or not acfg.get("enabled", True):
                 print(f"[skip] {arm}: braccio non automatizzabile (usare record)")
                 continue
-            run_id = f"{tid}-{arm}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
+            run_id = f"{tid}-{arm}-{datetime.now(UTC):%Y%m%d-%H%M%S}"
             trace_id = make_trace(cfg, tid, arm)
             purpose = make_purpose(cfg, tid, arm)
             tier = task.get("tier", "easy")
@@ -515,6 +521,7 @@ def cmd_run(args):
                             stderr=subprocess.PIPE,
                             text=True,
                             timeout=max_s,
+                            check=False,
                         )
                         exit_code = p.returncode
                     except subprocess.TimeoutExpired:
@@ -823,7 +830,11 @@ def cmd_doctor(args):
         print(f"[ok] pi {pi_version(cfg['pi_bin'])} @ {binp}")
         try:
             h = subprocess.run(
-                [cfg["pi_bin"], "--help"], capture_output=True, text=True, timeout=30
+                [cfg["pi_bin"], "--help"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
             ).stdout
             for flag in (
                 "--mode",
@@ -905,6 +916,7 @@ def cmd_doctor(args):
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         print(
             f"[ok] {p.stdout.splitlines()[0]}"
@@ -936,6 +948,7 @@ def cmd_doctor(args):
                     capture_output=True,
                     text=True,
                     timeout=30,
+                    check=False,
                 )
                 if img.returncode == 0:
                     print(f"[ok] immagine container {cont['image']}")
