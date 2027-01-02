@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.20] - 2027-01-02
+
+### Added
+
+- `references/tool-pitfalls.md` — sette promozioni da `product/observations.jsonl` di hal_system2 (OBS-014, 017, 019, 020, 023, 025, 026), applicate su richiesta esplicita dell'utente 2027-01-02 (condizione (b) di `consolidation-targets.md`, proof_count=1, anomalie troncate documentate nel brief): nuova sezione §Deploy e rebuild (OBS-023 «solo i file runtime giustificano `compose up`», OBS-020 «snapshot vs fatto», OBS-017 «suite verde ≠ percorso servito», OBS-025 «probe stantii»); bullet OBS-019 «esito dichiarato con exit 0 non è errore da inseguire» in §Processi distaccati; delta OBS-026 (seconda evidenza flush multi-bullet, guardia `agent-todo.py` suggerita) in §Registri condivisi; variante OBS-014 «interprete nudo ≠ venv del progetto» accanto a §Raccolta pytest. Bump patch (reference).
+
 ## [1.11.19] - 2027-01-02
 
 ### Fixed
