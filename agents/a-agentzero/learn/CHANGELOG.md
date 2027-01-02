@@ -5,6 +5,9 @@
 ### Added
 
 - `references/tool-pitfalls.md` — due promozioni L2→L0 da `agents/observations.jsonl` (scope `Progetto`, 1 prova ciascuna, promosse su conferma esplicita dell'utente): **OBS-020** in §Registri condivisi (gate rosso su telemetria condivisa ≠ regressione propria — attribuire ai `ts` prima di indagare il diff; mai backfillare a mano file generati senza verifica byte-identical, o si corrompe la provenance) e **OBS-042** come variante «successo su path inesistente» nel bullet `edit_file` no-op (esito del tool ≠ riflesso sul disco in nessuna direzione: verifica indipendente dopo ogni scrittura).
+### Fixed
+
+- `references/tool-pitfalls.md` — tre promozioni dal brief di promozione carlogandolfo_it 2027-01-02: (1) §«Output lunghi restituiti a frammenti» — variante canale Zed 2027-01: output multi-riga collassa a una riga sola (di solito l'ultima) o viene riemesso stale; `read_file` su file appena scritto riporta vuoto o righe di altre sezioni; non concludere «file corrotto» dal display — verificare a conteggi (`wc -c`, `md5`, `grep -c`, `repr` ≤8 righe) e riscrivere solo ciò che la misura dichiara assente (estende T-D314A) [carlogandolfo_it 2027-01-02]; (2) nuova §Cartelle escluse dall'indicizzazione (`file_scan_exclusions`): path sotto dist/, build/ invisibili ai tool-file pur tracciati da git — usare terminale con patch python one-shot (`count()==1`), non inferire «non esiste» dal rifiuto [hub SL-1230-07 + SL-0102-03]; (3) nuova §Guardie del canale — riga `rm`: «Blocked by built-in security rule» è regola del canale, non errore di sintassi — un `rm` per chiamata o `Path.unlink` in python, mai riformulare lo stesso comando [SL-1230-08; carlogandolfo_it 2ª occorrenza 2027-01-02]. Bump patch (reference).
 
 ## [1.11.18] - 2027-01-01
 

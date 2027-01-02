@@ -1,7 +1,7 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.12.7
+version: 1.13.2
 extends-version: 1.24.1
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
@@ -43,9 +43,27 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 
 - **Bozze SKILL.md da CLI (policy L1)** — per ogni nuovo tool/CLI del canone, generare il draft di skill deterministico con `scripts/skill-draft.py --command <cli...> --out <SKILL.md>` (parse Click/argparse dell'`--help`; idempotente, zero timestamp), poi rifinire description (contratto del trigger), prerequisiti ed esempi verificati e promuovere solo dopo QA: mai partire da pagina bianca, mai pubblicare la bozza com'è.
 
-- **Specchi derivati → gate di drift (policy L1, OBS-018 2027-01-01, 1ª occorrenza — promossa su conferma utente)** — una tabella che replica una fonte (specchio CI del Makefile radice, cataloghi, indici) si staffila in silenzio appena la fonte cambia: 7 gate dichiarati nello specchio, 8 esistenti nel Makefile, `mcp-gate` mancante. Canone: chi aggiunge/cambia un gate o una fonte aggiorna lo specchio nella STESSA transazione, e lo specchio va generato (o ha un check che lo confronta con la fonte — come `toth-index.json` e il gate `check-toth-index`), mai mantenuto a mano. Evidenza: hal_gateway 2027-01-01 (riga `mcp-gate` nella tabella Target Makefile di `harness-hal`, `make check-gates` verde).
-
+- **Specchi derivati → gate di drift (policy L1, OBS-018 2027-01-01, 1ª occorrenza — promossa su conferma utente)** — una tabella che replica una fonte (specchio CI del Makefile radice, cataloghi, indici) si staffila in silenzio appena la fonte cambia: 7 gate dichiarati nello specchio, 8 esistenti nel Makefile, `mcp-gate` mancante. Canone: chi aggiunge/cambia un gate o una fonte aggiorna lo specchio nella STESSA transazione, e lo specchio va generato (o ha un check che lo confronta con la fonte — come `toth-index.json` e il gate `check-toth-index`), mai mantenuto a mano. Corollario: un check che *genera* (o confronta) lo specchio dalla fonte è un check di drift; un check che si limita a *dichiarare* lo specchio aggiornato è teatro — il gate deve confrontare, non fidarsi. Evidenza: hal_gateway 2027-01-01 (riga `mcp-gate` nella tabella Target Makefile di `harness-hal`, `make check-gates` verde).
 - **Integrità dell'oracolo: il braccio sandboxato non può certificarsi verde (policy L1, OBS-041 2027-01-01, 1ª occorrenza — promossa su conferma utente)** — un esito di verifica prodotto DENTRO un braccio sandboxato/automatizzato non è prova che il requisito sia soddisfatto: il voto (o l'oracolo) deve provenire dall'esecuzione reale/sandbox, mai dall'asserzione del braccio che dovrebbe verificare; un «verde» self-certified fuori dal perimetro di verifica è un falso verde. Evidenza: hal_gateway 2027-01-01 (valutazione harness Pi 0.104: «il braccio sandboxato non può rendersi verde l'oracolo»). I fatti vendor di supporto (`docker kill` per container stuck, interpolazione `${ENV}` in `models.json`, `thinking=off` per modelli senza thinking block) restano nel registro locale `agents/observations.jsonl` fino alla seconda occorrenza (regola fatti vendor, `consolidation-targets.md`).
+
+## Container & artefatti runtime (deploy read-only)
+
+- **Artefatto SQLite committato e servito in sola lettura → journal_mode DELETE,
+  mai WAL.** Anche una connessione `file:...?mode=ro` su db in WAL tenta di creare
+  `-wal`/`-shm` accanto al file: su mount read-only (es. Railway) fallisce
+  (`attempt to write a readonly database`) → 500 su ogni pagina, mentre in dev è
+  verde perché i sidecar esistono. Guardia nel gate di build: header byte 18-19
+  del db == 1 (e nessun `-wal/-shm` committato). [SL-0102-01]
+- **gunicorn in container con utente non-root**: (a) non lasciarlo PID 1 senza
+  init che propaga i segnali; (b) gunicorn ≥26 crea di default la directory
+  `.gunicorn/` (control socket) nella cwd: se la WORKDIR non è scrivibile
+  dall'utente di runtime il master crasha (`Permission denied`) → usare
+  `--no-control-socket`. [SL-1230-09 + SL-0102-02 — famiglie già con 2 progetti]
+- **Rebuild che rigenera artefatti → ferma prima i processi dev che li hanno
+  aperti.** Un server stale risponde da codice/artefatto vecchio: i suoi 404/200
+  falsificano lo smoke (porta 'libera' che 000 = processo altrui in ascolto).
+  Canone smoke: start+test+kill nella STESSA chiamata; se serve, `ss -ltnp` per
+  attribuire la porta. [SL-1230-05 + SL-0102-03]
 
 ## Riferimenti LLM-ops (vendor)
 

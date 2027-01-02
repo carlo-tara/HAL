@@ -1,10 +1,22 @@
 # Changelog — harness-hal
 
-## [1.1.16] - 2027-01-02
+## [1.1.18] - 2027-01-02
 
 ### Changed
 
-- Re-pin `extends-version` 1.12.5 → 1.12.7 (padre `a-harness`: due policy L1 promosse da OBS-018/OBS-041 — specchi derivati → gate di drift, integrità dell'oracolo; riallinea anche il pin rimasto STALE su 1.12.6). Bump patch.
+- Re-pin `extends-version` 1.13.1 → 1.13.2 (padre `a-harness`: corollario OBS-018 «genera vs dichiara»(promosso in L1)). Il principio generico vive ora solo in L1; qui resta solo lo specchio concreto del gateway.
+
+## [1.1.17] - 2027-01-02
+
+### Changed
+
+- Re-pin `extends-version` 1.13.0 → 1.13.1 (padre `a-harness`: due policy L1 promosse da OBS-018/OBS-041 — specchi derivati → gate di drift, integrità dell'oracolo — fuse con la §Container del brief carlogandolfo_it nel merge 15f11f2×0e1c096). Bump patch.
+
+## [1.1.16] - 2027-01-02
+
+### Fixed
+
+- Re-pin `extends-version` → a-harness **1.13.0** (era 1.12.5, STALE: a-harness era salito a 1.12.6 senza re-pin; ora 1.13.0 con la nuova §Container & artefatti runtime del brief di promozione carlogandolfo_it 2027-01-02). Cintura `version-chains` verde.
 
 ## [1.1.15] - 2027-01-01
 

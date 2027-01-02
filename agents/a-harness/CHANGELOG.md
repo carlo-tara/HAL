@@ -1,10 +1,26 @@
 # Changelog
 
-## [1.12.7] - 2027-01-02
+## [1.13.2] - 2027-01-02
+
+### Added
+
+- Corollario OBS-018 (policy «genera vs dichiara» promossa da `harness-hal` L2): un check che genera o confronta lo specchio dalla fonte è un check di drift; un check che dichiara lo specchio aggiornato è teatro. Spostamento L2→L1 del principio generico (dedup a favore della gerarchia).
+
+### Changed
+
+- Amplite le due policy promosse (OBS-018: corollario genera-vs-dichiara; OBS-041: fatti vendor nell'evidenza) e riscritta la §Container & artefatti runtime in forma estesa con riferimenti evidenza `[SL-*]` (fusione della versione compatta del brief `0e1c096` con la versione-promozione). Bump patch.
+
+## [1.13.1] - 2027-01-02
 
 ### Added
 
 - Due policy L1 promosse da osservazioni locali (scope `Progetto`, 1 prova ciascuna, su conferma esplicita dell'utente): **Specchi derivati → gate di drift** (OBS-018: lo specchio CI si staffila dal Makefile radice — 7 dichiarati, 8 esistenti; aggiornamento nella stessa transazione + specchio generato o gate di confronto) e **Integrità dell'oracolo** (OBS-041: il braccio sandboxato non può certificarsi verde — il voto deve provenire dall'esecuzione reale; i fatti vendor Pi restano nel registro locale fino alla 2ª occorrenza).
+
+## [1.13.0] - 2027-01-02
+
+### Added
+
+- Nuova sezione §Container & artefatti runtime (deploy read-only) — tre policy dal brief di promozione carlogandolfo_it 2027-01-02: artefatto SQLite committato e servito in sola lettura → `journal_mode` DELETE, mai WAL (i sidecar `-wal`/`-shm` su mount read-only producono «attempt to write a readonly database» → 500 su ogni pagina, verde in dev; guardia nel gate di build: header byte 18-19 del db == 1); gunicorn in container con utente non-root (niente PID 1 senza init che propaghi i segnali; gunicorn ≥26 crea la directory `.gunicorn/` di control socket nella cwd → `--no-control-socket` se la WORKDIR non è scrivibile dall'utente di runtime); rebuild che rigenera artefatti → ferma prima i processi dev che li hanno aperti (smoke canonico: start+test+kill nella STESSA chiamata, `ss -ltnp` per attribuire la porta). Evidenze: hub `product/session-learnings.md` SL-0102-01/02/03 + SL-1230-05/09 (famiglie SL-1230 già con 2 progetti). Bump minor (nuova sezione policy). Cintura re-pin: `harness-hal` 1.1.16 → `extends-version` 1.13.0 (il pin 1.12.5 era STALE anche rispetto al 1.12.6).
 
 ## [1.12.6] - 2026-12-31
 

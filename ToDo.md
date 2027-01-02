@@ -83,6 +83,10 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 
   - Stato bake 2026-12-31: atterrata la seconda bake manuale Sthiti (S1 `a7c855277200-f30084`, 14/14; pickup sbloccato dal fix `STHITI_STORE` nel compose S1) — non è la lane del canario: `LAYA_BAKE_REVISION` resta vuoto, righe `arm` 0; la revisione baked della decision family è ancora da produrre (X1).
 
+- [ ] `HT-102` — agent-commit.sh: `add` aborta su path ignored+tracked-cancellato nell'allow-list `#hal #agents` · P2 · agents
+  Perché utile: HEAD tracka un file sotto un pattern ora ignorato (es. `dist/app/__pycache__/x.pyc` con `__pycache__/` in .gitignore) e il file è cancellato nel worktree: `agent-commit.sh -m msg -- <quel-path>` esegue `git add -A -- <path>` → «I seguenti percorsi sono ignorati da uno dei file .gitignore» exit 1 → commit abortito (la guardia ls-files passa perché il path è tracked in HEAD). Rimedio proposto: nel ciclo per-path, se il path è tracked in HEAD ma matcha `git check-ignore`, usare `git add -A -f -- "$p"` (registra la cancellazione senza toccare i file ignorati untracked); stessa famiglia di HT-024 (pathspec senza bersaglio). Workaround attuale consumer: `git rm --cached` a mano + commit separato.
+  Si chiude quando: il ciclo per-path di agent-commit.sh gestisce i path tracked-ora-ignored senza abortire (fix o errore chiaro) + test di regressione. Evidenza: brief di promozione carlogandolfo_it 2027-01-02 [SL-0102-05].
+
 ## Già fatto
 
 _(Buffer pre-flush in formato Keep a Changelog: sotto `### Added`, `### Changed`, `### Fixed` o `### Removed`; `/todo` lo svuota nel CHANGELOG.)_

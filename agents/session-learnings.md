@@ -146,3 +146,8 @@ Storico append-only generato da `/learn !`.
 - **Il canale tool può fabbricare successi, non solo troncare** — nel ciclo HT-101 risultati dichiaravano patch scritto, commit `519c13a`/`7c58736`, «HEAD con UTC», «clean» da output vuoto; re-read (grep, git log, ls-files) smentiva tutto: nessun commit, file vecchio, HEAD `4e888be`. Regola: claim di stato solo con stringa-canone esplicita o secondo probe indipendente; vuoto ≠ pulito. Consolidato: tool-pitfalls §canale replay (ricorrenza variante «successo fabbricato»). P1 `#canale` `#verifica`.
 - **Laya CLI: hash emesso (clausola 2026-11-22 superata); `--options` ripetuto è sovrascrittura** — 5 `auto_vote_commit` registrati dall'eco CLI `--json` nello stesso ciclo; flag ripetuti → `options_n=1`, `margin 1.0` (verdetto degenerato, 2 occorrenze). Forma: singolo `--options` virgolato senza virgole nei gloss, o argv a lista. Consolidato: tool-pitfalls (rev. bullet `router.py choice`). P1 `#tool` `#laya`.
 - **Shebang senza exec bit: fix = modo, non contenuto** — `chmod +x` su `latency_budget.py` (convenzione sibling: `mcp_registry.py`/`mcp_hal_gateway.py` 755); la warning scompare col modo. Registro-only (una sessione). P2 `#tool` `#lint`.
+
+
+## [2027-01-02] brief-promozione-carlogandolfo — applicazione brief
+
+- **Fix di meta/SEO: mai accorciare una description per alzare il punteggio del checker** — il troncamento perde keyword e CTR; il target è la finestra Google (≤160), non la misura verde. Famiglia «misura verde ≠ qualità intrinseca» (Regole 8-10 del canone learn). 1ª occorrenza (carlogandolfo_it, SL-0101-05), non ancora matura per la promozione in `a-seozoom` (canone: ≥2 sessioni); candidata alla 2ª occorrenza. Consolidato: no (brief opzionale, promozione rinviata). P2 `#seo` `#meta`.
