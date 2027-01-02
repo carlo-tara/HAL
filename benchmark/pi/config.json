@@ -77,7 +77,7 @@
     "sessions_mount": "/pi-sessions",
     "home": "/tmp/pihome",
     "env_file": "/var/www/hal_system2/.env",
-    "env_pass": ["ORCAROUTER_API_KEY", "MCP_API_KEY"],
+    "env_pass": ["ORCAROUTER_API_KEY", "MCP_API_KEY", "SYSTEM2_API_KEY"],
     "mount_models": true,
     "user": "1000:1000",
     "limits": { "cpus": "2", "memory": "3g", "pids_limit": 512 },
