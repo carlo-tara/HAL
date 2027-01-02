@@ -31,7 +31,8 @@ Aggiornamento 2026-11-09 da `/impersonate karpathy hal_gateway` (lente registry 
 ## P1
 
 - [ ] `HT-105` [hal_system2] Rebuild+restart del service :8910 per attivare `chat-requests.jsonl` (b51d545 è in master ma l'immagine è baked: codice non montato) ⏰ preferire finestra notturna — il restart interrompe il traffico Zed (#6.5k/giorno) `#hal #system2` · P1 · hal_system2
-- [ ] `HT-106` [agents] `agent-worktree.sh`: land portabile fuori dal canone — default branch rilevato (non `origin/master` hard-coded), guardie `agents/scripts/` opzionali, push sempre dalla main checkout prima della cleanup `#hal #agents` · P2 · agents
+- [x] `HT-106` [agents] `agent-worktree.sh`: land portabile fuori dal canone — default branch rilevato (non `origin/master` hard-coded), guardie `agents/scripts/` opzionali, push sempre dalla main checkout prima della cleanup `#hal #agents` · P2 · agents
+  - Risultato: default branch rilevato, guardie opzionali, spinta dalla main prima della cleanup; regression `test_land_on_non_master_default_branch` verde (7/7 suite worktree). Land di questa slice = dogfood dello script patchato.
 - [ ] `HT-107` [hal_system1] `tests/test_fit_calibrate.py` non è tracciato: `test_fit_consumer_contract.py` lo importa e la collection su checkout pulito (worktree) va in ModuleNotFoundError — difetto su main, indipendente dalle slice `#system1` · P2 · hal_system1
 - [ ] `HT-101` [telemetria] Budget latenza System 1/2 — finestra di osservazione di 7 giorni accesa 2026-12-30 ⏰ Scadenza 2027-01-06
   - Strumenti: `make latency-budget` (scompone il wall-clock per thread in s1/s2/tools/gap, distribuzione osservata e copertura dichiarate — nessuna bucket data per scontata) + cron `hal-latency-budget` → snapshot giornalieri in `logs/latency-budget.jsonl`; copertura reale solo con `trace_id` condiviso per sessione (`--trace-id`/`HAL_MCP_TRACE_ID`, regola AGENTS.md).

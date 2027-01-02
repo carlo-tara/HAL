@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.24.3] - 2027-01-02
+
+### Changed
+
+- `scripts/agent-worktree.sh`: land portabile fuori dal canone (HT-106) — default branch rilevato (symref `origin/HEAD` → HEAD locale → `master`) al posto di `origin/master` hard-coded; guardie `agents/scripts/` e gate `make pre-commit` dichiarati saltati quando assenti; spinta dalla main checkout prima della cleanup. §«Land su repo esterni» di `references/worktree-land.md` aggiornata; regression test con origin a default `main`.
+
 ## [1.24.2] - 2027-01-02
 
 ### Added

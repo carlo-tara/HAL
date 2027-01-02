@@ -67,17 +67,18 @@ class Scratch:
 def make_scratch(
     tmp_path,
     *,
+    default_branch: str = "master",
     wt_extra: bool = False,
     registry_symlink: bool = False,
     untracked: tuple[str, ...] = (".env",),
 ) -> Scratch:
     tmp = Path(tmp_path)
     origin = tmp / "origin.git"
-    git(tmp, "init", "--bare", "-q", str(origin))
+    git(tmp, "init", "--bare", "-q", "-b", default_branch, str(origin))
 
     main = tmp / "app"
     main.mkdir()
-    git(main, "init", "-q", "-b", "master")
+    git(main, "init", "-q", "-b", default_branch)
     (main / ".gitignore").write_text("\n".join(untracked) + "\n", encoding="utf-8")
     (main / "README.md").write_text("scratch\n", encoding="utf-8")
 
@@ -102,7 +103,7 @@ def make_scratch(
 
     git(main, "add", "-A")
     git(main, "commit", "-q", "-m", "base")
-    git(main, "push", "-q", str(origin), "master")
+    git(main, "push", "-q", str(origin), default_branch)
 
     clone = tmp / "clone"
     git(tmp, "clone", "-q", str(origin), str(clone))

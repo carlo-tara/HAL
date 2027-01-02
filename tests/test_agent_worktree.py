@@ -8,10 +8,12 @@ symlink non tracciata → falso negativo).
 """
 
 from __future__ import annotations
+import os
+import subprocess
 
 from pathlib import Path
 
-from wt_scratch import git_out, make_scratch, new_slice
+from wt_scratch import GIT_ENV, WORKTREE_SCRIPT, git, git_out, make_scratch, new_slice
 
 
 def test_scratch_builder_provides_clone_origin_env_and_extra(tmp_path):
@@ -67,3 +69,29 @@ def test_new_survives_registry_symlinked_to_main(tmp_path):
     assert wt.is_dir()
     assert (wt / "agents").resolve() == s.ext.resolve()
     assert (wt / "README.md").is_file()
+
+
+def test_land_on_non_master_default_branch(tmp_path):
+    """HT-106: land portabile — origin con default main (non master).
+
+    Regressione: `origin/master` hard-coded faceva morire new/land fuori
+    canone (hal_system1 ha main, e senza origin/HEAD nel bare nemmeno il
+    clone lo indovinava). Il default branch va rilevato, non indovinato.
+    """
+    s = make_scratch(tmp_path, default_branch="main")
+    wt = new_slice(s.clone, "m1")
+    (wt / "feature.txt").write_text("x\n", encoding="utf-8")
+    git(wt, "add", "feature.txt")
+    git(wt, "commit", "-q", "-m", "feat: test land su main")
+    before = git_out(s.origin, "rev-parse", "main")
+    r = subprocess.run(
+        ["bash", str(WORKTREE_SCRIPT), "land", "m1"],
+        cwd=str(s.clone),
+        env={**os.environ, **GIT_ENV},
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    after = git_out(s.origin, "rev-parse", "main")
+    assert after != before, "origin/main non aggiornato dal land"
+    assert git_out(s.origin, "log", "-1", "--format=%s", "main") == "feat: test land su main"

@@ -108,17 +108,20 @@ voci, forensics post-danno su registri sporchi, artefatto umano non parsabile):
 
 ## Land su repo esterni (consumer, non-hal_gateway)
 
-`agent-worktree.sh` nasce per il canone: su un consumer il `land` va fatto a
-mani e in quest'ordine, mai con la catena del gateway.
+Dal 2027-01-02 (HT-106) lo script regge anche i repo fuori canone:
+`land_locked` rileva il default branch reale (symref `origin/HEAD` → HEAD
+locale → `master`) e lì ribasa e spinge; le guardie `agents/scripts/` e il
+gate `make pre-commit` si dichiarano saltati dove il repo non li contiene —
+mai falsi verdi, mai `die` per file assenti; la spinta parte dalla main
+checkout (ref condiviso) prima della cleanup. Resta fuori dal canone la
+catena di rigenerazione mirror: lì il land stampa "mirror HAL non
+applicabili" e non invoca `link-workspace-skills.sh`.
 
-- **Branch di default rilevato, non hard-coded**: `land_locked` ribasa e pusha
-  su `origin/master`; su repo il cui default è `main` (hal_system1) il
-  "no commits to land" è un artefatto del ref sbagliato. Verifica manuale:
-  `git merge-base --is-ancestor origin/<default> HEAD`.
-- **Guardie assenti = morte prima del push**: il land invoca gli script di
-  `agents/scripts/` del repo corrente; dove non esistono (hal_system2: niente
-  `check-version-changelog.sh`) `die` blocca tutto. Fuori dal canone i gate
-  sono quelli del repo (suite test propria) + ff-only verificato.
+- **HEAD nudo bugiardo**: se il bare remoto ha HEAD puntato a un ramo che non
+  pubblicherà mai, il clone eredita un symref sbagliato. Verifica prima del
+  land: `git merge-base --is-ancestor origin/<default> HEAD`.
+- **Gate propri**: fuori dal canone i gate sono quelli del repo (suite test
+  propria) + ff-only verificato; il land HAL non li inventa.
 - **Push prima della cleanup, sempre, dalla main checkout**: un ref che non ha
   raggiunto il remote è l'unico bene irreplicabile del slice. Se il push fallisce
   (dal worktree con cwd in corso di rimozione l'errore è opaco: «push di alcuni
