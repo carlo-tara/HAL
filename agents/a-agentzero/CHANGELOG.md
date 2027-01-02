@@ -1,5 +1,11 @@
 # Changelog — a-agentzero
 
+## [1.24.2] - 2027-01-02
+
+### Added
+
+- `references/worktree-land.md` §«Land su repo esterni (consumer, non-hal_gateway)»: il land di `agent-worktree.sh` è canone-only (default branch hard-coded su `origin/master`, guardie `agents/scripts/` obbligatorie, check «sporco» che conta i `__pycache__` ignorati); la ricetta manuale per i consumer è `merge-base --is-ancestor` sul default reale, suite del repo, push con refspec dalla main checkout, `ls-remote` == sha, cleanup solo dopo (evidenza: hal_system1 `b84ecdd`, hal_system2 `b51d545` con `branch -D` prematuro — ref ricostruito da object id, 2027-01-02).
+
 ## [1.24.1] - 2026-12-31
 
 - command `/commit` (`commit.md` 1.4.3): passo 1 forzato sulla CLI Laya con path assoluto `python3 /var/www/hal_system1/router.py choice --json`, unica entry che emette l'eco `request_hash` per l'auto-voto del passo 7: il MCP `laya_routing` con `LAYA_FAMILY_ESCALATION_OVERRIDES=mcp_routing` attivo (2026-11-30) salta l'inferenza e non emette hash (rumore «Auto-voto Laya saltato»); anche il MCP `laya_choice` e il `router.py` del gateway (GlobalLayaHandler, scarta l'hash dell'envelope) non completano il loop. Passo 7 distingue il salto by design (override) da quello reale (servizio giù).

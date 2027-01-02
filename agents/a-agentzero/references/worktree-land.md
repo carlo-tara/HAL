@@ -106,6 +106,30 @@ voci, forensics post-danno su registri sporchi, artefatto umano non parsabile):
 - La disciplina "un branch, un turno" non è meccanica: è l'unica regola d'onore
   che sopravvive (vedi `status`).
 
+## Land su repo esterni (consumer, non-hal_gateway)
+
+`agent-worktree.sh` nasce per il canone: su un consumer il `land` va fatto a
+mani e in quest'ordine, mai con la catena del gateway.
+
+- **Branch di default rilevato, non hard-coded**: `land_locked` ribasa e pusha
+  su `origin/master`; su repo il cui default è `main` (hal_system1) il
+  "no commits to land" è un artefatto del ref sbagliato. Verifica manuale:
+  `git merge-base --is-ancestor origin/<default> HEAD`.
+- **Guardie assenti = morte prima del push**: il land invoca gli script di
+  `agents/scripts/` del repo corrente; dove non esistono (hal_system2: niente
+  `check-version-changelog.sh`) `die` blocca tutto. Fuori dal canone i gate
+  sono quelli del repo (suite test propria) + ff-only verificato.
+- **Push prima della cleanup, sempre, dalla main checkout**: un ref che non ha
+  raggiunto il remote è l'unico bene irreplicabile del slice. Se il push fallisce
+  (dal worktree con cwd in corso di rimozione l'errore è opaco: «push di alcuni
+  riferimenti non riuscito»), `branch -D` cancella il ref e il commit resta
+  raggiungibile solo per object id finché il gc non lo prende. Ricetta:
+  push `slice/<nome>:refs/heads/<default>` dalla main checkout → `ls-remote`
+  == sha → solo allora `worktree remove` + `branch -d`. (Recupero dimostrativo:
+  hal_system2 `b51d545`, 2027-01-02.)
+- **Sporco ignorato**: il check «worktree sporco» conta anche i `__pycache__`
+  generati dai test; `git clean -fdX` prima del land.
+
 ## Telemetria del protocollo
 
 I gate del bundle (`make -C agents pre-commit`) sono la prova di mergeabilità:

@@ -541,3 +541,29 @@
 - **Ambito**: repository: hal_gateway (canone learn) ← hal_system2 (origine osservazioni).
 - **Destinazione**: `tool-pitfalls.md` (6 nuove sezioni) + bump learn 1.11.23 → 1.11.24.
 - **Stato**: (promossa) — 6 OBS in tool-pitfalls.md; OBS-028 dedup-skipped.
+
+## [2027-01-02] sessione-pi-telemetria-queue — /learn !
+
+### HAL
+
+- **Cosa**: land di `agent-worktree.sh` non funziona sui repo consumer: `origin/master` hard-coded (hal_system1 ha `main` → «no commits to land» falso), guardie `agents/scripts/` invocate sempre e morte se assenti (hal_system2: `check-version-changelog.sh` non c'è), check «sporco» che conta anche `__pycache__` ignorati. Ricetta manuale: merge-base --is-ancestor sul default reale, suite del repo, push con refspec dalla main checkout, ls-remote == sha, cleanup solo dopo. Recidiva evitata per un pelo: `branch -D` eseguito con push fallito (errore opaco da worktree in cancellazione) ha lasciato b51d545 raggiungibile solo per object id.
+- **Ambito**: repository: hal_gateway (protocollo) ← hal_system1, hal_system2 (evidenza).
+- **Destinazione**: `agents/a-agentzero/references/worktree-land.md` §«Land su repo esterni» + bump a-agentzero 1.24.2.
+- **Stato**: consolidata in worktree-land.md.
+
+- **Cosa**: obbligo telemetria «quando, quale, perché» non copriva il traffico HTTP diretto ai service: 6.5k+ chat/giorno su :8910 non lasciano nessuna riga request-level (events.jsonl fermo a ottobre, middleware registra solo Prometheus in memoria). Chiuso sul service: riga JSON per richiesta con caller/purpose/trace dagli header X-HAL-* (letti nel middleware: sopravvivono ai 401/403 pre-route), model/stream/tools dallo state post-parse, sink fail-safe.
+- **Ambito**: repository: hal_system2 (hal_system2 `b51d545` su master; attivo post-rebuild → HT-105).
+- **Destinazione**: hal_system2 `app/metrics.py`+`app/main.py`+test contratto; `docs/41` §Stato.
+- **Stato**: scritta a code+test (cross-repo, non qui).
+
+### Progetto
+
+- **Cosa**: API :8910 post-redeploy 2027-01-02: vecchio `POST /v1/services/<sid>/chat` rimosso (404), superficie reale `POST /v1/chat/completions` + Bearer `SYSTEM2_API_KEY`; lane Token Plan serve `qwen/qwen3.8-flash` (id catalogo; prefisso `orcarouter/` → 400 a monte) solo a traffico interattivo = tools nel body, il non-interactive cade sulla payg dove il modello non c'è → 404 upstream. Un tool no-op sblocca il braccio single-shot senza riaprire il loop.
+- **Ambito**: Progetto (pilota Pi / consumo System 2 da runner).
+- **Destinazione**: `benchmark/runner/zed_run.py` (docstring), `benchmark/pi/config.json` (`zed_direct._doc`), `benchmark/pi/queue/2027-01.jsonl` Q01.
+- **Stato**: consolidata nei file del pilota.
+
+- **Cosa**: la coda di produzione con oracolo ha funzionato al primo colpo: 3 job estratti dai cluster telemetrici hal_system2 (canary quota, gate raster, triage TDD) → 3/3 first-pass green in container; `--queue` riusa `load_tasks` di tasks.jsonl (campi extra tipo `_why` tollerati, same schema seed/verify_cmd).
+- **Ambito**: Progetto (benchmark/pi).
+- **Destinazione**: `benchmark/pi/queue/2027-01.jsonl` + `docs/41` §Stato; righe history `Q0*-pi-*`.
+- **Stato**: consolidata.

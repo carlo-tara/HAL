@@ -72,6 +72,21 @@ RISULTATI §Consiglio).
 4. `pi_report.py --runs .../pi-jobs.jsonl` in coda ogni run; verdetto nel
    registro con `/learn !`.
 
+### Stato (2027-01-02)
+
+1. ✅ Coda `benchmark/pi/queue/2027-01.jsonl`: 3 job reali estratti dalla
+   telemetria hal_system2 (canary quota 12-dic, gate raster 31-dic, triage
+   TDD dei 42 `test_run`) — prima run di produzione 3/3 first-pass green
+   (`--container`, arms default `pi`).
+2. 🟡 Run diurno listino fatto (pilota 12 task); run notturno con sconto 40%
+   ancora da schedulare.
+3. 🟡 `zed_direct` aggiunto come 5° braccio (POST /v1/chat/completions +
+   Bearer + gate tool per la lane Token Plan): 5/12 → il valore è il loop,
+   non il modello (specchio in `benchmark/pi/RISULTATI.md`).
+4. ✅ Buco telemetria chiuso sul service: hal_system2 `b51d545` scrive
+   `/data/events/chat-requests.jsonl` (purpose/caller/trace da header) —
+   attivo solo dopo rebuild dell'immagine (ToDo HT-105).
+
 ## Fase 2 (dopo ~2 settimane)
 
 - Decisione lane definitiva (listino vs qwen-tp) sui dati reali dei job.
