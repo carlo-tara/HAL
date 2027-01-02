@@ -1,5 +1,10 @@
 # Changelog — learn
 
+## [1.11.24] - 2027-01-02
+
+### Added
+
+- `references/tool-pitfalls.md` — promozione L0 da `hal_system2` (ok utente 2027-01-02): 6 OBS promosse (014 quoting `python3 -c`→heredoc, 017 parser free-form continuation lines, 019 identità JSONL su contenuto semantico, 020 orchestratore multi-backend source-of-truth, 023 facade unico ingresso, 026 promozione cross-progetto via brief). OBS-028 (collasso output multiriga) NON promosso: già coperto da §«Canale tool: collasso di output multiriga». Fonte: `inbox/learn-promote-L0-2027-01-02.md`. [/learn !]
 ## [1.11.23] - 2027-01-02
 
 ### Added

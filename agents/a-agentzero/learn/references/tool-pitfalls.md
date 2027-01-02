@@ -397,3 +397,27 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 ## File tool e worktree fuori dal progetto
 
 - `edit_file`/`read_file` sono scoped al project root: i path fuori dal progetto (eccetto `~/.agents/skills`) vengono rifiutati con «not in the project». I worktree di `agent-worktree.sh` vivono sotto `/var/www/.wt/` — fuori dal progetto: da una sessione con root sul main NON sono modificabili con i file tool. Opzioni: (a) lavorare nel checkout main quando i file sono committed/puliti (`agent-commit.sh` isola l'index); (b) editare i file del worktree via terminal (python/sed); (c) aprire una sessione Zed con root nel worktree (come suggerisce `agent-worktree.sh new`). Evidenza: hal_gateway 2027-01-02, sessione fix-pi-lint.
+
+## Script inline `python3 -c`/`bash -c`: apici annidati → heredoc `<<'PY'`
+
+- Script inline passati con `python3 -c '...'` (o `bash -c '...'`) rompono quando il codice contiene apici dello stesso tipo dell'outer shell: l'apice interno chiude prematuramente la stringa → `unterminated string literal` / syntax error. Regola: per script inline con apici annidati usare l'heredoc con delimitatore quotato `python3 - <<'PY' … PY` (delimiter quotato = niente espansione, apici liberi dentro) invece di `-c`. Evidenza: hal_system2 T2-20, 2027-01-01 (OBS-014, promosso L0 hal_gateway 2027-01-02, ok utente).
+
+## Parser di record da testo free-form: aggregare le continuation lines
+
+- Un parser che legge record da testo free-form con un regex per-bullet (`^-\s+(.+)$` con `re.M`, es. `learn_consolidate.py` su `session-learnings.md`) cattura solo la prima riga di ogni bullet: le righe di continuation (senza marker `-`) vengono scartate e il campo (belief) resta troncato a metà frase nel JSONL di output. Regola: aggregare le righe di continuation fino al bullet/sezione successiva (delimitatore), mai catturare solo la prima riga; se un record viene troncato, marcarlo esplicitamente. Nota canone: il bug è presente in `learn_consolidate.py` di hal_gateway (fix in attività dedicata; cfr. HT-103 per il drift renderer). Evidenza: hal_system2 T2-42, 2027-01-01 (OBS-017, promosso L0 hal_gateway 2027-01-02, ok utente).
+
+## JSONL rigenerati con ri-numerazione: identità sul contenuto semantico, non su ID sequenziali
+
+- In un JSONL rigenerato con ri-numerazione gli ID sequenziali (OBS-001, 002, …) si spostano a ogni run: usarli come chiave di dedup/aggiornamento corrompe i record (perdite o duplicati silenziosi). Regola: per l'identità di un'osservazione àncorarsi al contenuto semantico (id stabile + data + sezione di origine + hash del belief), mai alla posizione/ID sequenziale. Evidenza: hal_system2 T2-42, 2027-01-01 (OBS-019, promosso L0 hal_gateway 2027-01-02, ok utente).
+
+## Orchestratore multi-backend: una source of truth + merge esplicito, non stato per-backend
+
+- Quando lo stesso input viene propagato a più backend (es. pipeline Laya→Vega→Sthiti), mantenere lo stato per-backend fa divergere i record (ogni backend scrive la propria versione). Regola: una sola source of truth per il record + merge esplicito e deterministico dei contributi; mai stato duplicato per-backend. Evidenza: hal_system2 T2-42, 2027-01-01 (OBS-020, promosso L0 hal_gateway 2027-01-02, ok utente).
+
+## Pipeline multi-backend: unico punto d'ingresso (facade), non endpoint per-backend
+
+- Una pipeline che tocca N backend espone endpoint per-backend → i consumer devono conoscere la topologia e rischiano di chiamare backend direttamente (bypassando guardie/audit). Regola: esporre un unico punto d'ingresso (facade) che aggrega i backend; i consumer chiamano il facade, mai i backend singoli. Nel canone HAL: facade `hal_system1` (:9090), backend in `proxy_deny`. Evidenza: hal_system2 T2-42, 2027-01-01 (OBS-023, promosso L0 hal_gateway 2027-01-02, ok utente).
+
+## Promozione cross-progetto: il consumer non tocca il canone — brief + applicazione L0
+
+- I progetti consumer (es. `hal_system2`) non modificano il canone `agents/` di hal_gateway: una promozione L0 si instrada tramite un brief (testo pronto + règle + prove) che hal_gateway applica dalla propria sessione. Condizione di promozione (`consolidation-targets.md`): 2 prove oppure richiesta esplicita dell'utente. Regola: il consumer prepara il brief in `inbox/`; hal_gateway applica, committa e rigenera toth. Evidenza: hal_system2 T2-42, 2027-01-02 (OBS-026, promosso L0 hal_gateway 2027-01-02, ok utente).

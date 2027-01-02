@@ -532,3 +532,12 @@
 - **Ambito**: repository: hal_gateway (file tool + protocollo worktree multi-sessione).
 - **Destinazione**: `tool-pitfalls.md` §«File tool e worktree fuori dal progetto».
 - **Stato**: consolidata in tool-pitfalls.md.
+
+## [2027-01-02] sessione-promo-l0-hal_system2 — /learn !
+
+### HAL
+
+- **Cosa**: promozione L0 di 6 osservazioni da `hal_system2` (brief `inbox/learn-promote-L0-2027-01-02.md`, ok utente esplicito 2027-01-02 — condizione (b) consolidation-targets) in `tool-pitfalls.md`: OBS-014 (quoting `python3 -c`/`bash -c` → heredoc `<<'PY'`), OBS-017 (parser free-form: aggregare continuation lines), OBS-019 (identità JSONL su contenuto semantico, non ID sequenziali), OBS-020 (orchestratore multi-backend: una source of truth + merge), OBS-023 (pipeline multi-backend: facade unico ingresso), OBS-026 (promozione cross-progetto via brief). OBS-028 NON promosso (già coperto da §«Canale tool: collasso di output multiriga»). Il bug di troncamento parser (OBS-017) è presente anche nel canone hal_gateway `learn_consolidate.py`: fix tracciato in attività dedicata (cfr. HT-103 drift renderer).
+- **Ambito**: repository: hal_gateway (canone learn) ← hal_system2 (origine osservazioni).
+- **Destinazione**: `tool-pitfalls.md` (6 nuove sezioni) + bump learn 1.11.23 → 1.11.24.
+- **Stato**: (promossa) — 6 OBS in tool-pitfalls.md; OBS-028 dedup-skipped.
