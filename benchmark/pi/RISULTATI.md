@@ -5,14 +5,20 @@ per task/arm = ultima run), `benchmark/history/pi-verdicts.jsonl`. Metodo:
 12 task identici (seed da `tasks.jsonl`, worktree `HEAD` separate, oracoli a
 exit code, verify fuori dal sandbox), stesso modello `qwen3.8-flash` ovunque.
 
-## Tabella finale (4 bracci × 12 task)
+## Tabella finale (5 bracci × 12 task)
 
-| braccio    | cosa è                                                 | wall mediana | $/task (mediana, lane plan) | Σ crediti ciclo-plan | prima passate                               |
-| ---------- | ------------------------------------------------------ | ------------ | --------------------------- | -------------------- | ------------------------------------------- |
-| `zed`      | Zed subagent seriale (baseline, senza Pi)              | **111.3s**   | 0.000359                    | 19.79                | **12/12**                                   |
-| `pi`       | Pi CLI headless `--mode json` + canone MCP (container) | **40.8s**    | 0.000342                    | 25.45                | **12/12**                                   |
-| `pi_nomcp` | Pi CLI senza canone (controllo)                        | 39.9s        | 0.000304                    | 19.21                | 11/12 (perde T03)                           |
-| `pi_acp`   | Pi via adapter `svkozak/pi-acp` (ACP↔`pi --mode rpc`)  | 59.5s        | 0.000387                    | 27.16                | 9/12 (path-escape T09-T11; contenuti 12/12) |
+| braccio      | cosa è                                                                                                                   | wall mediana | $/task (mediana, lane plan) | Σ crediti ciclo-plan | prima passate                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------ | --------------------------- | -------------------- | ------------------------------------------- |
+| `zed`        | Zed subagent seriale (baseline, senza Pi)                                                                                | **111.3s**   | 0.000359                    | 19.79                | **12/12**                                   |
+| `zed_direct` | stesso modello (:8910, id catalogo `qwen/qwen3.8-flash`, lane Token Plan interattiva) MA single-shot senza loop agentico | 19.0s        | 0.000097¹                   | 5.47¹                | **5/12** (T05/T08 timeout 240s)             |
+| `pi`         | Pi CLI headless `--mode json` + canone MCP (container)                                                                   | **40.8s**    | 0.000342                    | 25.45                | **12/12**                                   |
+| `pi_nomcp`   | Pi CLI senza canone (controllo)                                                                                          | 39.9s        | 0.000304                    | 19.21                | 11/12 (perde T03)                           |
+| `pi_acp`     | Pi via adapter `svkozak/pi-acp` (ACP↔`pi --mode rpc`)                                                                    | 59.5s        | 0.000387                    | 27.16                | 9/12 (path-escape T09-T11; contenuti 12/12) |
+
+¹ non confrontabile alla pari: il single-shot invia solo il seed (nessun
+contesto di loop, nessun tool output), quindi paga pochi token ma non può
+neanche leggere il repo né eseguire l'oracolo da sé — è il controllo che
+isola il valore del loop dal valore del modello.
 
 Criteri §9 calcolati da `pi_report.py` (rigenerato, verdetto in
 `pi-verdicts.jsonl`):
@@ -32,8 +38,13 @@ Criteri §9 calcolati da `pi_report.py` (rigenerato, verdetto in
    consuma ~+29% di token (contesto più pesante: canone caricato, tool output
    verbosi). Il criterio §9 «−20/25% di costo» NON è soddisfatto dalla lane
    listino; non è nemmeno il punto: Pi vince sul tempo, non sui crediti.
-4. **Costo reale del pilota**: l'intera suite (4 bracci × 12) ≈ 92 crediti ≈
-   $0,02 (0,19% del ciclo Token Plan, export console 270102).
+4. **Modello ≠ agente** (`zed_direct`): lo stesso modello senza loop chiude
+   5/12 (i 4 miss "facili" sono task che richiedono lettura del repo o
+   esecuzione dell'oracolo; T05/T08 sono timeout strutturali del
+   single-shot). Il valore dei bracci agentici — Pi e Zed — è il loop,
+   non il modello: il pilota confronta esecutori, non LLM.
+5. **Costo reale del pilota**: l'intera suite (5 bracci × 12) ≈ 97 crediti ≈
+   $0,02 (0,20% del ciclo Token Plan, export console 270102).
 
 ## Consiglio informato: abilitare Pi?
 
