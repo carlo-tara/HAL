@@ -504,3 +504,22 @@
 - **Ambito**: repository: hal_gateway (`config.pricing`, README §4); il docs token-plan vive in hal_system2 (non toccato qui).
 - **Destinazione**: config/README (già applicati, commit f3e13ed) + registro.
 - **Stato**: consolidata qui.
+
+## [2027-01-02] sessione-learn-promote-s1 — /learn !
+
+### HAL
+
+- **Cosa**: il canale tool può collassare output multiriga in una riga sola (troncando il resto), soprattutto su grep/log lunghi — workaround: `fold -s -w 110`, chunk da ~15-40 righe, dump su `.tmp-*.txt` + `read_file` con `start_line/end_line`, base64 per code ostinate. Variante nuova della famiglia OBS-028 (collasso, non stale/replay).
+- **Ambito**: repository: hal_gateway (canale tool dell'agente).
+- **Destinazione**: `tool-pitfalls.md` §«Canale tool: collasso di output multiriga» (promozione diretta, estende famiglia OBS-028).
+- **Stato**: consolidata in tool-pitfalls.md.
+
+- **Cosa**: àncore di edit automatici sull'header di sezione integrale: un header troncato dal grep non matcha l'header reale con backtick/sottotitolo; verificare l'header (`cat -A` o grep non troncato) prima di ancorare, altrimenti l'edit fallisce in silenzio o scrive nel punto errato.
+- **Ambito**: repository: hal_gateway (edit automatici via script/pattern).
+- **Destinazione**: `tool-pitfalls.md` §«Àncore di edit: header di sezione esatti, non troncati».
+- **Stato**: consolidata in tool-pitfalls.md.
+
+- **Cosa**: lock git — un `flock -n` fallito non prova che sia stuck (holder transiente); cross-checkare `/proc/locks` (inode da `stat -c %i`) e `/proc/*/fd` prima di attendere o forzare; land/agent-commit usano già `flock -w 120`.
+- **Ambito**: repository: hal_gateway (lock cooperativi agent-commit/land).
+- **Destinazione**: `tool-pitfalls.md` §«Lock git: cross-check /proc/locks prima di dichiarare stuck».
+- **Stato**: consolidata in tool-pitfalls.md.

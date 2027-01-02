@@ -381,3 +381,15 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 ## File vivi concorrenti: solo inserzioni con àncora riletta
 
 - Su file riscritti in-meeting da altre sessioni (es. `ToDo.md`): mai chiusure o rimozioni di voci altrui; solo inserzioni con àncora riletta dal file subito prima della scrittura; ID con `grep` di collisione prima di scrivere. Famiglia: §Sessioni parallele sullo stesso repo (r. 219-222) e caveat checkout r. 287. Evidenza: hal_system1 OBS-156 (2026-12-13).
+
+## Canale tool: collasso di output multiriga
+
+- Il canale tool può restituire output multiriga collassato in una riga sola (troncando il resto), soprattutto su grep/log/diff lunghi. Prima di ancorare edit o verificare contenuti: `fold -s -w 110`, chunk da ~15-40 righe, o dump su `.tmp-*.txt` a root progetto + `read_file` con `start_line/end_line`; per code ostinate `base64`. Mai dedurre header/path da un grep troncato. Famiglia: §Strumenti (OBS-028 replay/stale — variante collasso). Evidenza: hal_gateway 2027-01-02, sessione learn-promote-s1.
+
+## Àncore di edit: header di sezione esatti, non troncati
+
+- Per edit automatici (script/pattern), ancorare sul testo integrale della sezione: un header troncato dal grep (es. «## Shell di lavoro sh/dash») non matcha l'header reale completo con backtick/sottotitolo («## Shell di lavoro `sh`/dash: sostituzione di processo e quoting `bash -c` annidato»). Verificare l'header integrale (`cat -A` o grep non troncato) prima di usarlo come àncora; un'àncora sbagliata fallisce silenziosamente o scrive nel punto errato. Evidenza: hal_gateway 2027-01-02.
+
+## Lock git: cross-check `/proc/locks` prima di dichiarare stuck
+
+- Un `flock -n` fallito non prova che il lock sia stuck: l'holder può essere transiente (un'altra sessione tra operazioni). Cross-checkare con `/proc/locks` (autoritativa kernel: `grep <inode> /proc/locks`, inode da `stat -c %i`) e lo scan `/proc/*/fd` prima di attendere o forzare; `agent-worktree.sh land` e `agent-commit.sh` usano `flock -w 120` e attendono da soli. Evidenza: hal_gateway 2027-01-02.

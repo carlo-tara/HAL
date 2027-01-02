@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.22] - 2027-01-02
+
+### Added
+
+- `references/tool-pitfalls.md` — 3 nuove sezioni da `/learn !` sessione learn-promote-s1: collasso di output multiriga del canale tool (variante OBS-028); àncore di edit sull'header di sezione integrale (non troncato dal grep); cross-check `/proc/locks` prima di dichiarare un lock stuck. [/learn !]
+
 ## [1.11.21] - 2027-01-02
 
 ### Added
