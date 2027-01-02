@@ -393,3 +393,7 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 ## Lock git: cross-check `/proc/locks` prima di dichiarare stuck
 
 - Un `flock -n` fallito non prova che il lock sia stuck: l'holder può essere transiente (un'altra sessione tra operazioni). Cross-checkare con `/proc/locks` (autoritativa kernel: `grep <inode> /proc/locks`, inode da `stat -c %i`) e lo scan `/proc/*/fd` prima di attendere o forzare; `agent-worktree.sh land` e `agent-commit.sh` usano `flock -w 120` e attendono da soli. Evidenza: hal_gateway 2027-01-02.
+
+## File tool e worktree fuori dal progetto
+
+- `edit_file`/`read_file` sono scoped al project root: i path fuori dal progetto (eccetto `~/.agents/skills`) vengono rifiutati con «not in the project». I worktree di `agent-worktree.sh` vivono sotto `/var/www/.wt/` — fuori dal progetto: da una sessione con root sul main NON sono modificabili con i file tool. Opzioni: (a) lavorare nel checkout main quando i file sono committed/puliti (`agent-commit.sh` isola l'index); (b) editare i file del worktree via terminal (python/sed); (c) aprire una sessione Zed con root nel worktree (come suggerisce `agent-worktree.sh new`). Evidenza: hal_gateway 2027-01-02, sessione fix-pi-lint.

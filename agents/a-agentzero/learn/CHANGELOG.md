@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.23] - 2027-01-02
+
+### Added
+
+- `references/tool-pitfalls.md` — nuova sezione «File tool e worktree fuori dal progetto» da `/learn !` sessione fix-pi-lint: `edit_file`/`read_file` sono scoped al project root e non raggiungono i worktree `/var/www/.wt/`; workaround (checkout main pulito, edit via terminal, o sessione Zed con root nel worktree). [/learn !]
+
 ## [1.11.22] - 2027-01-02
 
 ### Added

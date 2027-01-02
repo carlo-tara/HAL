@@ -523,3 +523,12 @@
 - **Ambito**: repository: hal_gateway (lock cooperativi agent-commit/land).
 - **Destinazione**: `tool-pitfalls.md` §«Lock git: cross-check /proc/locks prima di dichiarare stuck».
 - **Stato**: consolidata in tool-pitfalls.md.
+
+## [2027-01-02] sessione-fix-pi-lint — /learn !
+
+### HAL
+
+- **Cosa**: `edit_file`/`read_file` sono scoped al project root e rifiutano i path fuori dal progetto («not in the project»): i worktree di `agent-worktree.sh` (sotto `/var/www/.wt/`) non sono modificabili con i file tool da una sessione con root sul main. Workaround: lavorare nel checkout main (file committed/puliti, `agent-commit.sh` isola l'index), editare via terminal, o aprire una sessione Zed con root nel worktree.
+- **Ambito**: repository: hal_gateway (file tool + protocollo worktree multi-sessione).
+- **Destinazione**: `tool-pitfalls.md` §«File tool e worktree fuori dal progetto».
+- **Stato**: consolidata in tool-pitfalls.md.
