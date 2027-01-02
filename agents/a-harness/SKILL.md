@@ -1,7 +1,7 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.12.6
+version: 1.13.0
 extends-version: 1.24.1
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
@@ -42,6 +42,25 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
 - **Verifica dell'output dei gate (policy L1)** — exit 0 non è prova del contratto: ogni comando che produce artefatti (PDF, immagini, archivi, rendering, export) nei gate DEVE essere verificato programmaticamente sull'output: magic bytes (`%PDF-`), struttura ZIP/OOXML, size>0, contenuto quando possibile (frames, pixel, RMS audio, durate), print dei path artefatto. Disciplina TEST.md two-phase (piano PRIMA del codice, con workflow multi-step realistici; risultati appendati DOPO); E2E contro comando installato (force-installed mode), non solo import sorgente. Reconciliazione di layer: runtime MCP = degrado leggibile (canone HAL invariato), gate che dichiarano backend obbligatorio = fail-loud, skip sempre dichiarati e contati (mai verdi silenziosi). Dettagli: `references/output-verification.md` (distillato HKUDS/CLI-Anything `HARNESS.md`, Apache-2.0).
 
 - **Bozze SKILL.md da CLI (policy L1)** — per ogni nuovo tool/CLI del canone, generare il draft di skill deterministico con `scripts/skill-draft.py --command <cli...> --out <SKILL.md>` (parse Click/argparse dell'`--help`; idempotente, zero timestamp), poi rifinire description (contratto del trigger), prerequisiti ed esempi verificati e promuovere solo dopo QA: mai partire da pagina bianca, mai pubblicare la bozza com'è.
+
+## Container & artefatti runtime (deploy read-only)
+
+- **Artefatto SQLite committato e servito in sola lettura → journal_mode DELETE,
+  mai WAL.** Anche una connessione `file:...?mode=ro` su db in WAL tenta di creare
+  `-wal`/`-shm` accanto al file: su mount read-only (es. Railway) fallisce
+  (`attempt to write a readonly database`) → 500 su ogni pagina, mentre in dev è
+  verde perché i sidecar esistono. Guardia nel gate di build: header byte 18-19
+  del db == 1 (e nessun `-wal/-shm` committato). [SL-0102-01]
+- **gunicorn in container con utente non-root**: (a) non lasciarlo PID 1 senza
+  init che propaga i segnali; (b) gunicorn ≥26 crea di default la directory
+  `.gunicorn/` (control socket) nella cwd: se la WORKDIR non è scrivibile
+  dall'utente di runtime il master crasha (`Permission denied`) → usare
+  `--no-control-socket`. [SL-1230-09 + SL-0102-02 — famiglie già con 2 progetti]
+- **Rebuild che rigenera artefatti → ferma prima i processi dev che li hanno
+  aperti.** Un server stale risponde da codice/artefatto vecchio: i suoi 404/200
+  falsificano lo smoke (porta 'libera' che 000 = processo altrui in ascolto).
+  Canone smoke: start+test+kill nella STESSA chiamata; se serve, `ss -ltnp` per
+  attribuire la porta. [SL-1230-05 + SL-0102-03]
 
 ## Riferimenti LLM-ops (vendor)
 

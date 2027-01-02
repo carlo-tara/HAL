@@ -1,5 +1,11 @@
 # Changelog — harness-hal
 
+## [1.1.16] - 2027-01-02
+
+### Fixed
+
+- Re-pin `extends-version` → a-harness **1.13.0** (era 1.12.5, STALE: a-harness era salito a 1.12.6 senza re-pin; ora 1.13.0 con la nuova §Container & artefatti runtime del brief di promozione carlogandolfo_it 2027-01-02). Cintura `version-chains` verde.
+
 ## [1.1.15] - 2027-01-01
 
 ### Fixed/Documented

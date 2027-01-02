@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.0] - 2027-01-02
+
+### Added
+
+- Nuova sezione §Container & artefatti runtime (deploy read-only) — tre policy dal brief di promozione carlogandolfo_it 2027-01-02: artefatto SQLite committato e servito in sola lettura → `journal_mode` DELETE, mai WAL (i sidecar `-wal`/`-shm` su mount read-only producono «attempt to write a readonly database» → 500 su ogni pagina, verde in dev; guardia nel gate di build: header byte 18-19 del db == 1); gunicorn in container con utente non-root (niente PID 1 senza init che propaghi i segnali; gunicorn ≥26 crea la directory `.gunicorn/` di control socket nella cwd → `--no-control-socket` se la WORKDIR non è scrivibile dall'utente di runtime); rebuild che rigenera artefatti → ferma prima i processi dev che li hanno aperti (smoke canonico: start+test+kill nella STESSA chiamata, `ss -ltnp` per attribuire la porta). Evidenze: hub `product/session-learnings.md` SL-0102-01/02/03 + SL-1230-05/09 (famiglie SL-1230 già con 2 progetti). Bump minor (nuova sezione policy). Cintura re-pin: `harness-hal` 1.1.16 → `extends-version` 1.13.0 (il pin 1.12.5 era STALE anche rispetto al 1.12.6).
+
 ## [1.12.6] - 2026-12-31
 
 ### Changed
