@@ -57,6 +57,12 @@ subito (`/sync !`), mai sugli specchi.
 
 ## version
 
+### [1.3.4] - 2027-01-02
+
+### Added
+
+- 3 regole runbook da hal_system1: OBS-125/147 `gh repo delete` richiede scope `delete_repo` (comando umano, annotare nel runbook); OBS-144/145 crontab di root irraggiungibile dall'agente (catene in crontab utente, audit `crontab -l`); OBS-140 named volume orfani `external: true` nel compose consumatore dopo dismissione. [promozione learn hal_system1]
+
 ### [1.3.3] - 2026-11-20
 
 ### Changed
@@ -92,6 +98,12 @@ subito (`/sync !`), mai sugli specchi.
 - Rimosso dal Processo il riferimento al mirror `.agents/skills/sync/` (sede unica: skill globale + deep bundle invariato); nota «wrapper generato (prompt/skill globale)». Bump originato dalla dismissione dei wrapper locali dei comandi L0.
 
 ## commit
+
+### [1.4.4] - 2027-01-02
+
+### Added
+
+- §Isolamento index punto 7 — OBS-143: le pathspec di `agent-commit.sh` si risolvono nel repo del chiamante, mai invocare cross-repo senza `cd` sul target (hal_system1 2026-12-13). [promozione learn hal_system1]
 
 ### [1.4.1] - 2026-11-30
 

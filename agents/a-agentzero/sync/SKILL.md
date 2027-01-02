@@ -1,6 +1,6 @@
 ---
 name: sync
-version: 1.3.0
+version: 1.3.1
 description: >-
   Sincronizza agenti HAL L0/L1 (deploy) e comandi L0 ereditabili; verifica
   allineamento versioni; analizza L2 per generalizzazione (/sync <). Usa quando
@@ -39,6 +39,12 @@ Task Progress:
 ```
 
 ---
+
+### Regole di aggiornamento (sync!)
+
+- `git branch -f main origin/main` fallisce se `main` è il branch corrente: pattern `HEAD==main ? git merge --ff-only origin/main : git branch -f main origin/main`; il report sync dichiara anche `worktree == origin/main?`. (hal_system1 OBS-131, 2026-12-13)
+- Mai hardcodare «origin» nei flussi di update/deploy: usare `@{upstream}`. (hal_system1 OBS-138, 2026-12-13)
+- Repo con ancore/symlink: prima di cambiare branch verificare che le ancore puntino a file esistenti sul branch di destinazione; dopo ogni re-ancoraggio di massa sweep obbligatorio `find <radice> -xtype l` (link rotti → `ln -sfn` sul canonico). (hal_system1 OBS-123/136, 2026-12-13)
 
 ## Workflow `<` (Generalizza)
 

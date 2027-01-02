@@ -165,6 +165,8 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 
 - **Ricorrenza (2027-01-01, hal_gateway /cycle HT-091/s1)**: frammento `历史` nel `.commit-msg.txt` generato via write_file — intercettato dallo sweep di chiusura PRIMA della proposta di commit (il messaggio era già in file per il canone 2026-11-06, che quindi ha lavorato come progettato). Nessuna regola nuova: evidenza di classe; lo sweep di chiusura si dichiara anche sul file-messaggio, non solo sul codice.
 
+- La ricorrenza CJK colpisce anche i messaggi di commit: `grep -P '[\x{4e00}-\x{9fff}]' "$MSG_FILE"` prima di `agent-commit.sh` (in coda al canone file/README). (hal_system1 OBS-132/133/134, 2026-12-13)
+
 ## Path dei comandi L0: canonico vs mirror generato
 
 - `edit_file`/`write_file` non risolvono gli symlink intermedi del workspace: path sotto `agents/...` restituiscono `path not found`, path assoluti fuori progetto `parent directory doesn't exist`. Per le skill L1/utility usare l'alias `.agents/skills/<nome>/...` (symlink → risolve sullo stesso file canonico); per i file fuori progetto (es. `hal_gateway/tests/`) usare il terminale con heredoc quotato (`cat > <path> <<'EOF'`).
@@ -181,6 +183,8 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 
 - **`/sync <` dal canonico: l2-analyzer conta i mount come L2 (hal_gateway 2026-12-13)**: in hal_gateway `.agents/skills/*/SKILL.md` sono symlink ai bundle di `agents/` e lo script (glob a livello 2 + pattern hardcoded: «known L2 skills in this repo», l2-analyzer.py:66) riporta «9 skill L2 trovate» che sono i 9 primari montati: esito (nessun candidato) corretto, conteggio fuorviante. Regola: `/sync <` ha valore nei consumer; nel canonico il numero dei trovati si legge come «mount attivi», non come L2 di progetto.
 - **`skill_read` non serve i comandi L0 (hal_gateway, HT-090, 2026-12-29):** `skill_read('slice')` → «skill sconosciuta: 'slice' (usa skills_list per il catalogo del canone)». Il tool legge le **skill del canone** (SKILL.md e reference dei bundle), non le slash-command L0: per `slice`/`cycle`/`commit`&C. usare il tool `skill` (risolve la globale `~/.agents/skills/`, `<source>global</source>`) o la lettura del canone `agents/a-agentzero/commands/<cmd>.md`. Regola: «non presente nel catalogo» ≠ «non esiste» — prima di concludere, provare l'altro ingresso (skill vs skill_read) e `skills_list`. (Lettura errata dell'errore avrebbe riaperto la scelta del protocollo `/slice` senza base.)
+
+- `write_file`/`edit_file` possono scrivere ATTRAVERSO un symlink verso il target sbagliato: prima di scrivere su un path che potrebbe essere un link, `stat -c %F` (o `readlink`) per confermare il file reale voluto; se il link punta a un target sbagliato, correggere il link, non sovrascrivere. (hal_system1 OBS-146, 2026-12-13)
 
 ## `grep`/`find_path`: pattern matchati sul path completo dalla root
 
@@ -273,6 +277,8 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 
 - **`${PIPESTATUS[0]}` è bash-only**: in sh/dash risulta «Bad substitution» e l'exit restituito (2) è attribuito alla shell, non al comando misurato — ironia: il bashism introdotto per correggere la misurazione di `$?` dopo pipe (§Tool call paralleli) produce una menzogna nuova (2027-01-01, HT-091/s1: una run verde di `make test-unit` sembrava exit 2). Canone: quando serve l'exit code, niente pipe — `cmd > out.log 2>&1; echo EXIT=$?`, o run diretta e lettura del log dopo.
 
+- Heredoc annidati rompono il parsing: un solo heredoc per chiamata `terminal`; script intermedi scritti su file e invocati (`bash /tmp/x.sh`), mai `bash -c "$(cat <<'EOF' ... )"`. (hal_system1 OBS-161, 2026-12-13)
+
 ## Sessioni parallele sullo stesso repo: index git condiviso e file di stato in gara
 
 - L'index git è stato condiviso e mutevole: un `git reset`/checkout di un'altra sessione azzera lo staging tra il proprio `add` e il proprio `commit` (sintomo: stat «N files changed» dopo add, poi «nothing added to commit»). Regola: `git add <pathspec> && git commit ...` in **un'unica invocazione** (finestra di race ridotta al minimo) e verifica `git log` a risposta separata; mai fidarsi dell'exit del solo `add`.
@@ -304,6 +310,8 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 - **Transitori assorbiti dal prefisso di directory (hal_gateway HT-005, 2026-11-18)**: allow-list dichiarata come _prefisso di directory_ (`benchmark/gold_set`) assorbe file nati tra lo `status` e il `git add`: un lockfile LibreOffice (`.xdp-.~lock.HT-005_labeling.xlsx#…`) creato mentre l'umano apriva il workbook è finito nel commit spinto (1822d3e: «4 file» invece di 3 — l'audit sul conte atteso lo ha beccato). Recupero su repo condiviso senza `reset`: follow-up commit con path esatto — nota tecnica: `git add` NON stagea la cancellazione di un file ancora su disco (e dopo il pattern `.gitignore` lo rifiuta come ignorato, exit 1); serve blob surgery su index privato (`read-tree HEAD` + `rm --cached` + `commit-tree` + `update-ref`, 9ceb108) oppure `git rm --cached` prima del commit. Regola: nelle P preferire path esatti ai prefissi di directory quando l'area può ricevere transienti (office, editor swap); mettere i pattern di lock in `.gitignore` _prima_ delle sessioni di etichettatura; audit post-commit `git show --stat HEAD` sul numero e sui nomi file, sempre.
 - **Verde locale preso in prestito, rosso origin spinto da bump meccanico (hal_gateway, 2026-11-18)**: la sessione sorella ha pushato `c3599e2` (`/sync !` selettivo) con il frontmatter di 8 L1 corrotto da un sed sul bump di versione (`version:` → `versenversion:`): `test_a_harness_static_policy` è rosso su origin _oggi_ ma verde nel worktree condiviso perché la sorella stava già ripristinando `a-harness` senza aver committato. Regole: (a) dopo un bump meccanico in massa su YAML/frontmatter, ri-eseguire il gate che _legge quei file_ (`test_a_harness_static_policy`/`check-frontmatter-all`) prima di dichiarare verde un flusso `[sync:safe]` — pre-commit non basta, non legge il frontmatter L1; (b) prima di chiamare «CI verde» un gate locale, guardare `git diff --stat HEAD` sui file letti dal gate: il verde può essere preso in prestito dal WIP non committato di chi è in gara, mentre origin resta rosso; `sync !`/deploy-all pubblica anch'esso lo stato del worktree (borrowed green compreso). Non riaprire la corsa sullo stesso file: la soluzione dell'1.11.1-1.11.2-1.11.3 spetta alla sorella che ha il file dirty (via A attesa del suo land; via B blob surgery esplicita da `git show origin/master:<file>` decodificata senza toccare il worktree).
 - **ID di ToDo in gara tra sessioni parallele** (hal_gateway, sessione bake 2026-12-13, osservato su 4 repo insieme): variante della collisione etichette sul file `./ToDo.md` — la carta `HT-071` è stata rinumerata `HT-073…076` tra due letture della stessa sessione, `T2-29`/`T2-30` sono stati assegnati da sessione sorella durante la scrittura, `T-CF110` è passato da `[ ]` a `[x]` tra scan e patch. Canone: gli ID si allocano **al momento della scrittura** (read→`max+1`→insert→write nello stesso processo, anchor `count==1` assertita); mai fidarsi di un numero «libero» visto in una lettura precedente; dopo la scrittura, `grep -oE` degli ID → `uniq -d` per collisioni; rinumerare **sempre la propria carta e le sue referenze incrociate** nei repo altrui, mai quella dell'altra sessione. Un file «vivo» non è un difetto: sul main checkout condiviso è la norma (vedi `agents/session-learnings.md` 2026-12-11).
+
+- Quando un file «sparisce» da `git status`, prima ipotesi `git check-ignore -v <file>` (regole legacy in `.gitignore`, es. `/README.md`). (hal_system1 OBS-135, 2026-12-13)
 
 ## Push HTTPS interattiva: mai in una land o in un commit — canone `git-push-auth.sh`
 
@@ -365,3 +373,11 @@ Pattern validati in ≥2 sessioni. Consultare prima di ripetere tentativi a vuot
 ## Guardie del canale
 
 - «Blocked by built-in security rule» su `rm -f <multi>`, loop `find -delete` o catene con rimozione: è regola del canale, non errore di sintassi — non riformulare lo stesso comando: un `rm` per chiamata oppure `Path.unlink` in python. [SL-1230-08; carlogandolfo_it 2ª occorrenza 2027-01-02]
+
+## Tabelle markdown: celle in eccesso non si riscrivono alla cieca
+
+- Una riga con più celle delle colonne attese (es. 7 celle in tabella a 6) non è «pipe da correggere»: spezzare la riga su `|`, ispezionare le celle (una cella può contenere `|` dentro testo o codice) e decidere la ricomposizione prima di riscrivere; poi ri-validare con lo stesso split. Estende la famiglia §tabelle padded (r. 55-56). Evidenza: hal_system1 OBS-170 (2026-12-13, 4 righe T-D314A).
+
+## File vivi concorrenti: solo inserzioni con àncora riletta
+
+- Su file riscritti in-meeting da altre sessioni (es. `ToDo.md`): mai chiusure o rimozioni di voci altrui; solo inserzioni con àncora riletta dal file subito prima della scrittura; ID con `grep` di collisione prima di scrivere. Famiglia: §Sessioni parallele sullo stesso repo (r. 219-222) e caveat checkout r. 287. Evidenza: hal_system1 OBS-156 (2026-12-13).

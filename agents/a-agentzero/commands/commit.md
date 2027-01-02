@@ -1,5 +1,5 @@
 ---
-version: 1.4.3
+version: 1.4.4
 ---
 
 # Pre-commit (L0)
@@ -41,6 +41,8 @@ Verificare che le modifiche siano pronte per il commit nel **repository corrente
 5. **Limiti residuali**: l'isolamento protegge l'index, non il work-tree. Stesso file in due mani ⇒ discipline a monte (write set disgiunti tra deleghe, o `git worktree` per sessione). Il `flock` serializza solo chi passa di qui: regola di adozione, non garanzia assoluta. **Mitigazione operativa** (evidenza `hal_mcp_docs` `5d04050`, 2026-11-22: audit post-commit corretto — `1 file ∈ allow-list` — ma 3 righe di una sessione parallela nel diff, perché quel file è cambiato tra il censimento e il commit): ricontrollare `git status --porcelain -- <file>` **immediatamente prima** di invocare lo script, non all'inizio della ricognizione; con più sessioni attive sullo stesso file passare a `agent-worktree.sh` invece di condividere il checkout; dopo il commit auditare le righe realmente entrate (`git show HEAD --format= --unified=0 -- <file>`) e, se l'assorbimento è avvenuto, dichiararlo — mai `reset`/revert su un ref già pushato.
 
 6. **Taglio release con registro misto (blob surgery)** — quando `[Unreleased]` del CHANGELOG contiene voci chiuse da altre sessioni NON nel tuo scope, mai stageare il worktree (committeresti la prosa altrui): costruire il blob da `git show HEAD:<file>` e iniettare solo la propria sezione (`git hash-object -w --stdin` + `update-index --cacheinfo`); `git apply --cached` fallisce sulle righe-tabella lunghe (context mismatch). La base del blob è la **HEAD del momento**, non quella di inizio sessione: con tagli paralleli che avanzano HEAD, ri-verificare `git diff --cached` contro la HEAD viva subito prima di committare e ricostruire il blob se è mossa; mai inferire il contenuto dell'index dallo `--stat` dei commit altrui — solo `git diff --cached` fa fede. (Evidenza: recidiva brainbeez release 0.14.0; tagli 0.15.0/0.16.0/0.16.1 applicano la ricetta.)
+7. **Pathspec nel repo del chiamante**: le pathspec di `agent-commit.sh` si risolvono nel repo del chiamante — mai invocare il comando cross-repo senza `cd` sul target. (hal_system1 OBS-143, 2026-12-13)
+
 ## Checklist
 
 - [ ] Diff compreso; scope del commit chiaro

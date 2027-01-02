@@ -1,7 +1,7 @@
 ---
 name: a-harness
 extends: a-agentzero
-version: 1.13.2
+version: 1.13.3
 extends-version: 1.24.1
 description: >-
   Reason why: senza test, gate Make e ritmi sostenibili, lo sviluppo non ha uscita verificabile né qualità stabile.
@@ -64,6 +64,11 @@ Agente L1 orchestratore dello sviluppo TDD/XP. Eredita da **a-agentzero**.
   falsificano lo smoke (porta 'libera' che 000 = processo altrui in ascolto).
   Canone smoke: start+test+kill nella STESSA chiamata; se serve, `ss -ltnp` per
   attribuire la porta. [SL-1230-05 + SL-0102-03]
+
+  - **harness-prompt-builder.sh: l'exit non è il gate (policy L1, OBS-166 2026-12-13, 1ª occorrenza hal_system1)** — L'exit della pipeline non è il gate (`| tail` maschera l'exit code): la verifica `json.load` sull'output resta obbligatoria. Evidenza: hal_system1 OBS-166 (2026-12-13).
+  - **Suite pytest in parallelo su DATA_DIR condiviso (policy L1, OBS-181 2026-12-13, 1ª occorrenza hal_system1)** — Istanze DB con path fissi condivisi (`DATA_DIR`/`log.sqlite`) producono falsi FAILED (~50): isolamento con `DATA_DIR` tmp per processo o serializzazione delle suite. Estende la famiglia tool-pitfalls r. 229 (lane parallele che condividono il DB del compose). Evidenza: hal_system1 OBS-181 (2026-12-13).
+  - **Type-checker opaco attraverso callback `key=` (policy L1, OBS-184 2026-12-13, 1ª occorrenza hal_system1)** — `assert x is not None` separato prima di usare `x` in callback `key=`: i type-checker non refinano attraverso `max(..., key=...)` (pyright-opaco). Evidenza: hal_system1 OBS-184 (2026-12-13).
+  - **Test insensibile all'ordine di import (policy L1, OBS-185 2026-12-13, 1ª occorrenza hal_system1)** — Un test che dipende dall'ordine di import non-alfabetico è un bug del test, non del codice: riordinare gli import o rendere il test insensibile all'ordine. Evidenza: hal_system1 OBS-185 (2026-12-13).
 
 ## Riferimenti LLM-ops (vendor)
 

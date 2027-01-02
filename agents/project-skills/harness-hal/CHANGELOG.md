@@ -1,5 +1,11 @@
 # Changelog — harness-hal
 
+## [1.1.19] - 2027-01-02
+
+### Changed
+
+- Sync selettivo: re-pin `extends-version` 1.13.2→1.13.3 (a-harness 1.13.3). Bump patch. [allineamento catena L0←L1]
+
 ## [1.1.18] - 2027-01-02
 
 ### Changed

@@ -1,5 +1,5 @@
 ---
-version: 1.3.3
+version: 1.3.4
 ---
 
 # /version <tipo> — Incremento versione file e documenti modificati (L0)
@@ -58,6 +58,10 @@ Il comando `/version` (es. `/version patch`, `/version minor`, `/version major`)
 - **Tracciabilità:** ogni bump deve essere accompagnato da una riga nel changelog pertinente (es. `CHANGELOG.md` del modulo o registro di sessione).
 
 ---
+
+- `gh repo delete` richiede scope `delete_repo`: è un comando umano, annotare nel runbook di dismissione. (hal_system1 OBS-125/147, 2026-12-13)
+- Crontab di root irraggiungibile dall'agente (sudo con password): catene programmabili in crontab utente; audit con `crontab -l`. (hal_system1 OBS-144/145, 2026-12-13)
+- Dopo la dismissione di un servizio, i named volume orfani vanno dichiarati `external: true` nel compose del progetto consumatore. (hal_system1 OBS-140, 2026-12-13)
 
 ## Riferimenti
 

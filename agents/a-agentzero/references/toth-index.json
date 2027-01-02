@@ -48,7 +48,7 @@
       "parent": "a-agentzero",
       "path": "agents/a-harness/SKILL.md",
       "present": true,
-      "version": "1.13.2"
+      "version": "1.13.3"
     },
     {
       "description": "Agente L1 Knowledge / Context Engineering: trasforma libri e documentazione tecnica (PDF, EPUB, DOCX, HTML, Markdown) in skill interrogabili on-demand",
@@ -148,7 +148,7 @@
       "parent": null,
       "path": "agents/a-agentzero/learn/SKILL.md",
       "present": true,
-      "version": "1.11.20"
+      "version": "1.11.21"
     },
     {
       "description": "pdf-ops: merge, split, estrazione pagine, filigrana, metadati, protezione AES-256, lettura/compilazione moduli — via `scripts/pdf_ops",
@@ -188,7 +188,7 @@
       "parent": null,
       "path": "agents/a-agentzero/sync/SKILL.md",
       "present": true,
-      "version": "1.3.0"
+      "version": "1.3.1"
     },
     {
       "description": "UI/UX per siti statici e shell pagina integrato in a-design: stack M3/vanilla CSS, accessibilità WCAG, layout editoriale, pattern guida/chrome comuni…",
@@ -228,7 +228,7 @@
       "parent": null,
       "path": "agents/project-skills/harness-hal/SKILL.md",
       "present": true,
-      "version": "1.1.18"
+      "version": "1.1.19"
     },
     {
       "description": "json e docs/mcp-http",
@@ -258,7 +258,7 @@
       "parent": null,
       "path": "agents/a-agentzero/commands/version.md",
       "present": true,
-      "version": "1.3.3"
+      "version": "1.3.4"
     },
     {
       "description": "",
@@ -298,7 +298,7 @@
       "parent": null,
       "path": "agents/a-agentzero/commands/commit.md",
       "present": true,
-      "version": "1.4.3"
+      "version": "1.4.4"
     },
     {
       "description": "",

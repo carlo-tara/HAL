@@ -1,5 +1,11 @@
 # Changelog — learn
 
+## [1.11.21] - 2027-01-02
+
+### Added
+
+- `references/tool-pitfalls.md` — promozione hal_system1 (rev. 2, dedup obbligatoria): 2 nuove sezioni (OBS-170 tabelle markdown celle in eccesso; OBS-156 file vivi concorrenti solo inserzioni con àncora riletta) + 4 accodamenti (OBS-161 heredoc annidati in §Shell di lavoro; OBS-132/133/134 CJK nei messaggi di commit in §Frammenti CJK; OBS-146 write_file/edit_file attraverso symlink in §Path dei comandi L0; OBS-135 `git check-ignore -v` prima ipotesi in §Sessioni parallele). OBS-183 deduplicato: già in canone (checkout recovery + caveat file in gara), nessuna sezione aggiunta. [promozione learn hal_system1]
+
 ## [1.11.20] - 2027-01-02
 
 ### Added

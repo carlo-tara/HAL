@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.3] - 2027-01-02
+
+### Added
+
+- 4 policy L1 da hal_system1: OBS-166 `harness-prompt-builder.sh` l'exit non è il gate (verifica `json.load` obbligatoria); OBS-181 suite pytest in parallelo su `DATA_DIR` condiviso → falsi FAILED (isolare tmp o serializzare); OBS-184 type-checker opaco attraverso callback `key=` (non refinza `max(..., key=...)`); OBS-185 test insensibile all'ordine di import non-alfabetico. [promozione learn hal_system1]
+
 ## [1.13.2] - 2027-01-02
 
 ### Added

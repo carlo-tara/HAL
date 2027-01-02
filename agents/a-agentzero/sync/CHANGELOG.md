@@ -1,5 +1,11 @@
 # Changelog — sync
 
+## [1.3.1] - 2027-01-02
+
+### Added
+
+- §Workflow `?` e `!` — 3 regole di aggiornamento da hal_system1: OBS-131 `git branch -f main origin/main` fallisce su branch corrente (pattern `HEAD==main ? merge --ff-only : branch -f`); OBS-138 mai hardcodare «origin», usare `@{upstream}`; OBS-123/136 repo con ancore/symlink: verificare ancore prima di cambiare branch + sweep `find -xtype l` dopo re-ancoraggio. [promozione learn hal_system1]
+
 ## [1.3.0] - 2026-11-20
 
 ### Changed
