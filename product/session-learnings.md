@@ -473,3 +473,34 @@
 - **Ambito**: repository: hal_gateway (`benchmark/pi/`, `benchmark/runner/pi_*.py` — primo commit di questi file).
 - **Destinazione**: registro-only (fatti di fornitore, candidati tool-pitfalls alla seconda occorrenza).
 - **Stato**: registrata.
+
+## [2027-01-02] sessione-pi-bench-chiusura — /learn !
+
+### Progetto
+
+- **Cosa**: specchio finale a 12 task × 4 bracci (stesso modello, worktree pulite, oracoli a exit code): zed 12/12 prima-passate a 111s mediana; pi 12/12 a 41s; pi_nomcp 11/12 (perde T03, −8pp); pi_acp 9/12 per path-escape (contenuti 12/12 corretti). Costo a pari lane (Token Plan): mediana di parità (0,000342 vs 0,000359 $/task), media credituale pi +28,6% (context più pesante: Σ 25,45 vs 19,79 cr). Consiglio: abilitare Pi come esecutore headless di batch (arm `pi`, container), NON come sostituto ACP di Zed (attrito di percorso + costo). Interfaccia utente resta Zed; Pi è secondo motore verificabile.
+- **Ambito**: repository: hal_gateway (`benchmark/pi/RISULTATI.md`).
+- **Destinazione**: RISULTATI.md (specchio persistente + riproduzione); consiglio in questo registro.
+- **Stato**: consolidata in RISULTATI.md.
+
+### HAL
+
+- **Cosa**: bug d'oracolo con sintomo ingannevole: T04 rosso in TUTTI i bracci con «Extra data: char 2» — la fixture leggeva `argv[0]` (il proprio percorso) come JSON. Regola: se bracci indipendenti falliscono lo stesso task, prima ispeziona l'oracolo, poi i modelli. Fixata la working copy (commit 257b3f), ri-verificati i deliverable (contenuti sempre corretti): i falsi rossi sono archiviati in history con nota di recheck.
+- **Ambito**: repository: hal_gateway (`benchmark/pi/fixtures/verify_services.py`).
+- **Destinazione**: registro (classe «oracolo buggato finge fallimento dei modelli» — candidata tool-pitfalls alla seconda occorrenza) + history già annotata.
+- **Stato**: consolidata qui.
+
+- **Cosa**: telemetria token di Zed recuperata senza dashboard: `~/.local/share/zed/logs/telemetry.log` ha eventi «Agent Thread … Usage Updated» con `thread_id` (= `session_id` dello spawn = id in threads.db), `prompt_id`, input/output/cache; gli snapshot sono cumulativi per prompt → max per `prompt_id` e somma tra prompt; il filtro deve essere substring (la stringa quotata non matcha mai). Wall seriali: created→updated in threads.db (ro, busy_timeout); batch paralleli gonfiano il wall di coda → rifarli seriali.
+- **Ambito**: repository: hal_gateway (`pi_run.py zed-durations`, record).
+- **Destinazione**: metodo già in ZED_BASELINE; qui il fatto tool (candidata tool-pitfalls: seconda occorrenza del filtro substring dopo il caso grep/argv di ht101).
+- **Stato**: consolidata qui.
+
+- **Cosa**: ACP misurato per davvero: adapter di terze parti `svkozak/pi-acp` 0.0.36 (nel registry ACP di Zed, npm) — il mio «Pi non espone ACP» era vero solo sul monorepo upstream. Headless (`pi_acp_run.py`): payload notifiche annidato in `params.update`; auto-allow su `session/request_permission`; lane TP verificata (`token-plan.maas.qwencloudapi.com/compatible-mode/v1`, 25 modelli incl. flash, ping 31× sotto listino); attrito: `session/new` non vincola il cwd → path-escape dei deliverable. Lesson di canone: la domanda «esiste lintegrazione X» va posta a registry/ecosistema, non solo al repo upstream.
+- **Ambito**: repository: hal_gateway (`pi_acp_run.py`, `~/.config/zed/settings.json` esterno).
+- **Destinazione**: ZED_BASELINE (sezione pi ACP aggiornata) + registro.
+- **Stato**: consolidata qui.
+
+- **Cosa**: Token Plan validato su export console 270102: Individual Standard 80.000 crediti ($17), notte «40% Discount Nights» (i docs 2026-12-13 dicevano 60% → obsoleto, corretto nei note), tariffa diurna 60/188/12 cr/1M confermata; Credit Pack 20.000 quasi esaurito (27,59 residui); l'intera suite 4×12 vale ~92 crediti ≈ $0,02 (0,19% del ciclo) — il benchmark non incide sul piano, ma la verifica per-braccio richiede il filtro «Group by Model» del console che l'export statico non contiene.
+- **Ambito**: repository: hal_gateway (`config.pricing`, README §4); il docs token-plan vive in hal_system2 (non toccato qui).
+- **Destinazione**: config/README (già applicati, commit f3e13ed) + registro.
+- **Stato**: consolidata qui.
