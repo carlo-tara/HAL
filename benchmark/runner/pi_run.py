@@ -259,6 +259,9 @@ def drop_worktree(wt: Path):
     try:
         git(REPO, "worktree", "remove", "--force", str(wt), check=False)
         git(REPO, "worktree", "prune", check=False)
+        # rimuove anche i fratelli della run (mcp.json, pihome): senza, runs/
+        # accumula decine di MB per sessione
+        shutil.rmtree(wt.parent, ignore_errors=True)
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] worktree non rimossa: {wt} ({exc})", file=sys.stderr)
 
@@ -325,6 +328,18 @@ def build_invocation(
     wd = cont.get("workdir", "/work")
     smnt = cont.get("sessions_mount", "/pi-sessions")
     home = cont.get("home", "/tmp/pihome")
+    # HOME: dir dell'host montata rw, NON tmpfs: docker crea i padri dei bind
+    # mount come root, e come utente non-root pi non potrebbe scrivere
+    # trust.json.lock (EACCES, osservato 2027-01-02 con user 1000:1000).
+    home_dir = wt.parent / "pihome"
+    (home_dir / ".pi" / "agent").mkdir(parents=True, exist_ok=True)
+    models = Path.home() / ".pi" / "agent" / "models.json"
+    if cont.get("mount_models", True) and models.is_file():
+        dst = home_dir / ".pi" / "agent" / "models.json"
+        if not dst.exists():
+            shutil.copyfile(models, dst)
+    if mcp_file:
+        shutil.copyfile(mcp_file, home_dir / ".pi" / "agent" / "mcp.json")
     dargv = [
         runtime,
         "run",
@@ -339,16 +354,11 @@ def build_invocation(
         f"{wt}:{wd}",
         "-v",
         f"{sessions}:{smnt}",
-        "--tmpfs",
-        home,
+        "-v",
+        f"{home_dir}:{home}",
         "-e",
         f"HOME={home}",
     ]
-    models = Path.home() / ".pi" / "agent" / "models.json"
-    if cont.get("mount_models", True) and models.is_file():
-        dargv += ["-v", f"{models}:{home}/.pi/agent/models.json:ro"]
-    if mcp_file:
-        dargv += ["-v", f"{mcp_file}:{home}/.pi/agent/mcp.json:ro"]
     if cont.get("user"):
         dargv += ["--user", str(cont["user"])]
     lim = cont.get("limits") or {}
@@ -420,7 +430,7 @@ def cmd_run(args):
         if not cfg["container"].get("image"):
             sys.exit("container abilitato ma config.container.image mancante")
 
-    tasks = load_tasks(REPO / cfg["tasks_path"])
+    tasks = load_tasks(Path(args.queue) if args.queue else REPO / cfg["tasks_path"])
     sel = (
         [t.strip() for t in args.tasks.split(",") if t.strip()]
         if args.tasks
@@ -430,7 +440,7 @@ def cmd_run(args):
         if tid not in tasks:
             sys.exit(f"task sconosciuto: {tid}")
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
-    history = REPO / cfg["runs_path"]
+    history = Path(args.out) if args.out else REPO / cfg["runs_path"]
     history.parent.mkdir(parents=True, exist_ok=True)
     cont = cfg.get("container") or {}
     orca = os.environ.get("ORCAROUTER_API_KEY") or load_env_file(
@@ -966,6 +976,18 @@ def main():
     r = sub.add_parser("run", help="esegui braccia Pi headless")
     r.add_argument(
         "--tasks", default="", help="task_id separati da virgola (default: tutti)"
+    )
+    r.add_argument(
+        "--queue",
+        default=None,
+        help="coda JSONL di produzione (stesso schema di tasks.jsonl): "
+        "separa i job reali dal pilota",
+    )
+    r.add_argument(
+        "--out",
+        default=None,
+        help="history di destinazione (default: pilota; produzione: "
+        "es. benchmark/history/pi-jobs.jsonl)",
     )
     r.add_argument("--arms", default="pi", help="braccia spawnabili, es. pi,pi_nomcp")
     r.add_argument("--model", default=None, help="override modello (default: config)")

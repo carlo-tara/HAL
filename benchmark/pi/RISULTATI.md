@@ -7,12 +7,12 @@ exit code, verify fuori dal sandbox), stesso modello `qwen3.8-flash` ovunque.
 
 ## Tabella finale (4 bracci × 12 task)
 
-| braccio | cosa è | wall mediana | $/task (mediana, lane plan) | Σ crediti ciclo-plan | prima passate |
-| --- | --- | --- | --- | --- | --- |
-| `zed` | Zed subagent seriale (baseline, senza Pi) | **111.3s** | 0.000359 | 19.79 | **12/12** |
-| `pi` | Pi CLI headless `--mode json` + canone MCP (container) | **40.8s** | 0.000342 | 25.45 | **12/12** |
-| `pi_nomcp` | Pi CLI senza canone (controllo) | 39.9s | 0.000304 | 19.21 | 11/12 (perde T03) |
-| `pi_acp` | Pi via adapter `svkozak/pi-acp` (ACP↔`pi --mode rpc`) | 59.5s | 0.000387 | 27.16 | 9/12 (path-escape T09-T11; contenuti 12/12) |
+| braccio    | cosa è                                                 | wall mediana | $/task (mediana, lane plan) | Σ crediti ciclo-plan | prima passate                               |
+| ---------- | ------------------------------------------------------ | ------------ | --------------------------- | -------------------- | ------------------------------------------- |
+| `zed`      | Zed subagent seriale (baseline, senza Pi)              | **111.3s**   | 0.000359                    | 19.79                | **12/12**                                   |
+| `pi`       | Pi CLI headless `--mode json` + canone MCP (container) | **40.8s**    | 0.000342                    | 25.45                | **12/12**                                   |
+| `pi_nomcp` | Pi CLI senza canone (controllo)                        | 39.9s        | 0.000304                    | 19.21                | 11/12 (perde T03)                           |
+| `pi_acp`   | Pi via adapter `svkozak/pi-acp` (ACP↔`pi --mode rpc`)  | 59.5s        | 0.000387                    | 27.16                | 9/12 (path-escape T09-T11; contenuti 12/12) |
 
 Criteri §9 calcolati da `pi_report.py` (rigenerato, verdetto in
 `pi-verdicts.jsonl`):
@@ -40,6 +40,7 @@ Criteri §9 calcolati da `pi_report.py` (rigenerato, verdetto in
 **Sì, come secondo esecutore (ruolo batch), no come sostituto dell'agente Zed.**
 
 Pro:
+
 - 2,7× più veloce a parità di esiti (12/12) e di modello: utile per job
   ripetitivi e verificabili (refactor meccanici, suite di task a oracolo).
 - Isolato: gira in container con worktree propria; verify sull'host; zero
@@ -50,6 +51,7 @@ Pro:
   configurato) per prove interattive controllate.
 
 Contro:
+
 - +28,6% di consumo credituale medio (contesto pesante) → su grossi volumi
   il conto lo paga il plan: Pi conviene dove il tempo vale più dei crediti.
 - Attriti misurati: `pi --mode json` senza canone degrada (−8pp); l'ACP
@@ -68,6 +70,9 @@ costo, una passata `pi` con `--model qwen-tp/qwen3.8-flash` per misurare il
 delta puramente token-vs-token.
 
 ## Riproduzione
+
+Via dei job di produzione (coda separata dal pilota): `docs/41_enable_pi_batch.md`
+(esecutore Pi per task con oracolo, formato job, budget, fasi).
 
 ```sh
 python3 benchmark/runner/pi_run.py doctor                     # prerequisiti
