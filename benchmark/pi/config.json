@@ -20,6 +20,8 @@
   "deliverables_dir": "benchmark/pi/deliverables",
   "defaults": {
     "model": "orcarouter/qwen/qwen3.8-flash",
+     "direct_model": "qwen/qwen3.8-flash",
+     "direct_service": "default",
     "thinking": "off",
     "verify_max_s": 180,
     "max_s": { "easy": 600, "medium": 1200, "canon": 900 }
@@ -37,6 +39,12 @@
       "spawn": false,
       "caller": "zed",
       "_doc": "Baseline manuale in Zed; riga inserita via `pi_run.py record`. Verità di costo: chiave OrcaRouter dedicata ruotata per run."
+    },
+    "zed_direct": {
+      "spawn": false,
+      "enabled": true,
+      "caller": "zed",
+      "_doc": "Braccio single-shot: stessa famiglia modello via id catalogo :8910 (defaults.direct_model = qwen/qwen3.8-flash, lane Token Plan interattiva con tool no-op) SENZA loop agentico, via POST /v1/chat/completions (runner benchmark/runner/zed_run.py). Serve a separare il valore del loop (Pi) dal valore del modello (Zed): esito atteso = miss su task che richiedono lettura del repo."
     },
     "pi": {
       "spawn": true,
